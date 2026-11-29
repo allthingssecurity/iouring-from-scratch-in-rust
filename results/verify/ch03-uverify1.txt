@@ -1,0 +1,201 @@
+../target/release/rawring
+../target/release/ringcost
+../target/release/ringlayout
+../target/release/spinbug
+build exit 0
+start 2026-11-28 10:35:25
+# uverify1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== layout: rawring vs <linux/io_uring.h>
+sizeof io_uring_sqe 64
+sizeof io_uring_cqe 16
+sizeof io_uring_params 120
+sizeof io_sqring_offsets 40
+sizeof io_cqring_offsets 40
+offsetof sqe.opcode 0
+offsetof sqe.flags 1
+offsetof sqe.ioprio 2
+offsetof sqe.fd 4
+offsetof sqe.off 8
+offsetof sqe.addr 16
+offsetof sqe.len 24
+offsetof sqe.op_flags 28
+offsetof sqe.user_data 32
+offsetof sqe.buf_index 40
+offsetof sqe.personality 42
+offsetof sqe.splice_fd_in 44
+offsetof sqe.addr3 48
+offsetof cqe.user_data 0
+offsetof cqe.res 8
+offsetof cqe.flags 12
+offsetof params.sq_entries 0
+offsetof params.cq_entries 4
+offsetof params.flags 8
+offsetof params.features 20
+offsetof params.wq_fd 24
+offsetof params.sq_off 40
+offsetof params.cq_off 80
+IORING_OP_READ 22 IORING_OP_TIMEOUT 11 IORING_OP_ASYNC_CANCEL 14 IORING_OFF_SQES 0x10000000
+identical
+== rawring /etc/os-release
+io_uring_setup(8, &params) = fd 4
+sq_entries 8, cq_entries 16
+features 0x3ffff: SINGLE_MMAP NODROP SUBMIT_STABLE RW_CUR_POS CUR_PERSONALITY FAST_POLL POLL_32BITS SQPOLL_NONFIXED EXT_ARG NATIVE_WORKERS RSRC_TAGS CQE_SKIP LINKED_FILE REG_REG_RING RECVSEND_BUNDLE MIN_TIMEOUT RW_ATTR NO_IOWAIT
+sq_off: head 0 tail 4 ring_mask 16 ring_entries 24 flags 36 dropped 32 array 320
+cq_off: head 8 tail 12 ring_mask 20 ring_entries 28 overflow 44 cqes 64 flags 40
+SQE 0 as the kernel will read it:
+0000  16 00 00 00 03 00 00 00  00 00 00 00 00 00 00 00
+0010  b0 c0 a7 b9 c4 59 00 00  00 10 00 00 00 00 00 00
+0020  01 10 00 00 00 00 00 00  00 00 00 00 00 00 00 00
+0030  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00
+  sq head 0 tail 0, cq head 0 tail 0
+after flush (tail published):
+  sq head 0 tail 1, cq head 0 tail 0
+io_uring_enter(fd, to_submit=1, min_complete=1, GETEVENTS) = 1
+  sq head 1 tail 1, cq head 0 tail 1
+CQE: user_data 0x1001 res 400 flags 0
+  first bytes: "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"U"
+  sq head 1 tail 1, cq head 1 tail 1
+NOP: enter = 1, CQE user_data 0x1002 res 0
+  sq head 2 tail 2, cq head 2 tail 2
+== spinbug
+atomic: saw the CQE after 99.9ms: user_data 7 res -62
+plain: still spinning after 2 s, but the CQ tail is 1
+== spin_plain in the spinbug binary
+00000000000186f0 <_RNvCseNhq1DpiBDv_7spinbug10spin_plain>:
+   186f0:	test   %edi,%edi
+   186f2:	je     18700 <_RNvCseNhq1DpiBDv_7spinbug10spin_plain+0x10>
+   186f4:	ret
+   186f5:	data16 cs nopw 0x0(%rax,%rax,1)
+   18700:	jmp    18700 <_RNvCseNhq1DpiBDv_7spinbug10spin_plain+0x10>
+
+== ordasm
+== x86_64-unknown-linux-gnu
+spin_atomic:
+.LBB0_1:
+	movl	(%rdi), %eax
+	cmpl	%esi, %eax
+	je	.LBB0_1
+	retq
+spin_plain:
+	cmpl	%esi, (%rdi)
+	jne	.LBB1_2
+.LBB1_1:
+	jmp	.LBB1_1
+.LBB1_2:
+	retq
+tail_load_acquire:
+	movl	(%rdi), %eax
+	retq
+tail_load_relaxed:
+	movl	(%rdi), %eax
+	retq
+tail_store_relaxed:
+	movl	%esi, (%rdi)
+	retq
+tail_store_release:
+	movl	%esi, (%rdi)
+	retq
+== aarch64-unknown-linux-gnu
+spin_atomic:
+.LBB0_1:
+	ldar	w8, [x0]
+	cmp	w8, w1
+	b.eq	.LBB0_1
+	ret
+spin_plain:
+	ldr	w8, [x0]
+	cmp	w8, w1
+	b.ne	.LBB1_2
+.LBB1_1:
+	b	.LBB1_1
+.LBB1_2:
+	ret
+tail_load_acquire:
+	ldar	w0, [x0]
+	ret
+tail_load_relaxed:
+	ldr	w0, [x0]
+	ret
+tail_store_relaxed:
+	str	w1, [x0]
+	ret
+tail_store_release:
+	stlr	w1, [x0]
+	ret
+== trace
+Attaching 4 probes...
+rawring  cpu 0 create   ring 0xffff89e181aa1000 sq 8 cq 16
+rawring  cpu 0 submit   ring 0xffff89e181aa1000 user_data 0x1001 READ
+rawring  cpu 0 complete ring 0xffff89e181aa1000 user_data 0x1001 res 400
+rawring  cpu 0 submit   ring 0xffff89e181aa1000 user_data 0x1002 NOP
+rawring  cpu 0 complete ring 0xffff89e181aa1000 user_data 0x1002 res 0
+rawring  cpu 1 create   ring 0xffff89e195fa8000 sq 8 cq 16
+rawring  cpu 1 submit   ring 0xffff89e195fa8000 user_data 0x1001 READ
+rawring  cpu 1 complete ring 0xffff89e195fa8000 user_data 0x1001 res 400
+rawring  cpu 1 submit   ring 0xffff89e195fa8000 user_data 0x1002 NOP
+rawring  cpu 1 complete ring 0xffff89e195fa8000 user_data 0x1002 res 0
+
+
+
+== loc
+rawring/src/lib.rs 287
+rawring/src/main.rs 97
+io-uring ./cqueue.rs 314
+io-uring ./lib.rs 358
+io-uring ./opcode.rs 1776
+io-uring ./register.rs 120
+io-uring ./squeue.rs 329
+io-uring ./submit.rs 510
+io-uring ./sys/mod.rs 143
+io-uring ./sys/sys.rs 15
+io-uring ./sys/sys_aarch64.rs 4005
+io-uring ./sys/sys_loongarch64.rs 4005
+io-uring ./sys/sys_powerpc64.rs 4005
+io-uring ./sys/sys_riscv64.rs 4005
+io-uring ./sys/sys_x86_64.rs 4005
+io-uring ./types.rs 508
+io-uring ./util.rs 112
+io-uring total 24210
+io-uring without sys/ 4027
+
+run exit 0
+end 2026-11-28 10:35:41
+######## bench.sh (run separately; run.sh does not call it)
+../target/release/rawring
+../target/release/ringcost
+../target/release/ringlayout
+../target/release/spinbug
+build exit 0
+start 2026-11-28 10:36:34
+== run 1
+mode                   min  median     max  (ns/op, 7 rounds)
+pread 4 KiB           1489    1498    1504
+rawring NOP x1        1371    1384    1399
+io-uring NOP x1       1381    1389    1398
+rawring NOP x32         94      95      95
+io-uring NOP x32        91      92      92
+rawring read x1       1881    1894    1898
+io-uring read x1      1899    1906    1916
+cyclictest worst pause: Max:     188 us
+== run 2
+mode                   min  median     max  (ns/op, 7 rounds)
+pread 4 KiB           1490    1501    1506
+rawring NOP x1        1386    1393    1692
+io-uring NOP x1       1379    1389    1608
+rawring NOP x32         94      95      96
+io-uring NOP x32        91      92      92
+rawring read x1       1893    1908    1924
+io-uring read x1      1890    1910    1922
+cyclictest worst pause: Max:     208 us
+== run 3
+mode                   min  median     max  (ns/op, 7 rounds)
+pread 4 KiB           1483    1494    1501
+rawring NOP x1        1374    1380    1386
+io-uring NOP x1       1378    1381    1389
+rawring NOP x32         93      94      95
+io-uring NOP x32        91      91      93
+rawring read x1       1876    1889    2004
+io-uring read x1      1890    1900    1904
+cyclictest worst pause: Max:     138 us
+run exit 0
+end 2026-11-28 10:37:49

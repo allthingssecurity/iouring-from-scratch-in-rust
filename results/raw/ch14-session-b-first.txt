@@ -1,0 +1,145 @@
+# ch14-observe: bt-demo.sh, pg-tl.sh 4, first try (op_str stored as numbers), on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+== bt/rings.bt while PostgreSQL starts with io_method=io_uring
+143 rings created; the first three:
+postgres         pid 39181   sq 64    cq 128   flags 0x4000
+postgres         pid 39181   sq 64    cq 128   flags 0x4000
+postgres         pid 39181   sq 64    cq 128   flags 0x4000
+== bt/ops.bt and bt/lat.bt during ucp copying 256 MiB, cold
+
+
+
+@submitted[ucp, -12096781577760]: 48
+@submitted[ucp, -12096780529184]: 464
+@to_io_wq[ucp, -12096781577752]: 32
+@to_io_wq[ucp, -12096780529176]: 224
+
+
+
+
+@us[-12096780594672]: 
+[2K, 4K)               1 |@                                                   |
+[4K, 8K)              19 |@@@@@@@@@@@@@@@@@@@                                 |
+[8K, 16K)              3 |@@@                                                 |
+[16K, 32K)             2 |@@                                                  |
+[32K, 64K)            51 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@us[-12096781643248]: 
+[32K, 64K)           180 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+== bt/ops.bt during 10 s of a cold count(*), io_method=io_uring
+
+
+
+@submitted[postgres, -12096780529112]: 737
+@submitted[postgres, -12096781577688]: 8556
+@to_io_wq[postgres, -12096780529104]: 4
+== backend 39419 pinned to CPU 1, 142 io_uring fds open
+submit ms   took us opcode        user_data  result path        sub tid  cpus  CQE posted by
+    0.000    3080.4 -12096779593096 ..57f11930  131072 async         39419  1>1   postgres
+    0.181    3838.1 -12096779593096 ..57f119c0  131072 async         39419  1>1   postgres
+    1.612    2629.8 -12096779593096 ..57f118a0  131072 async         39419  1>1   postgres
+    1.759    3445.5 -12096779593096 ..57f11780  131072 async         39419  1>1   postgres
+    2.956    2581.5 -12096779593096 ..57f11810  131072 async         39419  1>1   postgres
+    3.170    3227.8 -12096779593096 ..57f11930  131072 async         39419  1>1   postgres
+    4.091    3339.7 -12096779593096 ..57f119c0  131072 async         39419  1>1   postgres
+    4.308    4509.4 -12096779593096 ..57f118a0  131072 async         39419  1>1   postgres
+    5.288    3572.0 -12096779593096 ..57f11780  131072 async         39419  1>1   postgres
+    5.645    4357.7 -12096779593096 ..57f11810  131072 async         39419  1>1   postgres
+    6.469    3544.9 -12096779593096 ..57f11930  131072 async         39419  1>1   postgres
+    7.504    3644.9 -12096779593096 ..57f119c0  131072 async         39419  1>1   postgres
+    8.945    3315.3 -12096779593096 ..57f11780  131072 async         39419  1>1   postgres
+    9.036    3337.0 -12096779593096 ..57f118a0  131072 async         39419  1>1   postgres
+
+opcode         path            CQEs    p50 us    p99 us    max us
+-12096779593096 async           5346    3509.2    4758.6    9495.6
+-12096779593096 io-wq              2    1939.0    4776.9    4776.9
+CQEs: 5348; submitted on CPU 0/1: 0/5348; completed on CPU 0/1: 0/5348
+-- /proc/39419/fdinfo/104 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	309202
+SqMask:	0x3f
+SqHead:	1
+SqTail:	1
+CachedSqHead:	1
+CqMask:	0x7f
+CqHead:	1
+CqTail:	1
+CachedCqTail:	1
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+-- /proc/39419/fdinfo/4 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	309102
+SqMask:	0x3f
+SqHead:	11599
+SqTail:	11599
+CachedSqHead:	11599
+CqMask:	0x7f
+CqHead:	11594
+CqTail:	11594
+CachedCqTail:	11594
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+== backend 39715 pinned to CPU 0, 142 io_uring fds open
+submit ms   took us opcode        user_data  result path        sub tid  cpus  CQE posted by
+    0.000    4111.6 -12096781565240 ..62111810  131072 async         39715  0>0   postgres
+    0.235    3884.6 -12096781565240 ..621119c0  131072 async         39715  0>0   postgres
+    1.111    4033.6 -12096781565240 ..62111930  131072 async         39715  0>0   postgres
+    1.480    3658.0 -12096781565240 ..621118a0  131072 async         39715  0>0   postgres
+    2.654    3632.0 -12096781565240 ..62111780  131072 async         39715  0>0   postgres
+    4.224    2074.2 -12096781565240 ..621119c0  131072 async         39715  0>0   postgres
+    4.362    2882.4 -12096781565240 ..62111810  131072 async         39715  0>0   postgres
+    5.242    3243.8 -12096781565240 ..62111930  131072 async         39715  0>0   postgres
+    5.371    4184.8 -12096781565240 ..621118a0  131072 async         39715  0>0   postgres
+    6.395    3239.3 -12096781565240 ..621119c0  131072 async         39715  0>0   postgres
+    6.527    4346.1 -12096781565240 ..62111780  131072 async         39715  0>0   postgres
+    7.315    3596.3 -12096781565240 ..62111810  131072 async         39715  0>0   postgres
+    8.566    3478.2 -12096781565240 ..62111930  131072 async         39715  0>0   postgres
+    9.689    3552.6 -12096781565240 ..621118a0  131072 async         39715  0>0   postgres
+
+opcode         path            CQEs    p50 us    p99 us    max us
+-12096781565240 async           5338    3541.9    4662.3   15445.8
+-12096781565240 io-wq              2    1844.4    4883.5    4883.5
+CQEs: 5340; submitted on CPU 0/1: 5340/0; completed on CPU 0/1: 5340/0
+-- /proc/39715/fdinfo/104 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	309826
+SqMask:	0x3f
+SqHead:	1
+SqTail:	1
+CachedSqHead:	1
+CqMask:	0x7f
+CqHead:	1
+CqTail:	1
+CachedCqTail:	1
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+-- /proc/39715/fdinfo/4 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	309726
+SqMask:	0x3f
+SqHead:	11911
+SqTail:	11911
+CachedSqHead:	11911
+CqMask:	0x7f
+CqHead:	11906
+CqTail:	11906
+CachedCqTail:	11906
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1

@@ -1,0 +1,12 @@
+# ch09-copy/pgbench-max.sh 20 3, then basebackup.sh 3 cp "ucp -q 8", on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+run 1: latency average = 3.440 ms tps = 1162.818152 (without initial connection time)  max pause 157 us
+run 2: latency average = 3.525 ms tps = 1134.642643 (without initial connection time)  max pause 3012 us
+run 3: latency average = 2.832 ms tps = 1412.660402 (without initial connection time)  max pause 354 us
+# data directory 5.6G on sdb
+copier                       seconds   MB/s copied pause
+cp                              39.1  153.2  6.00 GB  2375
+cp                              39.1  153.5  6.00 GB  2148
+cp                              39.3  152.8  6.00 GB  1847
+ucp -q 8                        39.3  152.7  6.00 GB   994
+ucp -q 8                        39.0  153.7  6.00 GB  2379
+ucp -q 8                        39.0  153.9  6.00 GB  1041

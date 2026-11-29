@@ -1,0 +1,274 @@
+-rwxrwxr-x 2 user user 502000 Nov 28 11:10 cancels
+-rwxrwxr-x 2 user user 500416 Nov 28 11:10 chains
+-rwxrwxr-x 2 user user 539272 Nov 28 11:10 deadlines
+-rwxrwxr-x 2 user user 561160 Nov 28 11:10 kvring-aof
+build exit 0
+start 2026-11-28 11:10:24
+== IO_LINK: a failure cancels the rest
+       0.1 ms  write hello            6
+       0.1 ms  read fd -1             -EBADF
+       0.1 ms  fsync                  -ECANCELED
+       0.1 ms  write world            -ECANCELED
+== IO_HARDLINK: the chain goes on
+       0.0 ms  write hello            6
+       0.0 ms  read fd -1             -EBADF
+       4.6 ms  fsync                  0
+       4.7 ms  write world            6
+== short read in a chain
+       0.0 ms  read 4096 of 100 B     100
+       0.0 ms  write the copy         -ECANCELED
+== IO_DRAIN behind a 200 ms timeout
+       0.0 ms  nop A                  0
+     200.1 ms  timeout 200 ms         -ETIME
+     200.2 ms  nop B (drain)          0
+     200.2 ms  nop C                  0
+the file holds 12 bytes
+== timeout 1 s, count 2, then 2 NOPs
+       0.0 ms  nop                    0
+       0.0 ms  nop                    0
+       0.0 ms  timeout                0
+== timeout 1 s, count 3, then 2 NOPs
+       0.0 ms  nop                    0
+       0.0 ms  nop                    0
+    1000.2 ms  timeout                -ETIME
+== read, nobody writes
+     100.1 ms  link timeout 100 ms    -ETIME
+     100.1 ms  read pipe              -ECANCELED
+== read, a writer answers at 20 ms
+      20.4 ms  read pipe              4
+      20.4 ms  link timeout 100 ms    -ECANCELED
+== connect to 192.0.2.1:80 (no answer)
+     250.2 ms  link timeout 250 ms    -ETIME
+     250.2 ms  connect                -ECANCELED
+== connect to 127.0.0.1:1 (refused)
+       0.1 ms  connect                -ECONNREFUSED
+       0.1 ms  link timeout 250 ms    -ECANCELED
+== fsync of 64 MiB, 5 ms deadline
+     372.6 ms  fsync                  0
+     372.7 ms  link timeout 5 ms      -ECANCELED
+== cold read of 32 MiB, 5 ms deadline
+       5.3 ms  link timeout 5 ms      -ENOENT
+     262.7 ms  read                   33554432
+== the same with IOSQE_ASYNC
+     271.6 ms  read                   33554432
+     271.6 ms  link timeout 5 ms      -ECANCELED
+== cancel by user_data
+       0.0 ms  cancel                 0
+       0.0 ms  read pipe A (0)        -ECANCELED
+== cancel it again: it is gone
+       0.0 ms  cancel                 -ENOENT
+== cancel by fd, all of them
+       0.0 ms  cancel                 3
+       0.0 ms  read pipe A (1)        -ECANCELED
+       0.0 ms  read pipe A (0)        -ECANCELED
+       0.0 ms  read pipe A (2)        -ECANCELED
+== cancel any request that is left
+       0.0 ms  cancel                 1
+       0.0 ms  read pipe B (3)        -ECANCELED
+== cancel a read that is already running
+       5.2 ms  cancel                 -EALREADY
+     261.6 ms  read file (5)          33554432
+  bytes of our buffer the kernel filled: 33554432
+== cancel an fsync that is already running
+       5.1 ms  cancel                 -EALREADY
+     423.7 ms  fsync (6)              0
+Attaching 5 probes...
+ 1986985 us  complete ud 1 res 0 (deadlines)
+ 1987000 us  complete ud 2 res 0 (deadlines)
+ 1987005 us  complete ud 0 res 0 (deadlines)
+ 1987032 us  complete ud 1 res 0 (deadlines)
+ 1987032 us  complete ud 2 res 0 (deadlines)
+ 2987140 us  complete ud 0 res -62 (deadlines)
+ 2987249 us  arm link timeout (deadlines)
+ 3087302 us  link timeout fires
+ 3087377 us  complete ud 1 res -62 (deadlines)
+ 3087384 us  complete ud 0 res -125 (deadlines)
+ 3087638 us  arm link timeout (deadlines)
+ 3107967 us  complete ud 0 res 4 (deadlines)
+ 3107987 us  complete ud 1 res -125 (deadlines)
+ 3108085 us  arm link timeout (deadlines)
+ 3358138 us  link timeout fires
+ 3358224 us  complete ud 1 res -62 (deadlines)
+ 3358231 us  complete ud 0 res -125 (deadlines)
+ 3358395 us  arm link timeout (deadlines)
+ 3358411 us  complete ud 0 res -111 (deadlines)
+ 3358414 us  complete ud 1 res -125 (deadlines)
+ 3447440 us  queue to io-wq   opcode 3
+ 3821447 us  arm link timeout (iou-wrk-36836)
+ 3821464 us  complete ud 0 res 0 (iou-wrk-36836)
+ 3821499 us  complete ud 1 res -125 (deadlines)
+ 3824556 us  arm link timeout (deadlines)
+ 3829581 us  link timeout fires
+ 3829626 us  complete ud 1 res -2 (deadlines)
+ 4088185 us  complete ud 0 res 33554432 (deadlines)
+ 4088507 us  queue to io-wq   opcode 22
+ 4359598 us  arm link timeout (iou-wrk-36836)
+ 4359613 us  complete ud 0 res 33554432 (iou-wrk-36836)
+ 4360588 us  complete ud 1 res -125 (deadlines)
+
+
+@t0: 3334007479065
+AOF: replayed 0 commands
+kvring-aof listening on 127.0.0.1:6391, log /home/user/ch07-crash/kvring.aof
+SET: 626.96 requests per second, p50=15.871 msec
+OK
+keys before the crash: 854
+log: 90038 bytes; the last record:
+0000000   *   3  \r  \n   $   3  \r  \n   s   e   t  \r  \n   $   8  \r
+0000020  \n   g   r   e   e   t   i   n   g  \r  \n   $   5  \r  \n   h
+0000040   e   l   l   o  \r  \n
+AOF: replayed 2001 commands
+kvring-aof listening on 127.0.0.1:6391, log /home/user/ch07-crash/kvring.aof
+keys after restart: 854, greeting = hello
+AOF: cutting 20 bytes of a torn record
+AOF: replayed 2001 commands
+kvring-aof listening on 127.0.0.1:6391, log /home/user/ch07-crash/kvring.aof
+keys after the torn record: 854
+== Redis appendfsync always, run 1
+  12431.63/s, avg 3.815 ms, p50 3.951 ms, p99 5.415 ms, max 8.031 ms
+cyclictest worst pause during the run: 165 us
+== Redis appendfsync always, run 2
+  12584.95/s, avg 3.768 ms, p50 3.895 ms, p99 5.343 ms, max 10.799 ms
+cyclictest worst pause during the run: 5553 us
+== Redis appendfsync always, run 3
+  12578.62/s, avg 3.772 ms, p50 3.895 ms, p99 5.351 ms, max 7.519 ms
+cyclictest worst pause during the run: 220 us
+== Redis appendfsync everysec, run 1
+  39277.30/s, avg 0.659 ms, p50 0.655 ms, p99 0.823 ms, max 3.295 ms
+cyclictest worst pause during the run: 96 us
+== Redis appendfsync everysec, run 2
+  39254.17/s, avg 0.658 ms, p50 0.655 ms, p99 0.823 ms, max 3.303 ms
+cyclictest worst pause during the run: 100 us
+== Redis appendfsync everysec, run 3
+  39745.63/s, avg 0.651 ms, p50 0.647 ms, p99 0.783 ms, max 3.335 ms
+cyclictest worst pause during the run: 126 us
+== kvring-aof, run 1
+  631.21/s, avg 78.679 ms, p50 78.975 ms, p99 89.151 ms, max 155.647 ms
+cyclictest worst pause during the run: 154 us
+== kvring-aof, run 2
+  629.82/s, avg 78.917 ms, p50 78.719 ms, p99 91.519 ms, max 133.631 ms
+cyclictest worst pause during the run: 193 us
+== kvring-aof, run 3
+  636.33/s, avg 78.052 ms, p50 78.399 ms, p99 88.063 ms, max 92.095 ms
+cyclictest worst pause during the run: 144 us
+== Redis appendfsync always, run 1
+  11399.91/s, avg 4.178 ms, p50 4.359 ms, p99 5.567 ms, max 7.311 ms
+cyclictest worst pause during the run: 156 us
+== Redis appendfsync always, run 2
+  11330.16/s, avg 4.201 ms, p50 4.375 ms, p99 5.679 ms, max 8.791 ms
+cyclictest worst pause during the run: 162 us
+== Redis appendfsync always, run 3
+  11467.89/s, avg 4.154 ms, p50 4.343 ms, p99 5.447 ms, max 7.087 ms
+cyclictest worst pause during the run: 128 us
+== Redis appendfsync everysec, run 1
+  39093.04/s, avg 0.660 ms, p50 0.655 ms, p99 0.807 ms, max 3.303 ms
+cyclictest worst pause during the run: 147 us
+== Redis appendfsync everysec, run 2
+  35669.70/s, avg 0.744 ms, p50 0.671 ms, p99 2.255 ms, max 5.511 ms
+cyclictest worst pause during the run: 90 us
+== Redis appendfsync everysec, run 3
+  39269.59/s, avg 0.657 ms, p50 0.655 ms, p99 0.775 ms, max 3.399 ms
+cyclictest worst pause during the run: 144 us
+== kvring-aof, run 1
+  513.22/s, avg 96.818 ms, p50 97.023 ms, p99 109.951 ms, max 111.039 ms
+cyclictest worst pause during the run: 974 us
+== kvring-aof, run 2
+  526.80/s, avg 94.334 ms, p50 94.655 ms, p99 102.015 ms, max 191.103 ms
+cyclictest worst pause during the run: 152 us
+== kvring-aof, run 3
+  538.00/s, avg 92.345 ms, p50 92.735 ms, p99 99.903 ms, max 103.487 ms
+cyclictest worst pause during the run: 145 us
+== Redis appendfsync always: threads
+  38276 redis-server
+  38279 bio_close_file
+  38280 bio_aof_fsync
+  38281 bio_lazy_free
+  38282 jemalloc_bg_thd
+SET: 5088.02 requests per second, p50=9.855 msec
+  sync calls per thread (100000 SETs):
+  2006 x fdatasync by 38276 redis-server
+== Redis appendfsync everysec: threads
+  38358 redis-server
+  38361 bio_close_file
+  38362 bio_aof_fsync
+  38363 bio_lazy_free
+  38364 jemalloc_bg_thd
+SET: 5837.71 requests per second, p50=8.527 msec
+  sync calls per thread (100000 SETs):
+  19 x fdatasync by 38362 bio_aof_fsync
+== kvring-aof, 4000 SETs from 50 clients: system calls
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 96.89   43.137070        5342      8074        14 futex
+  1.53    0.680472         170      4000           io_uring_enter
+  0.67    0.299806          74      4001           sendto
+  0.65    0.288591          71      4052           recvfrom
+  0.05    0.022195         108       204           rt_sigprocmask
+  0.05    0.021230         408        52           close
+  0.04    0.019953         216        92           munmap
+run exit 0
+end 2026-11-28 11:13:22
+
+######## aof-bench.sh && aof-bench.sh /mnt/fast again (pd-balanced slower than pd-standard)
+-rwxrwxr-x 2 user user 502000 Nov 28 11:10 cancels
+-rwxrwxr-x 2 user user 500416 Nov 28 11:10 chains
+-rwxrwxr-x 2 user user 539272 Nov 28 11:10 deadlines
+-rwxrwxr-x 2 user user 561160 Nov 28 11:10 kvring-aof
+build exit 0
+start 2026-11-28 11:17:00
+== Redis appendfsync always, run 1
+  11842.73/s, avg 4.006 ms, p50 4.159 ms, p99 5.511 ms, max 7.615 ms
+cyclictest worst pause during the run: 139 us
+== Redis appendfsync always, run 2
+  11924.64/s, avg 3.975 ms, p50 4.079 ms, p99 5.535 ms, max 24.831 ms
+cyclictest worst pause during the run: 141 us
+== Redis appendfsync always, run 3
+  12147.72/s, avg 3.901 ms, p50 4.015 ms, p99 5.703 ms, max 7.983 ms
+cyclictest worst pause during the run: 155 us
+== Redis appendfsync everysec, run 1
+  39714.06/s, avg 0.652 ms, p50 0.647 ms, p99 0.799 ms, max 3.303 ms
+cyclictest worst pause during the run: 123 us
+== Redis appendfsync everysec, run 2
+  38827.41/s, avg 0.664 ms, p50 0.663 ms, p99 0.815 ms, max 3.335 ms
+cyclictest worst pause during the run: 105 us
+== Redis appendfsync everysec, run 3
+  39054.88/s, avg 0.661 ms, p50 0.655 ms, p99 0.823 ms, max 3.407 ms
+cyclictest worst pause during the run: 146 us
+== kvring-aof, run 1
+  622.57/s, avg 79.885 ms, p50 80.319 ms, p99 87.679 ms, max 89.727 ms
+cyclictest worst pause during the run: 504 us
+== kvring-aof, run 2
+  633.01/s, avg 78.511 ms, p50 78.975 ms, p99 90.943 ms, max 93.055 ms
+cyclictest worst pause during the run: 176 us
+== kvring-aof, run 3
+  615.86/s, avg 80.717 ms, p50 81.087 ms, p99 89.023 ms, max 166.527 ms
+cyclictest worst pause during the run: 130 us
+== Redis appendfsync always, run 1
+  11223.34/s, avg 4.240 ms, p50 4.407 ms, p99 5.607 ms, max 16.143 ms
+cyclictest worst pause during the run: 192 us
+== Redis appendfsync always, run 2
+  10955.30/s, avg 4.348 ms, p50 4.535 ms, p99 5.735 ms, max 9.279 ms
+cyclictest worst pause during the run: 135 us
+== Redis appendfsync always, run 3
+  10792.14/s, avg 4.416 ms, p50 4.615 ms, p99 5.751 ms, max 7.879 ms
+cyclictest worst pause during the run: 148 us
+== Redis appendfsync everysec, run 1
+  38910.51/s, avg 0.665 ms, p50 0.655 ms, p99 0.815 ms, max 3.655 ms
+cyclictest worst pause during the run: 409 us
+== Redis appendfsync everysec, run 2
+  39627.50/s, avg 0.652 ms, p50 0.647 ms, p99 0.791 ms, max 3.327 ms
+cyclictest worst pause during the run: 94 us
+== Redis appendfsync everysec, run 3
+  36094.57/s, avg 0.738 ms, p50 0.655 ms, p99 2.215 ms, max 4.071 ms
+cyclictest worst pause during the run: 126 us
+== kvring-aof, run 1
+  522.33/s, avg 95.165 ms, p50 95.679 ms, p99 102.527 ms, max 106.047 ms
+cyclictest worst pause during the run: 143 us
+== kvring-aof, run 2
+  510.59/s, avg 97.363 ms, p50 98.047 ms, p99 103.999 ms, max 197.887 ms
+cyclictest worst pause during the run: 161 us
+== kvring-aof, run 3
+  522.13/s, avg 95.152 ms, p50 95.423 ms, p99 115.391 ms, max 118.655 ms
+cyclictest worst pause during the run: 148 us
+run exit 0
+end 2026-11-28 11:18:53

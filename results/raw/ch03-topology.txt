@@ -1,0 +1,8 @@
+# lscpu on uring2, 2026-11-28
+Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz
+Thread(s) per core:                      2
+Core(s) per socket:                      1
+Socket(s):                               1
+L1d cache:                               32 KiB (1 instance)
+L2 cache:                                256 KiB (1 instance)
+L3 cache:                                55 MiB (1 instance)

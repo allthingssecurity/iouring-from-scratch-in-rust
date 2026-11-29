@@ -1,0 +1,241 @@
+# Chapter 1 on umicro: a fresh e2-micro (2 shared vCPUs, 1 GB, 30 GB
+# pd-standard), us-central1-a, made with code/lab/free-vm.sh umicro and
+# code/lab/setup-vm.sh umicro on 2026-11-28 (setup-vm.sh: 6 min 14 s wall,
+# rustc 1.100.1, liburing-dev 2.5-1build1, 2 GB swap file).
+# Each step ran on the VM through a helper that holds ~/.vm.lock (flock),
+# runs the command under /usr/bin/time -v and samples /proc/meminfo every
+# second ("system peak" = max of MemTotal-MemAvailable, and of swap used),
+# and counts OOM lines in journalctl -k before and after.
+#
+# Summary
+#   build.sh (fresh, includes crates.io fetch): 15.4 s wall, max RSS of one
+#     process 224,520 KB, system peak 433 MiB used, 31 MiB swap, no OOM.
+#   run.sh: syscost getppid 836-848 ns, NOP 1/enter 1041-1059 ns,
+#     NOP 32/enter 82-109 ns (book's e2-micro table: 827-832, 1019-1031,
+#     80-81; same order, ratios hold). ucat output identical. strace -c call
+#     counts identical to the book (cat: 12 read, 31 openat/12 errors,
+#     8 write; ucat: 17 io_uring_enter, 16 write).
+#   realsys.sh (PostgreSQL 18.7 + Redis 7.0.15 on 1 GB): runs. sync scan
+#     1562 pread64 + 313 preadv (book 1562 + 312); io_uring scan 1843
+#     io_uring_enter (book 1841), all but one (8, 1, 0, 0) as in the book.
+#     Redis GET under strace 4722 rps (book 4473); 20074 read, 20001 write,
+#     2030 epoll_wait (book 20076, 20001, 2029). System peak 386 MiB, no OOM.
+# Verdict: PASS
+#
+################ ch01-build (~/umv/ch01-build.log on umicro)
+start 2026-11-28T13:31:51Z
+oom lines in kernel log before: 0
+-rwxrwxr-x 2 user user 484088 Nov 28 13:32 ../target/release/syscost
+-rwxrwxr-x 2 user user 459672 Nov 28 13:32 ../target/release/ucat
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch01-why && ./build.sh"
+	User time (seconds): 7.00
+	System time (seconds): 1.45
+	Percent of CPU this job got: 54%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:15.41
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 224520
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1221
+	Minor (reclaiming a frame) page faults: 225931
+	Voluntary context switches: 2860
+	Involuntary context switches: 581
+	Swaps: 0
+	File system inputs: 528168
+	File system outputs: 106960
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:32:07Z
+system peak: 433 MiB used (MemTotal-MemAvailable), 31 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch01-run (~/umv/ch01-run.log on umicro)
+start 2026-11-28T13:32:53Z
+oom lines in kernel log before: 0
+== machine
+e2-micro
+model name	: Intel(R) Xeon(R) CPU @ 2.20GHz
+2 CPUs, kernel 7.0.0-1018-gcp
+== mitigations (/sys/devices/system/cpu/vulnerabilities)
+indirect_target_selection:Mitigation: Aligned branch/return thunks
+l1tf:Mitigation: PTE Inversion
+mds:Mitigation: Clear CPU buffers; SMT Host state unknown
+meltdown:Mitigation: PTI
+mmio_stale_data:Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+retbleed:Mitigation: IBRS
+spec_store_bypass:Mitigation: Speculative Store Bypass disabled via prctl
+spectre_v1:Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+spectre_v2:Mitigation: IBRS; IBPB: conditional; STIBP: conditional; RSB filling; PBRSB-eIBRS: Not affected; BHI: SW loop, KVM: SW loop
+tsx_async_abort:Mitigation: Clear CPU buffers; SMT Host state unknown
+== syscost run 1
+getppid() system call    847 ns
+NOP, 1 per enter        1041 ns
+NOP, 32 per enter         89 ns
+== syscost run 2
+getppid() system call    836 ns
+NOP, 1 per enter        1059 ns
+NOP, 32 per enter        109 ns
+== syscost run 3
+getppid() system call    848 ns
+NOP, 1 per enter        1044 ns
+NOP, 32 per enter         82 ns
+cyclictest max pause (us): Max:     276
+ucat output identical
+== strace -c cat
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 31.74    0.000358          29        12           read
+ 20.92    0.000236           7        31        12 openat
+ 14.54    0.000164           7        23           mmap
+ 10.73    0.000121           5        21           close
+ 10.73    0.000121           6        20           fstat
+  5.85    0.000066           8         8           write
+  4.79    0.000054          27         2           munmap
+  0.71    0.000008           8         1           fadvise64
+  0.00    0.000000           0         3           mprotect
+  0.00    0.000000           0         3           brk
+== strace -c ucat
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 28.90    0.000378          22        17           io_uring_enter
+ 10.55    0.000138          46         3           munmap
+ 10.09    0.000132           8        15           mmap
+  9.33    0.000122           7        16           write
+  7.57    0.000099          19         5           read
+  6.12    0.000080          16         5           mprotect
+  4.89    0.000064           9         7           close
+  3.75    0.000049           9         5           openat
+  3.67    0.000048          48         1           io_uring_setup
+  2.91    0.000038           7         5           rt_sigaction
+== strace cat (end)
+write(1, "...", 131072) = 131072
+read(3, "...", 131072) = 82496
+write(1, "...", 82496) = 82496
+read(3, "...", 131072)                     = 0
++++ exited with 0 +++
+== strace ucat (setup and end)
+io_uring_setup(8, {flags=0, sq_thread_cpu=0, sq_thread_idle=0, sq_entries=8, cq_entries=16, features=IORING_FEAT_SINGLE_MMAP|IORING_FEAT_NODROP|IORING_FEAT_SUBMIT_STABLE|IORING_FEAT_RW_CUR_POS|IORING_FEAT_CUR_PERSONALITY|IORING_FEAT_FAST_POLL|IORING_FEAT_POLL_32BITS|IORING_FEAT_SQPOLL_NONFIXED|IORING_FEAT_EXT_ARG|IORING_FEAT_NATIVE_WORKERS|IORING_FEAT_RSRC_TAGS|IORING_FEAT_CQE_SKIP|IORING_FEAT_LINKED_FILE|IORING_FEAT_REG_REG_RING|0x3c000, sq_off={head=0, tail=4, ring_mask=16, ring_entries=24, flags=36, dropped=32, array=320, user_addr=0}, cq_off={head=8, tail=12, ring_mask=20, ring_entries=28, overflow=44, cqes=64, flags=40, user_addr=0}}) = 4
+mmap(NULL, 512, PROT_READ|PROT_WRITE, MAP_SHARED|MAP_POPULATE, 4, 0x10000000) = 0x74a824e88000
+mmap(NULL, 352, PROT_READ|PROT_WRITE, MAP_SHARED|MAP_POPULATE, 4, 0) = 0x74a824e87000
+io_uring_enter(4, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+write(5, "...", 65536) = 65536
+io_uring_enter(4, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+write(5, "...", 16960) = 16960
+io_uring_enter(4, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
++++ exited with 0 +++
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch01-why && ./run.sh"
+	User time (seconds): 3.25
+	System time (seconds): 3.09
+	Percent of CPU this job got: 51%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:12.36
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 19092
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 30
+	Minor (reclaiming a frame) page faults: 10610
+	Voluntary context switches: 15505
+	Involuntary context switches: 109
+	Swaps: 0
+	File system inputs: 18368
+	File system outputs: 2008
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:33:05Z
+system peak: 356 MiB used (MemTotal-MemAvailable), 31 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch01-realsys (~/umv/ch01-realsys.log on umicro)
+start 2026-11-28T13:39:42Z
+oom lines in kernel log before: 0
+== PostgreSQL 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+io_method = sync
+1000000|230 MB
+backend pid 10515, syscalls by name:
+   1562 pread64
+    313 preadv
+     53 read
+     25 openat
+     15 close
+     14 rt_sigaction
+      7 recvfrom
+      7 brk
+io_method = io_uring
+1000000|230 MB
+backend pid 10595, syscalls by name:
+   1843 io_uring_enter
+     53 read
+     31 pread64
+     25 openat
+     15 close
+     14 rt_sigaction
+      8 recvfrom
+      7 brk
+first io_uring_enter lines of the backend:
+10595 13:40:10.162691 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+10595 13:40:10.162821 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+10595 13:40:10.162949 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+10595 13:40:10.163103 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+its io_uring_enter calls by (fd, to_submit, min_complete, flags):
+   1842 8, 1, 0, 0
+      1 8, 2, 0, 0
+== Redis 7.0.15
+GET: 4722.55 requests per second, p50=2.063 msec
+main thread 10657, syscalls by name:
+  20074 read
+  20001 write
+   2030 epoll_wait
+     73 close
+     62 openat
+     55 setsockopt
+a few lines from the middle:
+10657 13:40:16.339630 write(10, "...", 5) = 5
+10657 13:40:16.339745 epoll_wait(5, [{events=EPOLLIN, data={u32=10, u64=10}}, {events=EPOLLIN, data={u32=9, u6
+10657 13:40:16.339829 read(10, "...", 20474) = 36
+10657 13:40:16.339902 read(9, "...", 20474) = 36
+10657 13:40:16.339970 read(8, "...", 20474) = 36
+10657 13:40:16.340038 read(17, "...", 20474) = 36
+10657 13:40:16.340112 read(11, "...", 20474) = 36
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch01-why && ./realsys.sh"
+	User time (seconds): 2.55
+	System time (seconds): 2.59
+	Percent of CPU this job got: 13%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:38.13
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 11884
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 67
+	Minor (reclaiming a frame) page faults: 49051
+	Voluntary context switches: 114933
+	Involuntary context switches: 605
+	Swaps: 0
+	File system inputs: 27024
+	File system outputs: 8240
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:40:20Z
+system peak: 386 MiB used (MemTotal-MemAvailable), 39 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

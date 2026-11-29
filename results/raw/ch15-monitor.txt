@@ -1,0 +1,82 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== 1. strace -f -e trace=openat,read,connect, plain system calls
+read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 832) = 832
+read(4, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\220\243\2\0\0\0\0\0"..., 832) = 832
+openat(AT_FDCWD, "/proc/self/maps", O_RDONLY|O_CLOEXEC) = 4
+read(4, "5d4906cec000-5d4906d02000 r--p 0"..., 1024) = 1024
+read(4, "08:01 6358                      "..., 1024) = 1024
+read(4, "so]\n780f6cd23000-780f6cd24000 r-"..., 1024) = 769
+openat(AT_FDCWD, "/tmp/ch15-secret.txt", O_RDONLY|O_CLOEXEC) = 4
+read(4, "kvring admin token: 7f3a-not-a-r"..., 42) = 42
+read(4, "", 32)                         = 0
+  file says: kvring admin token: 7f3a-not-a-real-token
+connect(4, {sa_family=AF_INET, sin_port=htons(22), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
++++ exited with 0 +++
+== 2. the same, through io_uring
+read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 832) = 832
+read(4, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\220\243\2\0\0\0\0\0"..., 832) = 832
+openat(AT_FDCWD, "/proc/self/maps", O_RDONLY|O_CLOEXEC) = 4
+read(4, "56bcbfa2b000-56bcbfa41000 r--p 0"..., 1024) = 1024
+read(4, "08:01 6358                      "..., 1024) = 1024
+read(4, "so]\n744d27e60000-744d27e61000 r-"..., 1024) = 769
+uring: openat /tmp/ch15-secret.txt -> 5
+uring: read -> 42
+  file says: kvring admin token: 7f3a-not-a-real-token
+uring: close -> 0
+uring: socket -> 5
+uring: connect 127.0.0.1:22 -> 0
+uring: recv -> 43
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
++++ exited with 0 +++
+== 3. strace -c of the io_uring run: every syscall it made
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 24.34    0.000806          53        15           mmap
+ 15.34    0.000508         127         4           openat
+ 12.59    0.000417          69         6           io_uring_enter
+  7.52    0.000249         124         2           prlimit64
+  5.83    0.000193          38         5           read
+  5.04    0.000167          55         3           brk
+  4.38    0.000145          48         3           munmap
+  4.23    0.000140          28         5           close
+  3.38    0.000112          22         5           mprotect
+  2.93    0.000097          24         4           fstat
+  2.48    0.000082          41         2           pread64
+  2.05    0.000068          13         5           rt_sigaction
+== 4. seccomp filter that denies open and openat
+seccomp filter installed: open and openat return EPERM
+plain: open /tmp/ch15-secret.txt -> Operation not permitted (os error 1)
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+seccomp filter installed: open and openat return EPERM
+uring: openat /tmp/ch15-secret.txt -> 5
+uring: read -> 42
+  file says: kvring admin token: 7f3a-not-a-real-token
+uring: close -> 0
+uring: socket -> 5
+uring: connect 127.0.0.1:22 -> 0
+uring: recv -> 43
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+== 5. io_uring tracepoint and LSM hooks (bpftrace)
+file_open    bpftrace         ringfetch
+file_open    bpftrace         ld-linux-x86-64.so.2
+file_open    ringfetch        maps
+uring: openat /tmp/ch15-secret.txt -> 4
+uring: read -> 42
+  file says: kvring admin token: 7f3a-not-a-real-token
+uring: close -> 0
+uring: socket -> 4
+submit_req   ringfetch        OPENAT
+file_open    ringfetch        ch15-secret.txt
+submit_req   ringfetch        READ
+submit_req   ringfetch        CLOSE
+submit_req   ringfetch        SOCKET
+submit_req   ringfetch        CONNECT
+socket_connect ringfetch      port 22
+socket_connect ringfetch      port 22
+uring: connect 127.0.0.1:22 -> 0
+submit_req   ringfetch        RECV
+uring: recv -> 43
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+
+

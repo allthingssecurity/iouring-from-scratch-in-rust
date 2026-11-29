@@ -1,0 +1,87 @@
+# ch14-observe: first try (bpftrace -c refused scripts), on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+== strace -f -c cat /tmp/ch14.dat
+  516 read
+  512 write
+  31 openat
+  23 mmap
+  21 close
+  1143 calls in all
+-- the io_uring tracepoints, for the same command
+  ERROR: Failed to fork child: path '/tmp/ch14-run.sh' does not exist or is not executable
+== strace -f -c ../target/release/ucp -q 8 -b 64 /tmp/ch14.dat /tmp/ch14.copy
+  292 io_uring_enter
+  15 mmap
+  7 close
+  7 brk
+  6 openat
+  369 calls in all
+-- the io_uring tracepoints, for the same command
+  ERROR: Failed to fork child: path '/tmp/ch14-run.sh' does not exist or is not executable
+== strace -f -c ../target/release/quietread /tmp/ch14.dat
+  128 io_uring_enter
+  15 mmap
+  6 close
+  5 read
+  5 mprotect
+  200 calls in all
+-- the io_uring tracepoints, for the same command
+  ERROR: Failed to fork child: path '/tmp/ch14-run.sh' does not exist or is not executable
+== strace -f -c ../target/release/quietread --sqpoll /tmp/ch14.dat
+  15 mmap
+  6 close
+  6 brk
+  5 read
+  5 mprotect
+  74 calls in all
+-- the io_uring tracepoints, for the same command
+  ERROR: Failed to fork child: path '/tmp/ch14-run.sh' does not exist or is not executable
+== perf list: 17 io_uring tracepoints
+== perf stat -e ... ../target/release/quietread /tmp/ch14.dat
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+-- the same, perf stat -a (every CPU, every process)
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+== perf stat -e ... ../target/release/quietread --sqpoll /tmp/ch14.dat
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+-- the same, perf stat -a (every CPU, every process)
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+== perf stat -e ... ../target/release/ucp -q 8 -b 64 /tmp/ch14.dat /tmp/ch14.copy
+        2048 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+        1024 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+-- the same, perf stat -a (every CPU, every process)
+        2048 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+        1024 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+== perf trace -s ../target/release/quietread /tmp/ch14.dat (syscall summary)
+ quietread (30702), 400 events, 98.3%
+   syscall            calls  errors  total       min       avg       max       stddev
+   io_uring_enter       128      0    14.240     0.098     0.111     0.149      0.83%
+   io_uring_setup         1      0     0.071     0.071     0.071     0.071      0.00%
+   read                   5      0     0.048     0.004     0.010     0.017     26.96%
+   write                  1      0     0.004     0.004     0.004     0.004      0.00%
+== perf trace with the tracepoints, first events
+     0.000 quietread/30710 io_uring:io_uring_submit_req(ctx: 0xffff8e69cafc5000, req: 0xffff8e69a4ed8700, user_data: 7, opcode: 22, flags: 4194304, op_str: 133588719760244)
+     0.029 quietread/30710 io_uring:io_uring_submit_req(ctx: 0xffff8e69cafc5000, req: 0xffff8e69848bef00, user_data: 6, opcode: 22, flags: 4194304, op_str: 133588719760372)
+     0.045 quietread/30710 io_uring:io_uring_submit_req(ctx: 0xffff8e69cafc5000, req: 0xffff8e6983f66400, user_data: 5, opcode: 22, flags: 4194304, op_str: 133588719760500)
+     0.060 quietread/30710 io_uring:io_uring_submit_req(ctx: 0xffff8e69cafc5000, req: 0xffff8e69859d8300, user_data: 4, opcode: 22, flags: 4194304, op_str: 133588719760628)
+     0.075 quietread/30710 io_uring:io_uring_submit_req(ctx: 0xffff8e69cafc5000, req: 0xffff8e69cf39dd00, user_data: 3, opcode: 22, flags: 4194304, op_str: 133588719760756)
+     0.093 quietread/30710 io_uring:io_uring_submit_req(ctx: 0xffff8e69cafc5000, req: 0xffff8e69a4db6300, user_data: 2, opcode: 22, flags: 4194304, op_str: 133588719760884)
+rm: cannot remove '/tmp/ch14.copy': Operation not permitted
+== quietread pinned to CPU 0
+ERROR: Failed to fork child: path '/tmp/ch14-run.sh' does not exist or is not executable
+== quietread pinned to CPU 1
+ERROR: Failed to fork child: path '/tmp/ch14-run.sh' does not exist or is not executable

@@ -1,0 +1,251 @@
+# ch09-copy/pg-look.sh, first version (pid capture and iostat columns broken), on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+ok   [] ucp: 9 files (0 vanished), 45.1 MB in 0.03 s = 1758.8 MB/s, 48 enters, 0 fallback chunks
+ok   [-q 1] ucp: 9 files (0 vanished), 45.1 MB in 0.03 s = 1802.2 MB/s, 49 enters, 0 fallback chunks
+ok   [-q 32 -b 64] ucp: 9 files (0 vanished), 45.1 MB in 0.02 s = 1936.2 MB/s, 691 enters, 0 fallback chunks
+ok   [--direct] ucp: 9 files (0 vanished), 45.1 MB in 0.94 s = 48.1 MB/s, 46 enters, 0 fallback chunks
+ok   [--direct --fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.72 s = 62.5 MB/s, 46 enters, 0 fallback chunks
+ok   [--fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.02 s = 1885.6 MB/s, 48 enters, 0 fallback chunks
+ok   [--nolink] ucp: 9 files (0 vanished), 45.1 MB in 0.02 s = 1919.5 MB/s, 82 enters, 0 fallback chunks
+ok   [--nolink --direct --fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.57 s = 79.1 MB/s, 88 enters, 0 fallback chunks
+ok   [--splice] ucp: 9 files (0 vanished), 45.1 MB in 0.02 s = 2189.2 MB/s, 37 enters, 0 fallback chunks
+ok   [--rate 20] ucp: 9 files (0 vanished), 45.1 MB in 2.20 s = 20.5 MB/s, 48 enters, 0 fallback chunks
+== io_method=sync
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 26127 |     0 | SUBMITTED | readv     | 250871808 | 131072 | blocks 161696..161711 in file "base/5/16384" | t      | t
+(1 row)
+
+error: process ID list syntax error
+
+Usage:
+ ps [options]
+
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+
+For more details see ps(1).
+backend :pid: 0 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 26127 |     0 | SUBMITTED | readv     | 443809792 | 131072 | blocks 185248..185263 in file "base/5/16384" | t      | t
+(1 row)
+
+error: process ID list syntax error
+
+Usage:
+ ps [options]
+
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+
+For more details see ps(1).
+backend :pid: 0 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 26127 |     0 | SUBMITTED | readv     | 627572736 | 131072 | blocks 207680..207695 in file "base/5/16384" | t      | t
+(1 row)
+
+error: process ID list syntax error
+
+Usage:
+ ps [options]
+
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+
+For more details see ps(1).
+backend :pid: 0 iou-wrk threads; postgres processes: 7
+scanning backend: pid :pid
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+ 1344.00 sdb           1344.00 172032.00     0.00   0.00    1.32   128.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    1.77  96.40   128.00     1.32     1.77
+ 1345.00 sdb           1345.00 172160.00     0.00   0.00    1.31   128.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    1.76  96.70   128.00     1.31     1.76
+ 1343.00 sdb           1343.00 171904.00     0.00   0.00    1.30   128.00    2.00      8.00     0.00   0.00    0.50     4.00    0.00      0.00     0.00   0.00    0.00     0.00    1.00    0.00    1.75  96.10   128.00     1.30     1.75
+-- bpftrace
+
+
+@iowq: 0
+@kib: 
+[4, 8)                 8 |                                                    |
+[8, 16)               47 |                                                    |
+[16, 32)              61 |                                                    |
+[32, 64)              16 |                                                    |
+[64, 128)              6 |                                                    |
+[128, 256)         31252 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@reqs[111, kworker/1:1H]: 1
+@reqs[109, kworker/0:1H]: 3
+@reqs[26132, postgres]: 24
+@reqs[26269, postgres]: 38
+@reqs[26127, postgres]: 31324
+
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 26387 | client backend
+(1 row)
+
+== io_method=worker
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 26453 |     1 | SUBMITTED | readv     | 241434624 | 131072 | blocks 160544..160559 in file "base/5/16384" | f      | t
+ 26453 |     2 | SUBMITTED | readv     | 250740736 | 131072 | blocks 161680..161695 in file "base/5/16384" | f      | t
+ 26453 |     3 | SUBMITTED | readv     | 250871808 | 131072 | blocks 161696..161711 in file "base/5/16384" | f      | t
+ 26453 |     4 | SUBMITTED | readv     | 250478592 | 131072 | blocks 161648..161663 in file "base/5/16384" | f      | t
+ 26453 |     5 | SUBMITTED | readv     | 251002880 | 131072 | blocks 161712..161727 in file "base/5/16384" | f      | t
+(5 rows)
+
+error: process ID list syntax error
+
+Usage:
+ ps [options]
+
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+
+For more details see ps(1).
+backend :pid: 0 iou-wrk threads; postgres processes: 10
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 26453 |     1 | SUBMITTED | readv     | 442630144 | 131072 | blocks 185104..185119 in file "base/5/16384" | f      | t
+ 26453 |     2 | SUBMITTED | readv     | 442761216 | 131072 | blocks 185120..185135 in file "base/5/16384" | f      | t
+ 26453 |     3 | SUBMITTED | readv     | 442236928 | 131072 | blocks 185056..185071 in file "base/5/16384" | f      | t
+ 26453 |     4 | SUBMITTED | readv     | 442499072 | 131072 | blocks 185088..185103 in file "base/5/16384" | f      | t
+ 26453 |     5 | SUBMITTED | readv     | 442368000 | 131072 | blocks 185072..185087 in file "base/5/16384" | f      | t
+(5 rows)
+
+error: process ID list syntax error
+
+Usage:
+ ps [options]
+
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+
+For more details see ps(1).
+backend :pid: 0 iou-wrk threads; postgres processes: 10
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 26453 |     1 | SUBMITTED | readv     | 626786304 | 131072 | blocks 207584..207599 in file "base/5/16384" | f      | t
+ 26453 |     2 | SUBMITTED | readv     | 626917376 | 131072 | blocks 207600..207615 in file "base/5/16384" | f      | t
+ 26453 |     3 | SUBMITTED | readv     | 626393088 | 131072 | blocks 207536..207551 in file "base/5/16384" | f      | t
+ 26453 |     4 | SUBMITTED | readv     | 626655232 | 131072 | blocks 207568..207583 in file "base/5/16384" | f      | t
+ 26453 |     5 | SUBMITTED | readv     | 626524160 | 131072 | blocks 207552..207567 in file "base/5/16384" | f      | t
+(5 rows)
+
+error: process ID list syntax error
+
+Usage:
+ ps [options]
+
+ Try 'ps --help <simple|list|output|threads|misc|all>'
+  or 'ps --help <s|l|o|t|m|a>'
+ for additional help text.
+
+For more details see ps(1).
+backend :pid: 0 iou-wrk threads; postgres processes: 10
+scanning backend: pid :pid
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+ 1310.00 sdb           1310.00 172032.00    34.00   2.53    2.05   131.32    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    2.68  99.90   131.32     2.05     2.68
+ 1316.00 sdb           1316.00 172032.00    28.00   2.08    2.05   130.72    2.00      8.00     0.00   0.00    0.50     4.00    0.00      0.00     0.00   0.00    0.00     0.00    1.00    0.00    2.70  99.90   130.72     2.05     2.70
+ 1312.00 sdb           1312.00 171904.00    32.00   2.38    2.06   131.02    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    2.70  99.90   131.02     2.06     2.70
+-- bpftrace
+
+
+@iowq: 0
+@kib: 
+[4, 8)                 9 |                                                    |
+[8, 16)              117 |                                                    |
+[16, 32)              59 |                                                    |
+[32, 64)              14 |                                                    |
+[64, 128)             74 |                                                    |
+[128, 256)         29677 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[256, 512)           753 |@                                                   |
+
+@reqs[111, kworker/1:1H]: 1
+@reqs[109, kworker/0:1H]: 3
+@reqs[26594, postgres]: 17
+@reqs[26460, postgres]: 24
+@reqs[26453, postgres]: 46
+@reqs[26429, postgres]: 10169
+@reqs[26430, postgres]: 10185
+@reqs[26428, postgres]: 10258
+
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 26657 | client backend
+ 26428 | io worker
+ 26429 | io worker
+ 26430 | io worker
+(4 rows)
+
+== io_method=io_uring
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 26722 |     0 | SUBMITTED | readv     | 256901120 | 131072 | blocks 162432..162447 in file "base/5/16384" | f      | t
+ 26722 |     1 | SUBMITTED | readv     | 259522560 | 131072 | blocks 162752..162767 in file "base/5/16384" | f      | t
+ 26722 |     2 | SUBMITTED | readv     | 259653632 | 131072 | blocks 162768..162783 in file "base/5/16384" | f      | t
+ 26722 |     3 | SUBMITTED | readv     | 259129344 | 131072 | blocks 162704..162719 in file "base/5/16384" | f      | t
+ 26722 |     5 | SUBMITTED | readv     | 259260416 | 131072 | blocks 162720..162735 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 26722: 2 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 26722 |     0 | SUBMITTED | readv     | 446562304 | 131072 | blocks 185584..185599 in file "base/5/16384" | f      | t
+ 26722 |     1 | SUBMITTED | readv     | 446693376 | 131072 | blocks 185600..185615 in file "base/5/16384" | f      | t
+ 26722 |     2 | SUBMITTED | readv     | 446300160 | 131072 | blocks 185552..185567 in file "base/5/16384" | f      | t
+ 26722 |     3 | SUBMITTED | readv     | 446169088 | 131072 | blocks 185536..185551 in file "base/5/16384" | f      | t
+ 26722 |     5 | SUBMITTED | readv     | 446431232 | 131072 | blocks 185568..185583 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 26722: 2 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 26722 |     0 | SUBMITTED | readv     | 632684544 | 131072 | blocks 208304..208319 in file "base/5/16384" | f      | t
+ 26722 |     1 | SUBMITTED | readv     | 632160256 | 131072 | blocks 208240..208255 in file "base/5/16384" | f      | t
+ 26722 |     2 | SUBMITTED | readv     | 632553472 | 131072 | blocks 208288..208303 in file "base/5/16384" | f      | t
+ 26722 |     3 | SUBMITTED | readv     | 632291328 | 131072 | blocks 208256..208271 in file "base/5/16384" | f      | t
+ 26722 |     5 | SUBMITTED | readv     | 632422400 | 131072 | blocks 208272..208287 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 26722: 2 iou-wrk threads; postgres processes: 7
+scanning backend: pid 26722
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+ 1345.00 sdb           1345.00 172160.00     0.00   0.00    3.50   128.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    4.71 100.00   128.00     3.50     4.71
+ 1344.00 sdb           1344.00 172032.00     0.00   0.00    3.52   128.00    2.00      8.00     0.00   0.00    0.50     4.00    0.00      0.00     0.00   0.00    0.00     0.00    1.00    0.00    4.73 100.00   128.00     3.52     4.73
+ 1343.00 sdb           1343.00 171904.00     0.00   0.00    3.53   128.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    4.74 100.00   128.00     3.53     4.74
+-- bpftrace
+
+
+@iowq: 2
+@kib: 
+[4, 8)                 8 |                                                    |
+[8, 16)              116 |                                                    |
+[16, 32)              61 |                                                    |
+[32, 64)              16 |                                                    |
+[64, 128)             76 |                                                    |
+[128, 256)         31180 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@reqs[111, kworker/1:1H]: 1
+@reqs[26722, iou-wrk-26722]: 2
+@reqs[109, kworker/0:1H]: 3
+@reqs[26789, postgres]: 24
+@reqs[26809, postgres]: 38
+@reqs[26722, postgres]: 31389
+@sqes[26809, postgres]: 22
+@sqes[26722, postgres]: 31277
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 26924 | client backend
+(1 row)
+

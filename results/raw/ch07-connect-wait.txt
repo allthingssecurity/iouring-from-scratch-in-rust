@@ -1,0 +1,5 @@
+# ch07-chains/connect-wait.sh (commands run inline through on.sh) on uring3 (e2-standard-2, kernel 7.0.0-1018-gcp), 2026-11-28; net.ipv4.tcp_syn_retries = 6
+bash: connect: Connection timed out
+bash: line 1: /dev/tcp/192.0.2.1/80: Connection timed out
+exit 1
+blocking connect to 192.0.2.1:80 gave up after 135.739719314 s

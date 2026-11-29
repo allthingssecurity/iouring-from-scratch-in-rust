@@ -1,0 +1,180 @@
+# ch09-copy/pg-look.sh for sync, worker, io_uring, on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+== io_method=sync
+  pid  | io_id |   state   | operation |   off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+----------+--------+----------------------------------------------+--------+------------
+ 31776 |     0 | SUBMITTED | readv     | 33685504 | 131072 | blocks 135184..135199 in file "base/5/16384" | t      | t
+(1 row)
+
+backend 31776: 0 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 31776 |     0 | SUBMITTED | readv     | 221773824 | 131072 | blocks 158144..158159 in file "base/5/16384" | t      | t
+(1 row)
+
+backend 31776: 0 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 31776 |     0 | SUBMITTED | readv     | 408289280 | 131072 | blocks 180912..180927 in file "base/5/16384" | t      | t
+(1 row)
+
+backend 31776: 0 iou-wrk threads; postgres processes: 7
+scanning backend: pid 31776
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+ 1344.00      168   128.00     1.30     1.75
+ 1344.00      168   128.00     1.30     1.75
+ 1344.00      168   128.00     1.30     1.75
+-- bpftrace
+
+
+@iowq: 0
+@kib: 
+[4, 8)                 6 |                                                    |
+[8, 16)               18 |                                                    |
+[16, 32)              33 |                                                    |
+[32, 64)              10 |                                                    |
+[64, 128)              4 |                                                    |
+[128, 256)         31250 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@reqs[109, kworker/0:1H]: 4
+@reqs[31933, postgres]: 24
+@reqs[31957, postgres]: 38
+@reqs[31776, postgres]: 31255
+
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 32060 | client backend
+(1 row)
+
+== io_method=worker
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 32222 |     1 | SUBMITTED | readv     | 225705984 | 131072 | blocks 158624..158639 in file "base/5/16384" | f      | t
+ 32222 |     2 | SUBMITTED | readv     | 225837056 | 131072 | blocks 158640..158655 in file "base/5/16384" | f      | t
+ 32222 |     3 | SUBMITTED | readv     | 225968128 | 131072 | blocks 158656..158671 in file "base/5/16384" | f      | t
+ 32222 |     4 | SUBMITTED | readv     | 225574912 | 131072 | blocks 158608..158623 in file "base/5/16384" | f      | t
+ 32222 |     5 | SUBMITTED | readv     | 225443840 | 131072 | blocks 158592..158607 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 32222: 0 iou-wrk threads; postgres processes: 10
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 32222 |     1 | SUBMITTED | readv     | 414449664 | 131072 | blocks 181664..181679 in file "base/5/16384" | f      | t
+ 32222 |     2 | SUBMITTED | readv     | 413925376 | 131072 | blocks 181600..181615 in file "base/5/16384" | f      | t
+ 32222 |     3 | SUBMITTED | readv     | 414056448 | 131072 | blocks 181616..181631 in file "base/5/16384" | f      | t
+ 32222 |     4 | SUBMITTED | readv     | 414318592 | 131072 | blocks 181648..181663 in file "base/5/16384" | f      | t
+ 32222 |     5 | SUBMITTED | readv     | 414187520 | 131072 | blocks 181632..181647 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 32222: 0 iou-wrk threads; postgres processes: 10
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 32222 |     1 | SUBMITTED | readv     | 601882624 | 131072 | blocks 204544..204559 in file "base/5/16384" | f      | t
+ 32222 |     2 | SUBMITTED | readv     | 602013696 | 131072 | blocks 204560..204575 in file "base/5/16384" | f      | t
+ 32222 |     3 | SUBMITTED | readv     | 602144768 | 131072 | blocks 204576..204591 in file "base/5/16384" | f      | t
+ 32222 |     4 | SUBMITTED | readv     | 601751552 | 131072 | blocks 204528..204543 in file "base/5/16384" | f      | t
+ 32222 |     5 | SUBMITTED | readv     | 602275840 | 131072 | blocks 204592..204607 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 32222: 0 iou-wrk threads; postgres processes: 10
+scanning backend: pid 32222
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+ 1328.00  168.125   129.64     2.05     2.72
+ 1310.00      168   131.32     2.07     2.71
+ 1321.00      168   130.23     2.06     2.72
+-- bpftrace
+
+
+@iowq: 0
+@kib: 
+[4, 8)                10 |                                                    |
+[8, 16)              115 |                                                    |
+[16, 32)              61 |                                                    |
+[32, 64)              14 |                                                    |
+[64, 128)             75 |                                                    |
+[128, 256)         29821 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[256, 512)           680 |@                                                   |
+
+@reqs[111, kworker/1:1H]: 2
+@reqs[109, kworker/0:1H]: 2
+@reqs[32297, postgres]: 17
+@reqs[32277, postgres]: 24
+@reqs[32222, postgres]: 46
+@reqs[32149, postgres]: 10210
+@reqs[32148, postgres]: 10228
+@reqs[32147, postgres]: 10247
+
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 32307 | client backend
+ 32147 | io worker
+ 32148 | io worker
+ 32149 | io worker
+(4 rows)
+
+== io_method=io_uring
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 32418 |     0 | SUBMITTED | readv     | 240123904 | 131072 | blocks 160384..160399 in file "base/5/16384" | f      | t
+ 32418 |     1 | SUBMITTED | readv     | 242221056 | 131072 | blocks 160640..160655 in file "base/5/16384" | f      | t
+ 32418 |     3 | SUBMITTED | readv     | 242352128 | 131072 | blocks 160656..160671 in file "base/5/16384" | f      | t
+ 32418 |     4 | SUBMITTED | readv     | 242614272 | 131072 | blocks 160688..160703 in file "base/5/16384" | f      | t
+ 32418 |     5 | SUBMITTED | readv     | 242089984 | 131072 | blocks 160624..160639 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 32418: 3 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 32418 |     0 | SUBMITTED | readv     | 431882240 | 131072 | blocks 183792..183807 in file "base/5/16384" | f      | t
+ 32418 |     1 | SUBMITTED | readv     | 431489024 | 131072 | blocks 183744..183759 in file "base/5/16384" | f      | t
+ 32418 |     3 | SUBMITTED | readv     | 432013312 | 131072 | blocks 183808..183823 in file "base/5/16384" | f      | t
+ 32418 |     4 | SUBMITTED | readv     | 431751168 | 131072 | blocks 183776..183791 in file "base/5/16384" | f      | t
+ 32418 |     5 | SUBMITTED | readv     | 431620096 | 131072 | blocks 183760..183775 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 32418: 3 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 32418 |     0 | SUBMITTED | readv     | 619970560 | 131072 | blocks 206752..206767 in file "base/5/16384" | f      | t
+ 32418 |     1 | SUBMITTED | readv     | 619577344 | 131072 | blocks 206704..206719 in file "base/5/16384" | f      | t
+ 32418 |     3 | SUBMITTED | readv     | 619839488 | 131072 | blocks 206736..206751 in file "base/5/16384" | f      | t
+ 32418 |     4 | SUBMITTED | readv     | 619708416 | 131072 | blocks 206720..206735 in file "base/5/16384" | f      | t
+ 32418 |     5 | SUBMITTED | readv     | 620101632 | 131072 | blocks 206768..206783 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 32418: 3 iou-wrk threads; postgres processes: 7
+scanning backend: pid 32418
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+ 1343.00  167.875   128.00     3.50     4.70
+ 1345.00  168.125   128.00     3.48     4.68
+ 1344.00      168   128.00     3.48     4.68
+-- bpftrace
+
+
+@iowq: 3
+@kib: 
+[4, 8)                 9 |                                                    |
+[8, 16)              117 |                                                    |
+[16, 32)              61 |                                                    |
+[32, 64)              19 |                                                    |
+[64, 128)             77 |                                                    |
+[128, 256)         31180 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@reqs[109, kworker/0:1H]: 1
+@reqs[111, kworker/1:1H]: 3
+@reqs[32418, iou-wrk-32418]: 3
+@reqs[32427, postgres]: 24
+@reqs[32505, postgres]: 38
+@reqs[32418, postgres]: 31394
+@sqes[32505, postgres]: 22
+@sqes[32418, postgres]: 31277
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 32561 | client backend
+(1 row)
+

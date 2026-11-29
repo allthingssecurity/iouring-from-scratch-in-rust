@@ -1,0 +1,77 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+filesystems: ext2/ext3 for /var/tmp, tmpfs for /dev/shm
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2119 ns/op   io-wq threads: 0
+  io_uring QD1          2451 ns/op   io-wq threads: 0
+  io_uring 32/enter     1323 ns/op   io-wq threads: 0
+  pause Max: 606 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2477 ns/op   io-wq threads: 0
+  io_uring QD1          2527 ns/op   io-wq threads: 0
+  io_uring 32/enter     1342 ns/op   io-wq threads: 0
+  pause Max: 486 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2132 ns/op   io-wq threads: 0
+  io_uring QD1          2505 ns/op   io-wq threads: 0
+  io_uring 32/enter     1327 ns/op   io-wq threads: 0
+  pause Max: 280 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2137 ns/op   io-wq threads: 0
+  io_uring QD1          2500 ns/op   io-wq threads: 0
+  io_uring 32/enter     1334 ns/op   io-wq threads: 0
+  pause Max: 211 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2126 ns/op   io-wq threads: 0
+  io_uring QD1          2461 ns/op   io-wq threads: 0
+  io_uring 32/enter     1368 ns/op   io-wq threads: 0
+  pause Max: 207 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1416 ns/op   io-wq threads: 0
+  io_uring QD1          6062 ns/op   io-wq threads: 1
+  io_uring 32/enter     1181 ns/op   io-wq threads: 1
+  pause Max: 189 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1423 ns/op   io-wq threads: 0
+  io_uring QD1          6016 ns/op   io-wq threads: 1
+  io_uring 32/enter     1195 ns/op   io-wq threads: 1
+  pause Max: 4100 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1436 ns/op   io-wq threads: 0
+  io_uring QD1          6176 ns/op   io-wq threads: 1
+  io_uring 32/enter     1216 ns/op   io-wq threads: 1
+  pause Max: 305 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1443 ns/op   io-wq threads: 0
+  io_uring QD1          5984 ns/op   io-wq threads: 1
+  io_uring 32/enter     1195 ns/op   io-wq threads: 1
+  pause Max: 294 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1437 ns/op   io-wq threads: 0
+  io_uring QD1          6002 ns/op   io-wq threads: 1
+  io_uring 32/enter     1216 ns/op   io-wq threads: 1
+  pause Max: 225 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1271 ns/op   io-wq threads: 0
+  io_uring QD1          5780 ns/op   io-wq threads: 1
+  io_uring 32/enter     1031 ns/op   io-wq threads: 1
+  pause Max: 292 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1289 ns/op   io-wq threads: 0
+  io_uring QD1          5630 ns/op   io-wq threads: 1
+  io_uring 32/enter     1037 ns/op   io-wq threads: 1
+  pause Max: 231 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1330 ns/op   io-wq threads: 0
+  io_uring QD1          5835 ns/op   io-wq threads: 1
+  io_uring 32/enter     1032 ns/op   io-wq threads: 1
+  pause Max: 270 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1263 ns/op   io-wq threads: 0
+  io_uring QD1          5615 ns/op   io-wq threads: 1
+  io_uring 32/enter     1002 ns/op   io-wq threads: 1
+  pause Max: 130 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1260 ns/op   io-wq threads: 0
+  io_uring QD1          5575 ns/op   io-wq threads: 1
+  io_uring 32/enter     1027 ns/op   io-wq threads: 1
+  pause Max: 145 us

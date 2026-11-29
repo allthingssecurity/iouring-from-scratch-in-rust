@@ -1,0 +1,21 @@
+# uring1, 2026-11-28: facts quoted in chapters 1 and 2
+$ gcloud compute disks describe uring1 --format="value(type.basename(),sizeGb)"
+pd-standard	30
+$ findmnt -no SOURCE /; cat /sys/block/sda/device/vendor /sys/block/sda/device/model
+/dev/sda1
+Google
+PersistentDisk
+$ ulimit -s
+8192
+$ psql: SHOW data_checksums; SHOW synchronous_commit; SHOW wal_sync_method; SHOW io_method
+on
+on
+fdatasync
+io_uring
+# sizes of the sync backend's pread64 calls in chapter 1's realsys.sh trace (pid 9078; 1562 calls)
+   1525 131072
+     33 8192
+      1 65536
+      1 40960
+$ ldd /usr/sbin/mariadbd | grep uring
+	liburing.so.2 => /lib/x86_64-linux-gnu/liburing.so.2 (0x0000744118d6e000)

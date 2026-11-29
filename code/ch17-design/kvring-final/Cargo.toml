@@ -1,0 +1,11 @@
+[package]
+name = "kvring-final"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+io-uring = "=0.7.16"
+libc = "=0.2.191"
+kvcore = { path = "../../kvring/kvcore" }
+kvnet = { path = "../../ch10-server/kvnet" }
+uringrt = { path = "../../ch11-runtime/uringrt" }

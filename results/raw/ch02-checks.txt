@@ -1,0 +1,12 @@
+# code/ch02-lab/checks.sh on uring1, 2026-11-28
+machine: e2-standard-2, 2 vCPUs, 7934 MB
+kernel:  7.0.0-1018-gcp
+rustc 1.100.1 (20ddd0171 2026-11-25)
+liburing-dev 2.5-1build1
+fio-3.36
+strace -- version 6.8
+bpftrace v0.20.2
+perf version 7.0.14
+cyclictest 2.5-1
+kernel.io_uring_disabled = 0
+kernel.io_uring_group = -1

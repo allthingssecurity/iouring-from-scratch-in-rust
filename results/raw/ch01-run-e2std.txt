@@ -1,0 +1,72 @@
+# code/ch01-why/run.sh on uring1 (e2-standard-2), 2026-11-28
+== machine
+e2-standard-2
+model name	: Intel(R) Xeon(R) CPU @ 2.20GHz
+2 CPUs, kernel 7.0.0-1018-gcp
+== mitigations (/sys/devices/system/cpu/vulnerabilities)
+indirect_target_selection:Mitigation: Aligned branch/return thunks
+l1tf:Mitigation: PTE Inversion
+mds:Mitigation: Clear CPU buffers; SMT Host state unknown
+meltdown:Mitigation: PTI
+mmio_stale_data:Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+retbleed:Mitigation: IBRS
+spec_store_bypass:Mitigation: Speculative Store Bypass disabled via prctl
+spectre_v1:Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+spectre_v2:Mitigation: IBRS; IBPB: conditional; STIBP: conditional; RSB filling; PBRSB-eIBRS: Not affected; BHI: SW loop, KVM: SW loop
+tsx_async_abort:Mitigation: Clear CPU buffers; SMT Host state unknown
+== syscost run 1
+getppid() system call    859 ns
+NOP, 1 per enter        1071 ns
+NOP, 32 per enter         87 ns
+== syscost run 2
+getppid() system call    866 ns
+NOP, 1 per enter        1071 ns
+NOP, 32 per enter         85 ns
+== syscost run 3
+getppid() system call    865 ns
+NOP, 1 per enter        1094 ns
+NOP, 32 per enter         87 ns
+cyclictest max pause (us): Max:    3558
+ucat output identical
+== strace -c cat
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 20.60    0.000510          16        31        12 openat
+ 18.90    0.000468          20        23           mmap
+ 17.57    0.000435          36        12           read
+ 14.18    0.000351         351         1           execve
+  7.55    0.000187           9        20           fstat
+  7.03    0.000174           8        21           close
+  3.55    0.000088          44         2           munmap
+  3.51    0.000087          10         8           write
+  2.10    0.000052          17         3           mprotect
+  1.09    0.000027           9         3           brk
+== strace -c ucat
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 54.19    0.000369          21        17           io_uring_enter
+ 19.82    0.000135           8        16           write
+  6.75    0.000046          46         1           io_uring_setup
+  6.31    0.000043           6         7           close
+  5.87    0.000040           2        15           mmap
+  5.73    0.000039          13         3           munmap
+  1.32    0.000009           9         1           fcntl
+  0.00    0.000000           0         5           read
+  0.00    0.000000           0         4           fstat
+  0.00    0.000000           0         1           poll
+== strace cat (end)
+write(1, "...", 131072) = 131072
+read(4, "...", 131072) = 82496
+write(1, "...", 82496) = 82496
+read(4, "...", 131072)                     = 0
++++ exited with 0 +++
+== strace ucat (setup and end)
+io_uring_setup(8, {flags=0, sq_thread_cpu=0, sq_thread_idle=0, sq_entries=8, cq_entries=16, features=IORING_FEAT_SINGLE_MMAP|IORING_FEAT_NODROP|IORING_FEAT_SUBMIT_STABLE|IORING_FEAT_RW_CUR_POS|IORING_FEAT_CUR_PERSONALITY|IORING_FEAT_FAST_POLL|IORING_FEAT_POLL_32BITS|IORING_FEAT_SQPOLL_NONFIXED|IORING_FEAT_EXT_ARG|IORING_FEAT_NATIVE_WORKERS|IORING_FEAT_RSRC_TAGS|IORING_FEAT_CQE_SKIP|IORING_FEAT_LINKED_FILE|IORING_FEAT_REG_REG_RING|0x3c000, sq_off={head=0, tail=4, ring_mask=16, ring_entries=24, flags=36, dropped=32, array=320, user_addr=0}, cq_off={head=8, tail=12, ring_mask=20, ring_entries=28, overflow=44, cqes=64, flags=40, user_addr=0}}) = 5
+mmap(NULL, 512, PROT_READ|PROT_WRITE, MAP_SHARED|MAP_POPULATE, 5, 0x10000000) = 0x70b69061b000
+mmap(NULL, 352, PROT_READ|PROT_WRITE, MAP_SHARED|MAP_POPULATE, 5, 0) = 0x70b69061a000
+io_uring_enter(5, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+write(6, "...", 65536) = 65536
+io_uring_enter(5, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+write(6, "...", 16960) = 16960
+io_uring_enter(5, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
++++ exited with 0 +++

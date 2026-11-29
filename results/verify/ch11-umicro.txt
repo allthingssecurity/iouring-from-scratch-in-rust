@@ -1,0 +1,128 @@
+# Chapter 11 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+# No client VM: run.sh and diag.sh (client VM benchmarks) not run.
+#
+# Summary
+#   build.sh (uringrt, rtdemo, kvring-rt): 4.9 s wall, max RSS 166,196 KB,
+#     system peak 365 MiB, no OOM.
+#   demo.sh: timers: 4 enters, 4 CQEs, tasks woke at 10.09, 20.19 and
+#     30.17 ms (the chapter's run: within 0.12 ms; here task c was 0.19 ms
+#     late, one run). naive, owned-nocancel and owned: identical to
+#     results/raw/ch11-demo.txt, every line and counter (the late bytes
+#     land in our buffer; owned with cancel gets "SECOND MESSAGE").
+#   kvring-rt over loopback (plain and --defer): SET/GET, pipelined INCR x3
+#     = 3; -P 16 redis-benchmark 442,478-526,316 rps; 5000 of 5000 idle
+#     connections answered PONG, RSS about 13.3 MB; counters show dropped
+#     0, nobufs 0.
+# Verdict: PASS
+#
+################ ch11-build (~/umv/ch11-build.log on umicro)
+start 2026-11-28T16:12:01Z
+oom lines in kernel log before: 0
+626552 ../target/release/kvring-rt
+603616 ../target/release/rtdemo
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch11-runtime && ./build.sh"
+	User time (seconds): 3.54
+	System time (seconds): 0.43
+	Percent of CPU this job got: 80%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.94
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 166196
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 168
+	Minor (reclaiming a frame) page faults: 64555
+	Voluntary context switches: 659
+	Involuntary context switches: 221
+	Swaps: 0
+	File system inputs: 83384
+	File system outputs: 5072
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T16:12:06Z
+system peak: 365 MiB used (MemTotal-MemAvailable), 82 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch11-demo (~/umv/ch11-demo.log on umicro)
+start 2026-11-28T16:12:49Z
+oom lines in kernel log before: 0
+#### demo.sh
+== rtdemo timers
+task b: slept 10 ms, woke at 10.089925ms
+task c: slept 20 ms, woke at 20.193196ms
+task a: slept 30 ms, woke at 30.174252ms
+Counters { enters: 4, cqes: 4, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 0 }
+== rtdemo naive
+t=100 ms  recv gave up: Elapsed
+t=100 ms  buf = "our own data, written at 100 ms!"
+t=600 ms  buf = "LATE BYTES FROM THE PEER 100 ms!"
+Counters { enters: 3, cqes: 3, dropped: 1, cancels: 0, orphans_done: 1, orphan_bytes: 0, nobufs: 0 }
+== rtdemo owned-nocancel
+t=100 ms  first recv gave up: Elapsed
+second recv: 24 bytes "LATE BYTES FROM THE PEER"
+third recv: nothing within 1 s
+Counters { enters: 6, cqes: 6, dropped: 3, cancels: 0, orphans_done: 2, orphan_bytes: 14, nobufs: 0 }
+== rtdemo owned
+t=100 ms  first recv gave up: Elapsed
+second recv: 24 bytes "LATE BYTES FROM THE PEER"
+third recv: 14 bytes "SECOND MESSAGE"
+Counters { enters: 6, cqes: 8, dropped: 3, cancels: 3, orphans_done: 2, orphan_bytes: 0, nobufs: 0 }
+#### kvring-rt over loopback
+== kvring-rt 
+OK
+v
+3
+SET: 442477.88 requests per second, p50=0.911 msec
+GET: 444444.47 requests per second, p50=0.911 msec
+5000 of 5000 connections answered PONG; holding 3 s
+rss 13276 KiB
+Counters { enters: 4350, cqes: 12090, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 0 }
+Counters { enters: 11076, cqes: 22178, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 0 }
+Counters { enters: 11252, cqes: 23046, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 0 }
+== kvring-rt --defer
+OK
+v
+3
+SET: 497512.44 requests per second, p50=0.855 msec
+GET: 526315.81 requests per second, p50=0.791 msec
+5000 of 5000 connections answered PONG; holding 3 s
+rss 13256 KiB
+Counters { enters: 4425, cqes: 12828, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 0 }
+Counters { enters: 10371, cqes: 22248, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 0 }
+Counters { enters: 11178, cqes: 22976, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 0 }
+	Command being timed: "sh -c . $HOME/.cargo/env; bash ~/umv/c11demo.sh"
+	User time (seconds): 1.24
+	System time (seconds): 2.32
+	Percent of CPU this job got: 26%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:13.63
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 18304
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 3
+	Minor (reclaiming a frame) page faults: 22421
+	Voluntary context switches: 19617
+	Involuntary context switches: 11805
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 32
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T16:13:03Z
+system peak: 369 MiB used (MemTotal-MemAvailable), 82 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

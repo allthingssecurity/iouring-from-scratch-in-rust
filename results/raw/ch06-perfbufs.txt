@@ -1,0 +1,29 @@
+# ch06-fewer/perfbufs.sh on uring2 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28 (perf record, no call graphs; top symbols by self time)
+== opcost read files 32
+read files   batch 32:   529.6 ns/op wall,   529.5 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+    29.64%  [k] rep_movs_alternative
+     8.24%  [k] filemap_read
+     3.90%  [k] _copy_to_iter
+     3.75%  [k] filemap_get_read_batch
+     3.21%  [k] __fsnotify_parent
+     3.16%  [.] syscall
+     3.00%  [k] io_issue_sqe
+     2.47%  [k] apparmor_file_permission
+     2.13%  [k] filemap_get_pages
+     1.90%  [k] do_syscall_64
+     1.87%  [k] __io_prep_rw
+     1.83%  [k] atime_needs_update
+== opcost read bufs 32
+read bufs    batch 32:   669.1 ns/op wall,   668.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+    44.73%  [k] memcpy_orig
+     6.55%  [k] filemap_read
+     2.97%  [k] filemap_get_read_batch
+     2.74%  [k] _copy_to_iter
+     2.47%  [k] __fsnotify_parent
+     2.33%  [.] syscall
+     2.29%  [k] io_issue_sqe
+     1.70%  [k] io_import_fixed
+     1.60%  [k] filemap_get_pages
+     1.50%  [k] __io_prep_rw
+     1.50%  [k] atime_needs_update
+     1.41%  [k] __io_read

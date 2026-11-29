@@ -1,0 +1,9 @@
+[package]
+name = "kvring-uring-basic"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+kvcore = { path = "../../kvring/kvcore" }
+io-uring = "=0.7.16"
+libc = "=0.2.191"

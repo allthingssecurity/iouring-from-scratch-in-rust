@@ -1,0 +1,264 @@
+# Chapter 8 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+#
+# Summary
+#   build.sh (7 qcp versions + 3 dropread programs; io-uring and libc were
+#     already built by earlier chapters): 14 min 56 s wall, max RSS of one
+#     process 488,356 KB, system peak 703 MiB used, 132 MiB swap, no OOM.
+#     (time -v reports 137% CPU over the build although it ran many times
+#     slower than on the e2-standard-2: on a shared-core VM the guest
+#     counts held-back time as run time.)
+#   smoke.sh: all 14 copies ok.
+#   sizes.sh: identical to the chapter's table (lines, crates, stripped
+#     sizes, libraries); qcp-compio "built" 845664 here vs 845656.
+#   dropread.sh: identical SQE/CQE sequences to uverify1 (tokio drops the
+#     read and cancels at runtime exit, monoio cancels at once with -125,
+#     compio as before), apart from user_data pointers.
+#   iowq.sh: identical counts (512/512; tmpfs both to io-wq; ext4 writes to
+#     io-wq; /dev/null none).
+#   perf128.sh: rep_movs_alternative on top for both (70.00% / 70.27%).
+#   buildtime.sh 1 (one clean build each, own target dir): qcp-sync 5.2 s,
+#     qcp-uring 5.0, qcp-rustix 17.8, qcp-c 1.7, qcp-tokio 43.2, qcp-monoio
+#     191.4, qcp-compio 413.6 (book on uring3: 0.3-0.4, 3.5-3.6, 12.7-13.5,
+#     0.2, 16.8-16.9, 20.1-21.0, 41.2-41.5). 11 min 18 s, max RSS 473,684 KB,
+#     system peak 661 MiB, 164 MiB swap, no OOM.
+#   bench.sh (5-run copy benchmark) not run.
+#   TEXT EDIT ch08-languages.md 8.8: "on the reader's 1 GB e2-micro it will
+#     be slower" replaced by the measured 414 s / 43 s / 191 s, build.sh 15
+#     minutes, no OOM, at most 164 MiB swap.
+# Verdict: PASS (slow but within 1 GB)
+#
+################ ch08-build (~/umv/ch08-build.log on umicro)
+start 2026-11-28T14:36:21Z
+oom lines in kernel log before: 0
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch08-languages && ./build.sh"
+	User time (seconds): 1122.36
+	System time (seconds): 111.50
+	Percent of CPU this job got: 137%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 14:56.36
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 488356
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 11741
+	Minor (reclaiming a frame) page faults: 2824673
+	Voluntary context switches: 27815
+	Involuntary context switches: 37945
+	Swaps: 0
+	File system inputs: 2345752
+	File system outputs: 1173656
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:51:17Z
+system peak: 703 MiB used (MemTotal-MemAvailable), 132 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch08-demo (~/umv/ch08-demo.log on umicro)
+start 2026-11-28T14:53:31Z
+oom lines in kernel log before: 0
+#### smoke.sh
+qcp-sync qcp-src ok
+qcp-sync qcp-odd ok
+qcp-uring qcp-src ok
+qcp-uring qcp-odd ok
+qcp-rustix qcp-src ok
+qcp-rustix qcp-odd ok
+qcp-c qcp-src ok
+qcp-c qcp-odd ok
+qcp-tokio qcp-src ok
+qcp-tokio qcp-odd ok
+qcp-monoio qcp-src ok
+qcp-monoio qcp-odd ok
+qcp-compio qcp-src ok
+qcp-compio qcp-odd ok
+#### sizes.sh
+program     lines  crates     built  stripped  shared libraries
+qcp-sync       20       0    456160    346808  libgcc_s.so.1 libc.so.6 
+qcp-uring      70       4    462248    351384  libc.so.6 libgcc_s.so.1 
+qcp-rustix    138       3    458248    348808  libgcc_s.so.1 libc.so.6 
+qcp-c          87       -     16672     14472  liburing.so.2 libc.so.6 
+qcp-tokio      38      13    885944    609144  libgcc_s.so.1 libc.so.6 
+qcp-monoio     41      22    584016    424168  libgcc_s.so.1 libc.so.6 
+qcp-compio     40      63    845664    582040  libgcc_s.so.1 libc.so.6 
+#### dropread.sh
+== dropread-tokio
+     0 ms  submit   CONNECT      user_data 0
+     0 ms  complete res 0        user_data 0
+     0 ms  submit   ACCEPT       user_data 0
+     0 ms  complete res 9        user_data 0
+     0 ms  submit   READ         user_data 0
+timeout: the read future is dropped
+leaving the runtime
+   202 ms  complete res 0        user_data 0
+   202 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   202 ms  complete res -2       user_data ffffffffffffffff
+
+
+
+== dropread-monoio
+     0 ms  submit   CONNECT      user_data 0
+     0 ms  complete res 0        user_data 0
+     0 ms  submit   ACCEPT       user_data 0
+     0 ms  complete res 6        user_data 0
+     0 ms  submit   RECV         user_data 0
+timeout: the read future is dropped
+   101 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   101 ms  complete res 0        user_data ffffffffffffffff
+   101 ms  complete res -125     user_data 0
+leaving the runtime
+   202 ms  submit   CLOSE        user_data 0
+   202 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   202 ms  submit   CLOSE        user_data 1
+   202 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   202 ms  submit   CLOSE        user_data 2
+   202 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   202 ms  complete res 0        user_data 0
+   202 ms  complete res -2       user_data ffffffffffffffff
+   202 ms  complete res 0        user_data 1
+   202 ms  complete res -2       user_data ffffffffffffffff
+   202 ms  complete res 0        user_data 2
+   202 ms  complete res -2       user_data ffffffffffffffff
+
+
+
+== dropread-compio
+     0 ms  submit   SOCKET       user_data 5dfb90b34d30
+     0 ms  submit   POLL_ADD     user_data fffffffffffffffe
+     0 ms  complete res 5        user_data 5dfb90b34d30
+     0 ms  submit   BIND         user_data 5dfb90b34e10
+     0 ms  complete res 0        user_data 5dfb90b34e10
+     0 ms  submit   LISTEN       user_data 5dfb90b34d30
+     0 ms  complete res 0        user_data 5dfb90b34d30
+     0 ms  submit   SOCKET       user_data 5dfb90b34d30
+     0 ms  complete res 6        user_data 5dfb90b34d30
+     0 ms  submit   CONNECT      user_data 5dfb90b34e10
+     0 ms  complete res 0        user_data 5dfb90b34e10
+     0 ms  submit   ACCEPT       user_data 5dfb90b34e10
+     0 ms  complete res 7        user_data 5dfb90b34e10
+     0 ms  submit   RECV         user_data 5dfb90b35f80
+timeout: the read future is dropped
+   100 ms  complete res 1        user_data fffffffffffffffe
+   100 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   100 ms  complete res 0        user_data ffffffffffffffff
+   100 ms  complete res -125     user_data 5dfb90b35f80
+leaving the runtime
+   200 ms  complete res 1        user_data fffffffffffffffe
+   201 ms  complete res -125     user_data fffffffffffffffe
+
+
+
+#### iowq.sh
+== qcp-uring, 128 KiB blocks, /dev/shm/qcp-src to /dev/shm/qcp-dst
+@submitted[WRITE]: 512
+@submitted[READ]: 512
+@to_io_wq[WRITE]: 512
+@to_io_wq[READ]: 512
+== qcp-uring, 128 KiB blocks, /home/user/qcp-src to /home/user/qcp-dst
+@submitted[WRITE]: 512
+@submitted[READ]: 512
+@to_io_wq[WRITE]: 512
+== qcp-uring, 128 KiB blocks, /home/user/qcp-src to /dev/null
+@submitted[WRITE]: 512
+@submitted[READ]: 512
+#### perf128.sh
+== qcp-sync
+    70.00%  [k] rep_movs_alternative
+     9.50%  [k] filemap_get_read_batch
+     3.00%  [k] _copy_to_iter
+     2.50%  [k] filemap_read
+     2.00%  [k] do_syscall_64
+     1.50%  [.] __libc_pread
+     1.50%  [k] folio_mark_accessed
+     1.00%  [.] __libc_pwrite
+     1.00%  [k] copy_page_to_iter
+     0.50%  [k] __fsnotify_parent
+     0.50%  [k] __xas_next
+     0.50%  [k] atime_needs_update
+== qcp-uring
+    70.27%  [k] rep_movs_alternative
+     7.66%  [k] filemap_get_read_batch
+     4.05%  [k] _copy_to_iter
+     4.05%  [k] folio_mark_accessed
+     2.25%  [k] filemap_read
+     1.80%  [k] copy_page_to_iter
+     0.90%  [k] apparmor_file_permission
+     0.90%  [k] kernel_init_pages
+     0.90%  [.] 0x0000000000018c8e
+     0.45%  [.] <std::fs::File>::metadata
+     0.45%  [k] __memcg_slab_post_alloc_hook
+     0.45%  [k] __pkru_allows_pkey
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/c08demo.sh"
+	User time (seconds): 3.21
+	System time (seconds): 5.94
+	Percent of CPU this job got: 51%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:17.83
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 113564
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 758
+	Minor (reclaiming a frame) page faults: 178139
+	Voluntary context switches: 12228
+	Involuntary context switches: 958
+	Swaps: 0
+	File system inputs: 468160
+	File system outputs: 792256
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:53:49Z
+system peak: 461 MiB used (MemTotal-MemAvailable), 81 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch08-buildtime (~/umv/ch08-buildtime.log on umicro)
+start 2026-11-28T14:54:49Z
+oom lines in kernel log before: 0
+qcp-sync       5.2 s
+qcp-uring      5.0 s
+qcp-rustix    17.8 s
+qcp-c          1.7 s
+qcp-tokio     43.2 s
+qcp-monoio   191.4 s
+qcp-compio   413.6 s
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch08-languages && ./buildtime.sh 1"
+	User time (seconds): 933.95
+	System time (seconds): 107.00
+	Percent of CPU this job got: 153%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 11:18.29
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 473684
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 15809
+	Minor (reclaiming a frame) page faults: 2721388
+	Voluntary context switches: 29844
+	Involuntary context switches: 30870
+	Swaps: 0
+	File system inputs: 1358816
+	File system outputs: 992112
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T15:06:07Z
+system peak: 661 MiB used (MemTotal-MemAvailable), 164 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

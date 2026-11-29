@@ -1,0 +1,157 @@
+build exit 0
+start 2026-11-28 10:39:11
+# uverify1.us-central1-a.c.my-project.internal, kernel 7.0.0-1018-gcp, 2026-11-28
+== ooorder run 1
+round A: submitted in the order 1 2 3 4
+        64 us  user_data 2  res 4096  buffered read, page cache
+        73 us  user_data 3  res 0     NOP
+        76 us  user_data 4  res 4096  buffered read, page cache
+     35013 us  user_data 1  res 4096  O_DIRECT read, disk
+  completion order: 2 3 4 1
+round B: eight O_DIRECT reads, submitted 1 to 8
+       848 us  user_data 4  res 4096  block 14311
+     18695 us  user_data 2  res 4096  block 12554
+     18729 us  user_data 3  res 4096  block 2024
+     18751 us  user_data 7  res 4096  block 11582
+     28488 us  user_data 5  res 4096  block 11976
+     28526 us  user_data 8  res 4096  block 10596
+     31897 us  user_data 1  res 4096  block 9282
+     58519 us  user_data 6  res 4096  block 13717
+  completion order: 4 2 3 7 5 8 1 6
+== ooorder run 2
+round A: submitted in the order 1 2 3 4
+        49 us  user_data 2  res 4096  buffered read, page cache
+        57 us  user_data 3  res 0     NOP
+        60 us  user_data 4  res 4096  buffered read, page cache
+     52047 us  user_data 1  res 4096  O_DIRECT read, disk
+  completion order: 2 3 4 1
+round B: eight O_DIRECT reads, submitted 1 to 8
+       851 us  user_data 2  res 4096  block 201
+       871 us  user_data 1  res 4096  block 2522
+      1020 us  user_data 8  res 4096  block 12922
+      1438 us  user_data 5  res 4096  block 1541
+     20743 us  user_data 7  res 4096  block 1719
+     21798 us  user_data 3  res 4096  block 5640
+     23748 us  user_data 4  res 4096  block 4260
+     32791 us  user_data 6  res 4096  block 8009
+  completion order: 2 1 8 5 7 3 4 6
+== ooorder run 3
+round A: submitted in the order 1 2 3 4
+        69 us  user_data 2  res 4096  buffered read, page cache
+        82 us  user_data 3  res 0     NOP
+        87 us  user_data 4  res 4096  buffered read, page cache
+     33704 us  user_data 1  res 4096  O_DIRECT read, disk
+  completion order: 2 3 4 1
+round B: eight O_DIRECT reads, submitted 1 to 8
+       807 us  user_data 7  res 4096  block 15589
+       833 us  user_data 1  res 4096  block 15395
+       836 us  user_data 4  res 4096  block 4537
+       961 us  user_data 8  res 4096  block 988
+       980 us  user_data 6  res 4096  block 14679
+       985 us  user_data 3  res 4096  block 15052
+       987 us  user_data 2  res 4096  block 2971
+      1211 us  user_data 5  res 4096  block 1754
+  completion order: 7 1 4 8 6 3 2 5
+== cqflood
+sq_entries 4 cq_entries 8 NODROP true
+enter #1: submitted 4; CQEs in ring  4, sq_flags CQ_OVERFLOW 0, overflow counter 0
+enter #2: submitted 4; CQEs in ring  8, sq_flags CQ_OVERFLOW 0, overflow counter 0
+enter #3: submitted 4; CQEs in ring  8, sq_flags CQ_OVERFLOW 1, overflow counter 0
+enter #4: submitted 4; CQEs in ring  8, sq_flags CQ_OVERFLOW 1, overflow counter 0
+enter(0, 0, GETEVENTS) = Ok(0); CQEs in ring  8, sq_flags CQ_OVERFLOW 1, overflow counter 0
+enter #5 with a full CQ: Ok(4); CQEs in ring  8, sq_flags CQ_OVERFLOW 1, overflow counter 0
+reaped [1, 2, 3, 4, 5, 6, 7, 8]; CQEs in ring  0, sq_flags CQ_OVERFLOW 1, overflow counter 0
+enter(0, 0, GETEVENTS) = 0; CQEs in ring  8, sq_flags CQ_OVERFLOW 1, overflow counter 0
+reaped [9, 10, 11, 12, 13, 14, 15, 16]; CQEs in ring  0, sq_flags CQ_OVERFLOW 1, overflow counter 0
+enter(0, 0, GETEVENTS) = 0; CQEs in ring  4, sq_flags CQ_OVERFLOW 0, overflow counter 0
+reaped [17, 18, 19, 20]; CQEs in ring  0, sq_flags CQ_OVERFLOW 0, overflow counter 0
+enter(0, 0, GETEVENTS) = 0; CQEs in ring  0, sq_flags CQ_OVERFLOW 0, overflow counter 0
+reaped []; CQEs in ring  0, sq_flags CQ_OVERFLOW 0, overflow counter 0
+== cqflood mass 1000000
+1000192 NOPs submitted in 150.90ms, none reaped; CQEs in ring 512, sq_flags CQ_OVERFLOW 1, overflow counter 0
+unreclaimable slab: our cgroup 142 -> 39230 KiB (+39088), system 68148 -> 107144 KiB (+38996)
+about 40 bytes of kernel memory per overflowed CQE
+reaped 1000192 in 71.73ms, in submission order: true; cgroup slab now 178 KiB
+== shortread (read_ahead_kb 512)
+file, 1 MiB at size - 100                        res 100
+file, 1 MiB at size (end of file)                res 0
+file not cached, 1 MiB                           res 1048576
+after fsync + POSIX_FADV_DONTNEED: 0 KiB cached
+file not cached, 1 MiB, RWF_NOWAIT               res -11 (-EAGAIN)
+500 ms after the -EAGAIN: 512 KiB cached
+the same read again, RWF_NOWAIT                  res 524288
+pipe holding 10 bytes                            res 10
+empty pipe, RWF_NOWAIT                           res -11 (-EAGAIN)
+empty pipe, O_NONBLOCK: after 200 ms, CQEs ready: 0
+  ...after the writer sends 4 bytes              res 4
+== uafdemo
+read in flight into 0x5e526312cdd0
+session key at  0x5e526312cdd0: "key=7f3a9c1e5b2d8f4a6c0e2b4d6f8a1c3e"
+read completed: res 34
+session key now: "GET /cart HTTP/1.1\r\nHost: shop\r\n\r\n3e"
+== uafdemo crash
+read in flight into 0x614ed9aeae10
+spare 64-byte block at 0x614ed9aeadc0
+read completed: res 34
+the freed block was overwritten; allocating again
+first malloc(64): 0x614ed9aeae10
+malloc(): unaligned tcache chunk detected
+Aborted (core dumped)
+exit status 134
+== ownread
+2000 reads in flight on 2000 connections
+first completions came from connections 0, 997, 1994, 991, 1988, 985 ...
+2000 of 2000 buffers came back holding their own connection's request
+3 reads in flight, tickets dropped; in_flight 3
+close(): 3 cancelled and returned; in_flight 0
+== ownfail (must not compile)
+error[E0382]: borrow of moved value: `buf`
+  --> src/main.rs:11:32
+   |
+ 9 |     let buf = vec![0u8; 4096];
+   |         --- move occurs because `buf` has type `Vec<u8>`, which does not implement the `Copy` trait
+10 |     let _ticket = ring.read(f.as_fd(), buf, 0);
+   |                                        --- value moved here
+11 |     println!("first byte: {}", buf[0]); // the kernel may be writing it
+   |                                ^^^ value borrowed here after move
+   |
+help: consider cloning the value if the performance cost is acceptable
+   |
+10 |     let _ticket = ring.read(f.as_fd(), buf.clone(), 0);
+   |                                           ++++++++
+
+error: could not compile `ownfail` (bin "ownfail") due to 1 previous error
+
+== bench.sh
+== run 1 (0.52 1.13 1.20, busiest: 12.5 sshd)
+mode                        min  median    max  (ns per 4 KiB read, 7 rounds)
+rawring, fixed buffers      768     774   1193
+ownring, recycled Vec       788     796   1199
+ownring, fresh Vec          834     846    939
+cyclictest worst pause: Max:     136 us
+== run 2 (0.48 1.09 1.18, busiest:  0.9 systemd)
+mode                        min  median    max  (ns per 4 KiB read, 7 rounds)
+rawring, fixed buffers      759     762    776
+ownring, recycled Vec       780     785    791
+ownring, fresh Vec          827     833    847
+cyclictest worst pause: Max:     173 us
+== run 3 (0.48 1.07 1.17, busiest:  0.9 systemd)
+mode                        min  median    max  (ns per 4 KiB read, 7 rounds)
+rawring, fixed buffers      769     770    774
+ownring, recycled Vec       790     794    799
+ownring, fresh Vec          837     843    848
+cyclictest worst pause: Max:     418 us
+== run 4 (0.44 1.03 1.16, busiest:  0.9 systemd)
+mode                        min  median    max  (ns per 4 KiB read, 7 rounds)
+rawring, fixed buffers      769     772    778
+ownring, recycled Vec       791     799    844
+ownring, fresh Vec          838     853    931
+cyclictest worst pause: Max:     221 us
+== run 5 (0.45 1.01 1.15, busiest:  0.9 systemd)
+mode                        min  median    max  (ns per 4 KiB read, 7 rounds)
+rawring, fixed buffers      772     778    785
+ownring, recycled Vec       790     801    806
+ownring, fresh Vec          845     852    853
+cyclictest worst pause: Max:     141 us
+run exit 0
+end 2026-11-28 10:40:15

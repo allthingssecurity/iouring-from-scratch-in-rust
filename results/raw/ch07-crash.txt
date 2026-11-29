@@ -1,0 +1,17 @@
+# ch07-chains/crash.sh # on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 30 GB pd-standard, ext4, 2026-11-28
+AOF: replayed 0 commands
+kvring-aof listening on 127.0.0.1:6391, log /home/user/ch07-crash/kvring.aof
+SET: 477.78 requests per second, p50=20.719 msec
+OK
+keys before the crash: 870
+log: 90038 bytes; the last record:
+0000000   *   3  \r  \n   $   3  \r  \n   s   e   t  \r  \n   $   8  \r
+0000020  \n   g   r   e   e   t   i   n   g  \r  \n   $   5  \r  \n   h
+0000040   e   l   l   o  \r  \n
+AOF: replayed 2001 commands
+kvring-aof listening on 127.0.0.1:6391, log /home/user/ch07-crash/kvring.aof
+keys after restart: 870, greeting = hello
+AOF: cutting 20 bytes of a torn record
+AOF: replayed 2001 commands
+kvring-aof listening on 127.0.0.1:6391, log /home/user/ch07-crash/kvring.aof
+keys after the torn record: 870

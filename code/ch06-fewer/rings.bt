@@ -1,0 +1,13 @@
+// Every ring created and every io_uring_register call, by process, for
+// $1 seconds: setup flags, ring sizes, register opcodes and results.
+tracepoint:io_uring:io_uring_create
+{
+  @created[curtask->group_leader->comm, args->flags, args->sq_entries,
+           args->cq_entries] = count();
+}
+tracepoint:io_uring:io_uring_register
+{
+  @registered[curtask->group_leader->comm, args->opcode, args->ret]
+    = count();
+}
+interval:s:$1 { exit(); }

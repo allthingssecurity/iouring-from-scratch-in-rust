@@ -1,0 +1,280 @@
+# Chapter 3 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+#
+# Summary
+#   build.sh (rawring, spinbug, ringcost, ringlayout): 9.7 s wall, max RSS
+#     139,636 KB, system peak 355 MiB, no OOM.
+#   run.sh (layout, rawring, spinbug, objdump, ordasm incl. rustup target
+#     add aarch64, bpftrace trace, loc): 21.0 s, max RSS 270,540 KB, system
+#     peak 574 MiB, 72 MiB swap, no OOM.
+#   Diff against results/verify/ch03-uverify1.txt: identical except the
+#     host name, kernel ring addresses in the bpftrace trace, and one SQE
+#     address in the hex dump (a pointer). Layout "identical" to the C
+#     header; spinbug, the spin_plain disassembly, both ordasm listings and
+#     the loc counts (io-uring total 24210, without sys/ 4027) all match.
+#   ringcost once (demo, not the 3-run bench.sh): runs; NOP x1 1031 ns,
+#     NOP x32 83 ns, pread 1137 ns median (e2-micro, single run, within its
+#     burst).
+# Verdict: PASS
+#
+################ ch03-build (~/umv/ch03-build.log on umicro)
+start 2026-11-28T13:55:12Z
+oom lines in kernel log before: 0
+../target/release/rawring
+../target/release/ringcost
+../target/release/ringlayout
+../target/release/spinbug
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch03-rings && ./build.sh"
+	User time (seconds): 1.62
+	System time (seconds): 0.62
+	Percent of CPU this job got: 23%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.71
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 139636
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 982
+	Minor (reclaiming a frame) page faults: 75150
+	Voluntary context switches: 1806
+	Involuntary context switches: 122
+	Swaps: 0
+	File system inputs: 515496
+	File system outputs: 4584
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:55:22Z
+system peak: 355 MiB used (MemTotal-MemAvailable), 36 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch03-run (~/umv/ch03-run.log on umicro)
+start 2026-11-28T13:56:13Z
+oom lines in kernel log before: 0
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== layout: rawring vs <linux/io_uring.h>
+sizeof io_uring_sqe 64
+sizeof io_uring_cqe 16
+sizeof io_uring_params 120
+sizeof io_sqring_offsets 40
+sizeof io_cqring_offsets 40
+offsetof sqe.opcode 0
+offsetof sqe.flags 1
+offsetof sqe.ioprio 2
+offsetof sqe.fd 4
+offsetof sqe.off 8
+offsetof sqe.addr 16
+offsetof sqe.len 24
+offsetof sqe.op_flags 28
+offsetof sqe.user_data 32
+offsetof sqe.buf_index 40
+offsetof sqe.personality 42
+offsetof sqe.splice_fd_in 44
+offsetof sqe.addr3 48
+offsetof cqe.user_data 0
+offsetof cqe.res 8
+offsetof cqe.flags 12
+offsetof params.sq_entries 0
+offsetof params.cq_entries 4
+offsetof params.flags 8
+offsetof params.features 20
+offsetof params.wq_fd 24
+offsetof params.sq_off 40
+offsetof params.cq_off 80
+IORING_OP_READ 22 IORING_OP_TIMEOUT 11 IORING_OP_ASYNC_CANCEL 14 IORING_OFF_SQES 0x10000000
+identical
+== rawring /etc/os-release
+io_uring_setup(8, &params) = fd 4
+sq_entries 8, cq_entries 16
+features 0x3ffff: SINGLE_MMAP NODROP SUBMIT_STABLE RW_CUR_POS CUR_PERSONALITY FAST_POLL POLL_32BITS SQPOLL_NONFIXED EXT_ARG NATIVE_WORKERS RSRC_TAGS CQE_SKIP LINKED_FILE REG_REG_RING RECVSEND_BUNDLE MIN_TIMEOUT RW_ATTR NO_IOWAIT
+sq_off: head 0 tail 4 ring_mask 16 ring_entries 24 flags 36 dropped 32 array 320
+cq_off: head 8 tail 12 ring_mask 20 ring_entries 28 overflow 44 cqes 64 flags 40
+SQE 0 as the kernel will read it:
+0000  16 00 00 00 03 00 00 00  00 00 00 00 00 00 00 00
+0010  b0 70 cf 94 b4 5c 00 00  00 10 00 00 00 00 00 00
+0020  01 10 00 00 00 00 00 00  00 00 00 00 00 00 00 00
+0030  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00
+  sq head 0 tail 0, cq head 0 tail 0
+after flush (tail published):
+  sq head 0 tail 1, cq head 0 tail 0
+io_uring_enter(fd, to_submit=1, min_complete=1, GETEVENTS) = 1
+  sq head 1 tail 1, cq head 0 tail 1
+CQE: user_data 0x1001 res 400 flags 0
+  first bytes: "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"U"
+  sq head 1 tail 1, cq head 1 tail 1
+NOP: enter = 1, CQE user_data 0x1002 res 0
+  sq head 2 tail 2, cq head 2 tail 2
+== spinbug
+atomic: saw the CQE after 99.9ms: user_data 7 res -62
+plain: still spinning after 2 s, but the CQ tail is 1
+== spin_plain in the spinbug binary
+00000000000186f0 <_RNvCseNhq1DpiBDv_7spinbug10spin_plain>:
+   186f0:	test   %edi,%edi
+   186f2:	je     18700 <_RNvCseNhq1DpiBDv_7spinbug10spin_plain+0x10>
+   186f4:	ret
+   186f5:	data16 cs nopw 0x0(%rax,%rax,1)
+   18700:	jmp    18700 <_RNvCseNhq1DpiBDv_7spinbug10spin_plain+0x10>
+
+== ordasm
+== x86_64-unknown-linux-gnu
+spin_atomic:
+.LBB0_1:
+	movl	(%rdi), %eax
+	cmpl	%esi, %eax
+	je	.LBB0_1
+	retq
+spin_plain:
+	cmpl	%esi, (%rdi)
+	jne	.LBB1_2
+.LBB1_1:
+	jmp	.LBB1_1
+.LBB1_2:
+	retq
+tail_load_acquire:
+	movl	(%rdi), %eax
+	retq
+tail_load_relaxed:
+	movl	(%rdi), %eax
+	retq
+tail_store_relaxed:
+	movl	%esi, (%rdi)
+	retq
+tail_store_release:
+	movl	%esi, (%rdi)
+	retq
+== aarch64-unknown-linux-gnu
+spin_atomic:
+.LBB0_1:
+	ldar	w8, [x0]
+	cmp	w8, w1
+	b.eq	.LBB0_1
+	ret
+spin_plain:
+	ldr	w8, [x0]
+	cmp	w8, w1
+	b.ne	.LBB1_2
+.LBB1_1:
+	b	.LBB1_1
+.LBB1_2:
+	ret
+tail_load_acquire:
+	ldar	w0, [x0]
+	ret
+tail_load_relaxed:
+	ldr	w0, [x0]
+	ret
+tail_store_relaxed:
+	str	w1, [x0]
+	ret
+tail_store_release:
+	stlr	w1, [x0]
+	ret
+== trace
+Attaching 4 probes...
+rawring  cpu 0 create   ring 0xffff8ee999970800 sq 8 cq 16
+rawring  cpu 0 submit   ring 0xffff8ee999970800 user_data 0x1001 READ
+rawring  cpu 0 complete ring 0xffff8ee999970800 user_data 0x1001 res 400
+rawring  cpu 0 submit   ring 0xffff8ee999970800 user_data 0x1002 NOP
+rawring  cpu 0 complete ring 0xffff8ee999970800 user_data 0x1002 res 0
+rawring  cpu 1 create   ring 0xffff8ee9967f1000 sq 8 cq 16
+rawring  cpu 1 submit   ring 0xffff8ee9967f1000 user_data 0x1001 READ
+rawring  cpu 1 complete ring 0xffff8ee9967f1000 user_data 0x1001 res 400
+rawring  cpu 1 submit   ring 0xffff8ee9967f1000 user_data 0x1002 NOP
+rawring  cpu 1 complete ring 0xffff8ee9967f1000 user_data 0x1002 res 0
+
+
+
+== loc
+rawring/src/lib.rs 287
+rawring/src/main.rs 97
+io-uring ./cqueue.rs 314
+io-uring ./lib.rs 358
+io-uring ./opcode.rs 1776
+io-uring ./register.rs 120
+io-uring ./squeue.rs 329
+io-uring ./submit.rs 510
+io-uring ./sys/mod.rs 143
+io-uring ./sys/sys.rs 15
+io-uring ./sys/sys_aarch64.rs 4005
+io-uring ./sys/sys_loongarch64.rs 4005
+io-uring ./sys/sys_powerpc64.rs 4005
+io-uring ./sys/sys_riscv64.rs 4005
+io-uring ./sys/sys_x86_64.rs 4005
+io-uring ./types.rs 508
+io-uring ./util.rs 112
+io-uring total 24210
+io-uring without sys/ 4027
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch03-rings && ./run.sh"
+	User time (seconds): 6.51
+	System time (seconds): 1.49
+	Percent of CPU this job got: 38%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:21.04
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 270540
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2282
+	Minor (reclaiming a frame) page faults: 134773
+	Voluntary context switches: 5315
+	Involuntary context switches: 383
+	Swaps: 0
+	File system inputs: 718920
+	File system outputs: 398776
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:56:35Z
+system peak: 574 MiB used (MemTotal-MemAvailable), 72 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch03-ringcost1 (~/umv/ch03-ringcost1.log on umicro)
+start 2026-11-28T13:57:31Z
+oom lines in kernel log before: 0
+mode                   min  median     max  (ns/op, 7 rounds)
+pread 4 KiB           1129    1137    1140
+rawring NOP x1        1024    1031    1035
+io-uring NOP x1       1022    1037    1051
+rawring NOP x32         81      83      83
+io-uring NOP x32        81      82      83
+rawring read x1       1430    1445    1455
+io-uring read x1      1457    1469    1568
+	Command being timed: "sh -c . $HOME/.cargo/env; head -c 1048576 /dev/urandom > /tmp/ch03.bin; cat /tmp/ch03.bin > /dev/null; taskset -c 1 ~/code/target/release/ringcost /tmp/ch03.bin"
+	User time (seconds): 5.80
+	System time (seconds): 8.28
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:14.13
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2304
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 447
+	Voluntary context switches: 14
+	Involuntary context switches: 135
+	Swaps: 0
+	File system inputs: 992
+	File system outputs: 2048
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:57:45Z
+system peak: 341 MiB used (MemTotal-MemAvailable), 36 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

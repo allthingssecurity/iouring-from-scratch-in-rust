@@ -1,0 +1,11 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+run 1: tps = 14950.360816, io-wq threads now: 0
+  @submit[READV]: 11
+  @submit[READ]: 17
+  @to_io_wq: 0
+count(*) run 1: Time: 677.021 ms, io-wq threads now: 0
+  @submit[READ]: 4
+  @to_io_wq: 0
+count(*) under syscall count: Time: 619.473 ms
+  @calls[426]: 3
+  @calls[17]: 209

@@ -1,0 +1,95 @@
+# ch14-observe: strace-sees.sh, perf-look.sh, cpu-check.sh, on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+== strace -f -c cat /tmp/ch14.dat
+  516 read
+  512 write
+  31 openat
+  23 mmap
+  21 close
+  1143 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 0
+== strace -f -c ../target/release/ucp -q 8 -b 64 /tmp/ch14.dat /tmp/ch14.copy
+  325 io_uring_enter
+  15 mmap
+  7 close
+  7 brk
+  6 openat
+  402 calls in all
+-- the io_uring tracepoints, for the same command
+  ucp: Permission denied (os error 13)
+  @cqes: 0
+== strace -f -c ../target/release/quietread /tmp/ch14.dat
+  128 io_uring_enter
+  15 mmap
+  6 close
+  5 read
+  5 mprotect
+  200 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 1024
+  @sqes[quietread]: 1024
+== strace -f -c ../target/release/quietread --sqpoll /tmp/ch14.dat
+  15 mmap
+  6 close
+  6 brk
+  5 read
+  5 mprotect
+  74 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 1024
+  @sqes[iou-sqp-114899]: 1024
+== perf list: 17 io_uring tracepoints
+== perf stat -e ... ../target/release/quietread /tmp/ch14.dat
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+-- the same, perf stat -a (every CPU, every process)
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+== perf stat -e ... ../target/release/quietread --sqpoll /tmp/ch14.dat
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+-- the same, perf stat -a (every CPU, every process)
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+== perf stat -e ... ../target/release/ucp -q 8 -b 64 /tmp/ch14.dat /tmp/ch14.copy
+        2048 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+        1024 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+-- the same, perf stat -a (every CPU, every process)
+        2048 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+        1024 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+== perf trace -s ../target/release/quietread /tmp/ch14.dat (syscall summary)
+ quietread (114959), 400 events, 98.3%
+   syscall            calls  errors  total       min       avg       max       stddev
+   io_uring_enter       128      0    14.165     0.092     0.111     0.158      1.11%
+   io_uring_setup         1      0     0.063     0.063     0.063     0.063      0.00%
+   read                   5      0     0.053     0.004     0.011     0.018     20.31%
+   write                  1      0     0.005     0.005     0.005     0.005      0.00%
+== perf trace with the tracepoints, first events
+     0.000 quietread/114965 io_uring:io_uring_submit_req(ctx: 0xffff8e69b08d4800, req: 0xffff8e6988e2a400, user_data: 7, opcode: 22, flags: 4194304, op_str: 135101419094900)
+     0.036 quietread/114965 io_uring:io_uring_submit_req(ctx: 0xffff8e69b08d4800, req: 0xffff8e69c9b28700, user_data: 6, opcode: 22, flags: 4194304, op_str: 135101419095028)
+     0.055 quietread/114965 io_uring:io_uring_submit_req(ctx: 0xffff8e69b08d4800, req: 0xffff8e6988e2ab00, user_data: 5, opcode: 22, flags: 4194304, op_str: 135101419095156)
+     0.071 quietread/114965 io_uring:io_uring_submit_req(ctx: 0xffff8e69b08d4800, req: 0xffff8e69c9b28200, user_data: 4, opcode: 22, flags: 4194304, op_str: 135101419095284)
+     0.086 quietread/114965 io_uring:io_uring_submit_req(ctx: 0xffff8e69b08d4800, req: 0xffff8e69d5023300, user_data: 3, opcode: 22, flags: 4194304, op_str: 135101419095412)
+     0.106 quietread/114965 io_uring:io_uring_submit_req(ctx: 0xffff8e69b08d4800, req: 0xffff8e6984917200, user_data: 2, opcode: 22, flags: 4194304, op_str: 135101419095540)
+== quietread pinned to CPU 0
+  @complete[0]: 256
+  @kprobe_io_uring_enter[0]: 32
+  @submit_req[0]: 256
+  @sys_enter_io_uring_enter[0]: 32
+== quietread pinned to CPU 1
+  @complete[1]: 256
+  @kprobe_io_uring_enter[1]: 32
+  @submit_req[1]: 256
+  @sys_enter_io_uring_enter[1]: 32

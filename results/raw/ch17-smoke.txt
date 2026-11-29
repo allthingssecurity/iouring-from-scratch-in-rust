@@ -1,0 +1,29 @@
+== -t 1
+kvring-final on 127.0.0.1:6405, 1 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 0 replayed, sync: true
+2
+2
+1
+4
+SET: 17889.09 requests per second, p50=1.591 msec
+GET: 45045.04 requests per second, p50=0.367 msec
+commits 1257 records 20005
+kvring-final on 127.0.0.1:6405, 1 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 20005 replayed, sync: true
+2
+1
+== -t 2
+kvring-final on 127.0.0.1:6405, 2 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 0 replayed, sync: true
+thread 1: log /tmp/ch17-smoke.aof.1, 0 replayed, sync: true
+2
+CROSSSLOT Keys in request don't hash to the same shard
+CROSSSLOT Keys in request don't hash to the same shard
+SET: 21739.13 requests per second, p50=1.295 msec
+GET: 38095.24 requests per second, p50=0.439 msec
+commits 2643 records 20005
+kvring-final on 127.0.0.1:6405, 2 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 10033 replayed, sync: true
+2
+thread 1: log /tmp/ch17-smoke.aof.1, 9972 replayed, sync: true
+1

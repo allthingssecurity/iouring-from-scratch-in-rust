@@ -1,0 +1,608 @@
+-rwxrwxr-x 2 user user 555152 Nov 28 11:29 ../target/release/ucp
+build exit 0
+start 2026-11-28 11:29:18
+-rwxrwxr-x 2 user user 555152 Nov 28 11:29 ../target/release/ucp
+# /home/user/ch09data on sda: scheduler [none] mq-deadline , max request 256 KiB, device queue depth 256
+== run 1
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+seq    psync     8x1      64.1       61    11993    74973
+rand   psync     1x1       0.2       56    16056    72876
+rand   psync     32x1      0.2       49    16712    69730
+seq    libaio    8x1     125.7      119    64225   123208
+rand   libaio    1x1       0.3       67    12386    73925
+rand   libaio    32x1      0.6      150   208667   287310
+seq    io_uring  8x1     125.9      120    64225   126353
+rand   io_uring  1x1       0.3       65    13828    65798
+rand   io_uring  32x1      0.6      150   210764   291504
+rand   psync     1x32      0.6      151   206569   270533
+cyclictest max pause: Max:    2915 us
+== run 2
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+seq    psync     8x1      65.9       63    12124    92799
+rand   psync     1x1       0.2       58    15794    69730
+rand   psync     32x1      0.2       49    17695    72876
+seq    libaio    8x1     125.0      119    64225   135266
+rand   libaio    1x1       0.3       62    13828    70779
+rand   libaio    32x1      0.6      150   208667   291504
+seq    io_uring  8x1     120.3      114    66322   133693
+rand   io_uring  1x1       0.3       61    14877    70779
+rand   io_uring  32x1      0.6      147   212861   299893
+rand   psync     1x32      0.6      151   206569   270533
+cyclictest max pause: Max:     886 us
+== run 3
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+seq    psync     8x1      59.7       57    12255    98042
+rand   psync     1x1       0.2       59    14877    72876
+rand   psync     32x1      0.2       48    17957    82313
+seq    libaio    8x1     125.7      119    63177   125305
+rand   libaio    1x1       0.2       49    17170    76022
+rand   libaio    32x1      0.6      150   208667   316670
+seq    io_uring  8x1     125.4      119    64225   135266
+rand   io_uring  1x1       0.2       59    14352    82313
+rand   io_uring  32x1      0.6      148   208667   367002
+rand   psync     1x32      0.6      151   206569   270533
+cyclictest max pause: Max:     522 us
+# /mnt/fast/ch09 on sdb: scheduler none [mq-deadline] , max request 256 KiB, device queue depth 256
+== run 1
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+seq    psync     8x1     176.2      168     5931     7832
+rand   psync     1x1       5.9     1451      676     1012
+rand   psync     32x1      5.9     1429      684     1028
+seq    libaio    8x1     176.2      168    47448    48497
+rand   libaio    1x1       5.8     1416      668     1020
+rand   libaio    32x1     14.7     3598     8847     9634
+seq    io_uring  8x1     176.2      168    47448    47972
+rand   io_uring  1x1       5.8     1414      668     1012
+rand   io_uring  32x1     14.7     3598     8847     9634
+rand   psync     1x32     14.7     3597     8847     9634
+cyclictest max pause: Max:     932 us
+== run 2
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+seq    psync     8x1     176.2      168     5931     6521
+rand   psync     1x1       5.9     1437      684     1028
+rand   psync     32x1      5.8     1419      684     1044
+seq    libaio    8x1     176.2      168    47448    47972
+rand   libaio    1x1       5.9     1439      659     1012
+rand   libaio    32x1     14.7     3598     8847     9634
+seq    io_uring  8x1     176.2      168    47448    47972
+rand   io_uring  1x1       5.8     1415      668     1044
+rand   io_uring  32x1     14.7     3598     8847     9634
+rand   psync     1x32     14.7     3598     8847     9634
+cyclictest max pause: Max:    5365 us
+== run 3
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+seq    psync     8x1     176.2      168     5931     6521
+rand   psync     1x1       5.8     1421      684     1044
+rand   psync     32x1      5.8     1418      692     1020
+seq    libaio    8x1     176.2      168    47448    47972
+rand   libaio    1x1       5.9     1429      659     1012
+rand   libaio    32x1     14.7     3598     8847     9634
+seq    io_uring  8x1     176.2      168    47448    47972
+rand   io_uring  1x1       5.6     1372      692     1073
+rand   io_uring  32x1     14.7     3598     8847     9503
+rand   psync     1x32     14.7     3598     8847     9634
+cyclictest max pause: Max:    3547 us
+# /home/user/ch09data on sda: scheduler [none] mq-deadline , max request 256 KiB, device queue depth 256
+== run 1
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+rand   psync     1x1       0.2       46    17957    87556
+rand   libaio    1x1       0.2       47    17695    82313
+rand   io_uring  1x1       0.2       47    17170    86508
+cyclictest max pause: Max:     208 us
+== run 2
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+rand   psync     1x1       0.2       50    16908    80216
+rand   libaio    1x1       0.2       48    16908    78119
+rand   io_uring  1x1       0.2       50    16908    76022
+cyclictest max pause: Max:    7229 us
+== run 3
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+rand   psync     1x1       0.2       48    17957    79167
+rand   libaio    1x1       0.2       49    17695    73925
+rand   io_uring  1x1       0.2       50    16712    79167
+cyclictest max pause: Max:     540 us
+== run 4
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+rand   psync     1x1       0.2       47    18219    90702
+rand   libaio    1x1       0.2       48    17695    77070
+rand   io_uring  1x1       0.2       50    16908    78119
+cyclictest max pause: Max:     679 us
+== run 5
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+rand   psync     1x1       0.2       46    19792    72876
+rand   libaio    1x1       0.2       48    17433    88605
+rand   io_uring  1x1       0.2       47    17695    79167
+cyclictest max pause: Max:     547 us
+# /mnt/fast/ch09, 120 s per test, values per 10 s interval
+seqread      MB/s  178 176 176 176 176 176 176 176 176 176 176 176  (max pause 884 us)
+randread1    IOPS  1419 1382 1388 1377 1352 1326 1357 1337 1284 1282 1386  (max pause 795 us)
+randread32   IOPS  4229 3600 3599 3600 3600 3600 3600 3600 3599 3600 3600 3600  (max pause 765 us)
+randwrite32  IOPS  3794 3599 3599 3599 3600 3599 3599 3599 3599 3599 3599 3599  (max pause 1156 us)
+seqwrite     MB/s  178 176 176 176 176 176 176 176 176 176 176 176  (max pause 1007 us)
+# /home/user/ch09data, 120 s per test, values per 10 s interval
+seqread      MB/s  127 126 126 125 126 126 125 126 126 126 125 125  (max pause 2530 us)
+randread1    IOPS  74 48 48 44 45 41 39 45 49 49 48 48  (max pause 816 us)
+randread32   IOPS  163 149 148 150 150 149 147 151 151 149 149 149  (max pause 442 us)
+randwrite32  IOPS  314 301 302 301 302 302 301 300 304 301 302 303  (max pause 931 us)
+seqwrite     MB/s  128 126 125 126 126 125 125 126 125 125 126 126  (max pause 763 us)
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+done in 14.67 s (drop tables 0.00 s, create tables 0.04 s, client-side generate 10.76 s, vacuum 0.42 s, primary keys 3.46 s).
+   big   | bench  | io_method 
+---------+--------+-----------
+ 3907 MB | 755 MB | worker
+(1 row)
+
+5.6G	/mnt/fast/ch09/pg
+# 2 vCPUs, 7 GB RAM, big = 3907 MB
+io_method=sync                           run 1: 7500000 rows  24.30 s  168.6 MB/s, max pause 152 us
+io_method=sync                           run 2: 7500000 rows  24.59 s  166.6 MB/s, max pause 171 us
+io_method=sync                           run 3: 7500000 rows  24.15 s  169.6 MB/s, max pause 160 us
+io_method=worker                         run 1: 7500000 rows  24.25 s  168.9 MB/s, max pause 161 us
+io_method=worker                         run 2: 7500000 rows  24.26 s  168.8 MB/s, max pause 676 us
+io_method=worker                         run 3: 7500000 rows  24.21 s  169.2 MB/s, max pause 184 us
+io_method=io_uring                       run 1: 7500000 rows  24.35 s  168.2 MB/s, max pause 2035 us
+io_method=io_uring                       run 2: 7500000 rows  24.33 s  168.4 MB/s, max pause 894 us
+io_method=io_uring                       run 3: 7500000 rows  24.24 s  169.0 MB/s, max pause 580 us
+io_method=sync,debug_io_direct=data      run 1: 7500000 rows  29.10 s  140.8 MB/s, max pause 174 us
+io_method=sync,debug_io_direct=data      run 2: 7500000 rows  30.09 s  136.2 MB/s, max pause 559 us
+io_method=sync,debug_io_direct=data      run 3: 7500000 rows  29.95 s  136.8 MB/s, max pause 274 us
+io_method=worker,debug_io_direct=data    run 1: 7500000 rows  25.80 s  158.8 MB/s, max pause 186 us
+io_method=worker,debug_io_direct=data    run 2: 7500000 rows  24.32 s  168.4 MB/s, max pause 420 us
+io_method=worker,debug_io_direct=data    run 3: 7500000 rows  24.23 s  169.0 MB/s, max pause 183 us
+io_method=io_uring,debug_io_direct=data  run 1: 7500000 rows  24.31 s  168.5 MB/s, max pause 176 us
+io_method=io_uring,debug_io_direct=data  run 2: 7500000 rows  24.35 s  168.2 MB/s, max pause 6688 us
+io_method=io_uring,debug_io_direct=data  run 3: 7500000 rows  24.36 s  168.1 MB/s, max pause 168 us
+io_method=io_uring,debug_io_direct=data,effective_io_concurrency=1 run 1: 7500000 rows  30.99 s  132.2 MB/s, max pause 1772 us
+io_method=io_uring,debug_io_direct=data,effective_io_concurrency=1 run 2: 7500000 rows  30.57 s  134.0 MB/s, max pause 2118 us
+io_method=io_uring,debug_io_direct=data,effective_io_concurrency=1 run 3: 7500000 rows  28.71 s  142.7 MB/s, max pause 875 us
+== io_method=sync
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 65587 |     0 | SUBMITTED | readv     | 246808576 | 131072 | blocks 161200..161215 in file "base/5/16384" | t      | t
+(1 row)
+
+backend 65587: 0 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 65587 |     0 | SUBMITTED | readv     | 437125120 | 131072 | blocks 184432..184447 in file "base/5/16384" | t      | t
+(1 row)
+
+backend 65587: 0 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 65587 |     0 | SUBMITTED | readv     | 624951296 | 131072 | blocks 207360..207375 in file "base/5/16384" | t      | t
+(1 row)
+
+backend 65587: 0 iou-wrk threads; postgres processes: 7
+scanning backend: pid 65587
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+ 1344.00      168   128.00     1.14     1.53
+ 1345.00  168.125   128.00     1.13     1.52
+ 1343.00  167.875   128.00     1.16     1.56
+-- bpftrace
+
+
+@iowq: 0
+@kib: 
+[4, 8)                 9 |                                                    |
+[8, 16)               48 |                                                    |
+[16, 32)              61 |                                                    |
+[32, 64)              21 |                                                    |
+[64, 128)              7 |                                                    |
+[128, 256)         31252 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@reqs[110, kworker/1:1H]: 1
+@reqs[190, kworker/0:1H]: 3
+@reqs[65621, postgres]: 24
+@reqs[65767, postgres]: 38
+@reqs[65587, postgres]: 31332
+
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 65775 | client backend
+(1 row)
+
+== io_method=worker
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 65889 |     1 | SUBMITTED | readv     | 238813184 | 131072 | blocks 160224..160239 in file "base/5/16384" | f      | t
+ 65889 |     2 | SUBMITTED | readv     | 242876416 | 131072 | blocks 160720..160735 in file "base/5/16384" | f      | t
+ 65889 |     3 | SUBMITTED | readv     | 242352128 | 131072 | blocks 160656..160671 in file "base/5/16384" | f      | t
+ 65889 |     4 | SUBMITTED | readv     | 242614272 | 131072 | blocks 160688..160703 in file "base/5/16384" | f      | t
+ 65889 |     5 | SUBMITTED | readv     | 242483200 | 131072 | blocks 160672..160687 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 65889: 0 iou-wrk threads; postgres processes: 10
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 65889 |     1 | SUBMITTED | readv     | 430178304 | 131072 | blocks 183584..183599 in file "base/5/16384" | f      | t
+ 65889 |     2 | SUBMITTED | readv     | 430309376 | 131072 | blocks 183600..183615 in file "base/5/16384" | f      | t
+ 65889 |     3 | SUBMITTED | readv     | 430440448 | 131072 | blocks 183616..183631 in file "base/5/16384" | f      | t
+ 65889 |     4 | SUBMITTED | readv     | 430047232 | 131072 | blocks 183568..183583 in file "base/5/16384" | f      | t
+ 65889 |     5 | SUBMITTED | readv     | 430571520 | 131072 | blocks 183632..183647 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 65889: 0 iou-wrk threads; postgres processes: 10
+  pid  | io_id |      state       | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+------------------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 65889 |     1 | SUBMITTED        | readv     | 616955904 | 131072 | blocks 206384..206399 in file "base/5/16384" | f      | t
+ 65889 |     2 | SUBMITTED        | readv     | 617086976 | 131072 | blocks 206400..206415 in file "base/5/16384" | f      | t
+ 65889 |     3 | SUBMITTED        | readv     | 616562688 | 131072 | blocks 206336..206351 in file "base/5/16384" | f      | t
+ 65889 |     4 | SUBMITTED        | readv     | 616824832 | 131072 | blocks 206368..206383 in file "base/5/16384" | f      | t
+ 65889 |     5 | COMPLETED_SHARED | readv     | 616693760 | 131072 | blocks 206352..206367 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 65889: 0 iou-wrk threads; postgres processes: 10
+scanning backend: pid 65889
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+ 1336.00      168   128.77     2.07     2.77
+ 1330.00  167.875   129.25     2.08     2.76
+ 1324.00  168.125   130.03     2.08     2.76
+-- bpftrace
+
+
+@iowq: 0
+@kib: 
+[4, 8)                 9 |                                                    |
+[8, 16)              113 |                                                    |
+[16, 32)              60 |                                                    |
+[32, 64)              19 |                                                    |
+[64, 128)             72 |                                                    |
+[128, 256)         30280 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+[256, 512)           453 |                                                    |
+
+@reqs[110, kworker/1:1H]: 2
+@reqs[190, kworker/0:1H]: 2
+@reqs[66013, postgres]: 17
+@reqs[65945, postgres]: 24
+@reqs[65889, postgres]: 52
+@reqs[65819, postgres]: 10299
+@reqs[65818, postgres]: 10299
+@reqs[65817, postgres]: 10311
+
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 66021 | client backend
+ 65817 | io worker
+ 65818 | io worker
+ 65819 | io worker
+(4 rows)
+
+== io_method=io_uring
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 66085 |     0 | SUBMITTED | readv     | 255459328 | 131072 | blocks 162256..162271 in file "base/5/16384" | f      | t
+ 66085 |     1 | SUBMITTED | readv     | 263192576 | 131072 | blocks 163200..163215 in file "base/5/16384" | f      | t
+ 66085 |     3 | SUBMITTED | readv     | 262799360 | 131072 | blocks 163152..163167 in file "base/5/16384" | f      | t
+ 66085 |     4 | SUBMITTED | readv     | 263323648 | 131072 | blocks 163216..163231 in file "base/5/16384" | f      | t
+ 66085 |     5 | SUBMITTED | readv     | 263061504 | 131072 | blocks 163184..163199 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 66085: 3 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 66085 |     0 | SUBMITTED | readv     | 451411968 | 131072 | blocks 186176..186191 in file "base/5/16384" | f      | t
+ 66085 |     1 | SUBMITTED | readv     | 450887680 | 131072 | blocks 186112..186127 in file "base/5/16384" | f      | t
+ 66085 |     3 | SUBMITTED | readv     | 451018752 | 131072 | blocks 186128..186143 in file "base/5/16384" | f      | t
+ 66085 |     4 | SUBMITTED | readv     | 451149824 | 131072 | blocks 186144..186159 in file "base/5/16384" | f      | t
+ 66085 |     5 | SUBMITTED | readv     | 451280896 | 131072 | blocks 186160..186175 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 66085: 3 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 66085 |     0 | SUBMITTED | readv     | 637796352 | 131072 | blocks 208928..208943 in file "base/5/16384" | f      | t
+ 66085 |     1 | SUBMITTED | readv     | 637665280 | 131072 | blocks 208912..208927 in file "base/5/16384" | f      | t
+ 66085 |     3 | SUBMITTED | readv     | 637534208 | 131072 | blocks 208896..208911 in file "base/5/16384" | f      | t
+ 66085 |     4 | SUBMITTED | readv     | 637927424 | 131072 | blocks 208944..208959 in file "base/5/16384" | f      | t
+ 66085 |     5 | SUBMITTED | readv     | 637403136 | 131072 | blocks 208880..208895 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 66085: 3 iou-wrk threads; postgres processes: 7
+scanning backend: pid 66085
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+ 1344.00      168   128.00     3.53     4.75
+ 1344.00      168   128.00     3.54     4.75
+ 1344.00      168   128.00     3.54     4.76
+-- bpftrace
+
+
+@iowq: 3
+@kib: 
+[4, 8)                 8 |                                                    |
+[8, 16)              115 |                                                    |
+[16, 32)              61 |                                                    |
+[32, 64)              23 |                                                    |
+[64, 128)             75 |                                                    |
+[128, 256)         31171 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@reqs[190, kworker/0:1H]: 1
+@reqs[66085, iou-wrk-66085]: 3
+@reqs[110, kworker/1:1H]: 3
+@reqs[66143, postgres]: 24
+@reqs[66163, postgres]: 38
+@reqs[66085, postgres]: 31384
+@sqes[66163, postgres]: 22
+@sqes[66085, postgres]: 31277
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 66228 | client backend
+(1 row)
+
+ok   [] ucp: 9 files (0 vanished), 45.1 MB in 0.03 s = 1756.7 MB/s, 48 enters, 0 fallback chunks
+ok   [-q 1] ucp: 9 files (0 vanished), 45.1 MB in 0.03 s = 1709.6 MB/s, 49 enters, 0 fallback chunks
+ok   [-q 32 -b 64] ucp: 9 files (0 vanished), 45.1 MB in 0.02 s = 1806.5 MB/s, 690 enters, 0 fallback chunks
+ok   [--direct] ucp: 9 files (0 vanished), 45.1 MB in 1.02 s = 44.4 MB/s, 36 enters, 0 fallback chunks
+ok   [--direct --fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.73 s = 62.2 MB/s, 46 enters, 0 fallback chunks
+ok   [--fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.02 s = 1858.4 MB/s, 48 enters, 0 fallback chunks
+ok   [--nolink] ucp: 9 files (0 vanished), 45.1 MB in 0.02 s = 1967.2 MB/s, 82 enters, 0 fallback chunks
+ok   [--nolink --direct --fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.57 s = 79.2 MB/s, 89 enters, 0 fallback chunks
+ok   [--splice] ucp: 9 files (0 vanished), 45.1 MB in 0.02 s = 2288.1 MB/s, 31 enters, 0 fallback chunks
+ok   [--rate 20] ucp: 9 files (0 vanished), 45.1 MB in 2.20 s = 20.5 MB/s, 48 enters, 0 fallback chunks
+# /mnt/fast/ch09/src.dat, 2048 MiB, to /mnt/fast/ch09/out (ext4)
+tool                        returned durable    MB/s  user   sys pause
+cp                             12.10   16.29   131.8  0.00  1.81   148
+cp                             12.13   16.44   130.6  0.00  1.70   160
+cp                             12.11   16.84   127.5  0.00  1.62  6875
+rsync                          12.15   16.42   130.8  1.37  4.49   209
+rsync                          12.15   16.43   130.7  1.88  3.94   512
+rsync                          12.23   16.43   130.7  1.67  4.15   166
+fio                            13.56   13.65   157.3  0.37  0.53   150
+fio                            14.25   14.30   150.2  0.39  0.51   150
+fio                            13.53   13.58   158.2  0.37  0.52   172
+ucp -q 1                       12.22   16.54   129.9  0.01  2.01   142
+ucp -q 1                       12.19   16.53   129.9  0.01  1.72   159
+ucp -q 1                       12.26   16.60   129.3  0.01  1.76   167
+ucp -q 8                       12.19   18.56   115.7  0.00  2.20   172
+ucp -q 8                       12.23   18.64   115.2  0.01  2.40   733
+ucp -q 8                       12.18   18.40   116.7  0.01  2.23   185
+# /mnt/fast/ch09/src.dat, 2048 MiB, to /mnt/fast/ch09/out (ext4)
+tool                        returned durable    MB/s  user   sys pause
+ucp -q 8                       12.19   18.53   115.9  0.01  2.16   168
+ucp -q 8                       12.19   18.42   116.6  0.01  2.11   177
+ucp -q 8                       12.17   18.29   117.4  0.01  2.07   161
+ucp -q 8 --direct              12.21   12.28   174.9  0.00  0.39   149
+ucp -q 8 --direct              12.22   12.26   175.2  0.00  0.39   274
+ucp -q 8 --direct              12.20   12.24   175.5  0.01  0.39   175
+ucp -q 8 --direct --fixed      12.19   12.23   175.6  0.00  0.30   213
+ucp -q 8 --direct --fixed      12.24   12.32   174.3  0.02  0.45   273
+ucp -q 8 --direct --fixed      12.32   12.39   173.4  0.05  0.74  2058
+ucp -q 32 --direct --fixed     12.24   12.28   174.8  0.02  0.35   560
+ucp -q 32 --direct --fixed     12.22   12.27   175.0  0.02  0.32   237
+ucp -q 32 --direct --fixed     12.21   12.26   175.2  0.01  0.32   147
+ucp -q 8 --nolink              12.22   18.62   115.3  0.02  2.88   151
+ucp -q 8 --nolink              12.19   18.57   115.6  0.01  2.09   170
+ucp -q 8 --nolink              12.27   18.48   116.2  0.01  2.13   188
+ucp -q 8 --splice              12.21   18.37   116.9  0.01  1.87   175
+ucp -q 8 --splice              12.18   18.41   116.7  0.01  1.92   153
+ucp -q 8 --splice              12.20   18.47   116.2  0.01  1.91   153
+== cp
+@read_by[kworker/u8:0]: 3
+@read_by[kworker/0:1H]: 9
+@read_by[kworker/1:1H]: 9
+@read_by[cp]: 8196
+@read_kib: 
+[4, 8)                21 |                                                    |
+[8, 16)                1 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             3 |                                                    |
+[256, 512)          8191 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@reads: 8217
+@write_kib: 
+[4, 8)                13 |                                                    |
+[8, 16)                2 |                                                    |
+[16, 32)               3 |                                                    |
+[32, 64)               3 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@writes: 8213
+copy plus sync: 16.77 s
+== ucp -q 1
+@read_by[kworker/u8:55]: 1
+@read_by[kworker/0:1H]: 1
+@read_by[ucp]: 8214
+@read_kib: 
+[4, 8)                21 |                                                    |
+[8, 16)                1 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             1 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@reads: 8216
+@sqes[READ]: 2048
+@sqes[WRITE]: 2048
+@to_io_wq[WRITE]: 2048
+@write_kib: 
+[4, 8)                12 |                                                    |
+[8, 16)                2 |                                                    |
+[16, 32)               2 |                                                    |
+[32, 64)               1 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@writes: 8210
+copy plus sync: 16.51 s
+== ucp -q 8
+@read_by[kworker/1:1H]: 2
+@read_by[kworker/0:1H]: 5
+@read_by[ucp]: 8209
+@read_kib: 
+[4, 8)                21 |                                                    |
+[8, 16)                1 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             1 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@reads: 8216
+@sqes[READ]: 2048
+@sqes[WRITE]: 2048
+@to_io_wq[WRITE]: 2048
+@write_kib: 
+[4, 8)                 9 |                                                    |
+[8, 16)                4 |                                                    |
+[16, 32)               1 |                                                    |
+[32, 64)               1 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@writes: 8208
+copy plus sync: 18.47 s
+== ucp -q 8 --noalloc
+@read_by[kworker/u8:55]: 1
+@read_by[kworker/0:1H]: 8
+@read_by[kworker/1:1H]: 11
+@read_by[ucp]: 8197
+@read_kib: 
+[4, 8)                22 |                                                    |
+[8, 16)                1 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             1 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@reads: 8217
+@sqes[READ]: 2048
+@sqes[WRITE]: 2048
+@to_io_wq[WRITE]: 2048
+@write_kib: 
+[4, 8)                12 |                                                    |
+[8, 16)                0 |                                                    |
+[16, 32)               4 |                                                    |
+[32, 64)               3 |                                                    |
+[64, 128)              0 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@writes: 8211
+copy plus sync: 18.51 s
+== ucp -q 8 --direct
+@read_by[kworker/0:1H]: 1
+@read_by[ucp]: 8214
+@read_kib: 
+[4, 8)                20 |                                                    |
+[8, 16)                1 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             1 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@reads: 8215
+@sqes[WRITE]: 2048
+@sqes[READ]: 2048
+@write_kib: 
+[4, 8)                 8 |                                                    |
+[8, 16)                3 |                                                    |
+[16, 32)               1 |                                                    |
+[32, 64)               1 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@writes: 8206
+copy plus sync: 12.25 s
+# /dev/shm/ch09src.dat, 1536 MiB, to /dev/shm/ch09out (tmpfs)
+tool                        returned durable    MB/s  user   sys pause
+cp                              0.88    0.92  1742.9  0.00  0.85   116
+cp                              0.84    0.88  1831.2  0.00  0.82   109
+cp                              0.84    0.87  1842.1  0.00  0.82   140
+rsync                           2.90    2.96   543.4  1.28  2.65   140
+rsync                           2.76    2.80   575.8  1.23  2.68   135
+rsync                           2.72    2.76   583.0  1.44  2.47    80
+ucp -q 1                        1.63    1.67   964.8  0.00  1.23   114
+ucp -q 1                        1.35    1.41  1143.4  0.00  1.24   104
+ucp -q 1                        1.27    1.31  1227.0  0.00  1.24   126
+ucp -q 8                        1.28    1.31  1230.6  0.00  1.27   107
+ucp -q 8                        1.28    1.32  1219.0  0.00  1.27   124
+ucp -q 8                        1.25    1.29  1248.2  0.01  1.25    81
+ucp -q 8 --nolink               1.26    1.31  1233.6  0.00  1.27    64
+ucp -q 8 --nolink               1.32    1.36  1185.0  0.00  1.28    92
+ucp -q 8 --nolink               1.27    1.31  1232.2  0.00  1.28   114
+ucp -q 8 --splice               0.98    1.01  1591.4  0.00  1.26   103
+ucp -q 8 --splice               1.39    1.45  1108.0  0.00  1.31    86
+ucp -q 8 --splice               1.03    1.06  1520.8  0.00  1.34    67
+run 1: latency average = 3.155 ms tps = 1267.868368 (without initial connection time)  max pause 164 us
+run 2: latency average = 3.268 ms tps = 1223.843503 (without initial connection time)  max pause 161 us
+run 3: latency average = 2.618 ms tps = 1527.890683 (without initial connection time)  max pause 114 us
+# data directory 5.6G on sdb
+copier                       seconds   MB/s copied pause
+cp                              38.9  154.3  6.00 GB   820
+cp                              38.8  154.6  6.00 GB  2403
+cp                              38.8  154.6  6.00 GB   821
+ucp -q 8                        39.0  153.9  6.00 GB   363
+ucp -q 8                        39.0  153.8  6.00 GB  1542
+ucp -q 8                        39.0  153.8  6.00 GB   307
+ucp -q 8 --direct --fixed       35.2  170.3  6.00 GB   173
+ucp -q 8 --direct --fixed       35.3  169.8  6.00 GB   153
+ucp -q 8 --direct --fixed       35.3  170.0  6.00 GB   190
+pg_basebackup                   32.7  150.9  4.94 GB   229
+pg_basebackup                   32.9  150.1  4.94 GB   167
+pg_basebackup                   33.0  149.9  4.94 GB  1215
+# pgbench -R 500 -c 4 -j 2 for 30 s; data directory 5.5G
+copier                     p50 ms  p99 ms p99.9 ms  max ms  tps   read MB/s pause
+none                          2.2   190.7    249.9   265.6  496     0.0   263
+none                          2.1     4.7      6.6    12.0  501     0.0   180
+none                          2.1     4.6      8.2    22.2  503     0.0   435
+cp                            4.0 19200.8  21098.2 21414.4  149   167.1   609
+cp                            3.3 18838.3  21390.2 21718.5  143   158.9  2072
+cp                            3.0 19187.7  21916.8 22203.9  133   159.0   178
+cp-idle                     148.1  1458.9   1619.8  1629.6  496   111.9+   189
+cp-idle                     112.8  1439.8   1609.4  1635.0  495   114.9+   155
+cp-idle                     125.5  1238.4   1391.4  1410.7  489   114.5+   237
+ucp -q 8 --direct          4251.2 24254.5  24854.3 24950.1   88   164.2+  2326
+ucp -q 8 --direct          3321.6 22617.8  22738.6 22748.4  133   167.8+   427
+ucp -q 8 --direct          3303.6 22350.5  22387.7 22391.0  135   168.4+   200
+ucp -q 2 -b 256 --direct --rate 50     2.1     4.6      6.5     9.8  505    49.9+   157
+ucp -q 2 -b 256 --direct --rate 50     2.1     5.3     12.6    27.0  507    50.0+   207
+ucp -q 2 -b 256 --direct --rate 50     2.1     4.5      6.3    25.5  503    49.9+   244
+ucp -q 1 -b 256 --direct --rate 20     2.1     4.8      7.7    10.1  504    19.9+  5726
+ucp -q 1 -b 256 --direct --rate 20     2.1   166.5    204.4   218.8  501    20.0+  5788
+ucp -q 1 -b 256 --direct --rate 20     2.2     4.6      6.3    12.7  498    20.0+   209
+# pgbench -R 500 -c 4 -j 2 for 30 s; data directory 4.9G
+copier                     p50 ms  p99 ms p99.9 ms  max ms  tps   read MB/s pause
+ucp -q 2 -b 256 --direct      6.8    31.2     50.7    56.6  499   162.4+   155
+ucp -q 2 -b 256 --direct      7.0    39.2     81.0    94.5  505   162.2+   305
+ucp -q 2 -b 256 --direct      7.1    35.3     46.8    52.6  498   162.8+   146
+ucp -q 8 --direct --rate 50     2.2     5.0     24.3    37.6  503    50.0+   371
+ucp -q 8 --direct --rate 50     2.2     6.1     30.1    39.2  495    50.0+  1046
+ucp -q 8 --direct --rate 50     2.2     4.9     25.9    35.4  500    49.9+   481
+ucp -q 2 -b 256 --direct --rate 50     2.1     5.2     10.7    24.4  499    49.9+  3029
+ucp -q 2 -b 256 --direct --rate 50     2.1     4.6      6.5     9.6  502    50.0+   210
+ucp -q 2 -b 256 --direct --rate 50     2.1     4.9      8.2    11.0  499    50.0+   499
+# pgbench -R 500 -c 4 -j 2 for 30 s; data directory 4.9G
+copier                     p50 ms  p99 ms p99.9 ms  max ms  tps   read MB/s pause
+== round 1, 13:06:49 UTC
+none                          2.2     4.8     18.3    25.8  496     0.0   285
+ucp -q 1 -b 256 --direct --rate 20     2.2     5.1      8.1    11.1  500    20.0+   216
+ucp -q 2 -b 256 --direct --rate 50     2.1     4.5      6.0     7.5  489    50.0+  6272
+ucp -q 2 -b 256 --direct      6.7    31.6     45.8    54.9  504   161.6+  2167
+== round 2, 13:09:22 UTC
+none                          2.1     4.4      6.7    10.8  495     0.0   411
+ucp -q 1 -b 256 --direct --rate 20     2.2    40.2    112.7   131.4  502    20.0+  2411
+ucp -q 2 -b 256 --direct --rate 50     2.1     4.6     11.6    23.3  504    49.9+   734
+ucp -q 2 -b 256 --direct      6.7    30.6     47.9    55.0  498   162.0+  8046
+== round 3, 13:11:55 UTC
+none                          2.1     4.6     10.3    23.9  499     0.0   503
+ucp -q 1 -b 256 --direct --rate 20     2.1     4.9     18.1    28.0  495    20.0+   175
+ucp -q 2 -b 256 --direct --rate 50     2.1     4.4      6.5     8.3  500    50.0+  5369
+ucp -q 2 -b 256 --direct      6.7    35.8     55.8    72.5  509   162.3+   163
+== round 4, 13:14:28 UTC
+none                          2.1     4.6     20.7    36.2  501     0.0  5707
+ucp -q 1 -b 256 --direct --rate 20     2.1     4.8      8.7    14.6  503    20.0+   209
+ucp -q 2 -b 256 --direct --rate 50     2.1     4.6     13.9    19.3  496    50.1+   516
+ucp -q 2 -b 256 --direct      6.8    33.9     55.1    61.0  493   161.9+   181
+== round 5, 13:17:01 UTC
+none                          2.1     4.4     15.7    22.5  509     0.0   181
+ucp -q 1 -b 256 --direct --rate 20     2.1     6.2     27.9    41.3  501    20.0+   246
+ucp -q 2 -b 256 --direct --rate 50     2.1     4.5      5.7     8.3  497    50.0+   139
+ucp -q 2 -b 256 --direct      6.6    27.8     36.3    46.1  496   162.3+   159
+run exit 0
+end 2026-11-28 13:19:35

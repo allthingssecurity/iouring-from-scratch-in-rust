@@ -1,0 +1,55 @@
+# ch13-beyond: super-demo.sh, deadline-demo.sh
+# on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+worker 0 started: pid 30424 on 127.0.0.1:6401
+worker 1 started: pid 30425 on 127.0.0.1:6402
+kvsuper: control port 7100
+kvring-threads listening on 127.0.0.1:6401
+kvring-threads listening on 127.0.0.1:6402
+$ redis-cli -p 6401 PING
+PONG
+$ echo status | socat - TCP:127.0.0.1:7100
+worker 0 pid 30424 127.0.0.1:6401 up, restarts 0
+worker 1 pid 30425 127.0.0.1:6402 up, restarts 0
+$ kill -9 30424
+worker 0 (pid 30424) was killed by signal 9
+worker 0 started: pid 30432 on 127.0.0.1:6401
+kvring-threads listening on 127.0.0.1:6401
+$ echo status | socat - TCP:127.0.0.1:7100
+worker 0 pid 30432 127.0.0.1:6401 up, restarts 1
+worker 1 pid 30425 127.0.0.1:6402 up, restarts 0
+$ redis-cli -p 6401 PING
+PONG
+$ echo stop | socat - TCP:127.0.0.1:7100
+worker 0 (pid 30432) was killed by signal 15
+worker 1 (pid 30425) was killed by signal 15
+all workers gone, kvsuper exits
+== strace -c, kvsuper only
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 54.85    0.001878         170        11           io_uring_enter
+  9.11    0.000312         312         1           execve
+  8.18    0.000280          15        18           mmap
+  5.64    0.000193          64         3           clone3
+  2.89    0.000099          16         6           munmap
+  2.28    0.000078          15         5           mprotect
+  2.25    0.000077          77         1           io_uring_setup
+  2.19    0.000075           9         8           write
+  1.81    0.000062          12         5           read
+  1.49    0.000051          10         5           close
+  1.34    0.000046           7         6           rt_sigprocmask
+  1.23    0.000042          10         4           openat
+  1.17    0.000040           8         5           rt_sigaction
+  0.76    0.000026           8         3           brk
+  0.67    0.000023          11         2           kill
+  0.55    0.000019           9         2           pread64
+  0.47    0.000016           4         4           fstat
+  0.47    0.000016           8         2           sigaltstack
+worker 0 started: pid 30447 on 127.0.0.1:6501
+kvsuper: control port 7101
+stubborn worker for 127.0.0.1:6501: ignoring SIGTERM
+$ echo stop | socat - TCP:127.0.0.1:7101
+stopping
+deadline passed: SIGKILL to the rest
+worker 0 (pid 30447) was killed by signal 9
+all workers gone, kvsuper exits
+stopped after 2.0 s

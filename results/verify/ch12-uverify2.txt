@@ -1,0 +1,360 @@
+# Chapter 12 on uverify2, 2026-11-28: ./build.sh && ./run.sh (full default: $HOME on the 30 GB pd-standard boot disk, /mnt/fast on vfast2, a 50 GB pd-balanced made as the chapter's new side note says)
+# run.sh's summary.sh output for each disk follows its disk-time block; pg.sh ran on $HOME with commit_delay 350
+-rwxrwxr-x 2 user user 561160 Nov 28 16:02 ../target/release/kvring-aof
+-rwxrwxr-x 2 user user 570552 Nov 28 16:02 ../target/release/kvring-group
+== /home/user: fio --fsync=1, run 1
+  write: IOPS=511, BW=2044KiB/s (2093kB/s)(29.9MiB/15001msec); 0 zone resets
+    clat (usec): min=15, max=3041, avg=37.58, stdev=54.34
+     | 30.00th=[   23], 40.00th=[   24], 50.00th=[   25], 60.00th=[   26],
+     | 99.00th=[  145], 99.50th=[  169], 99.90th=[  223], 99.95th=[ 1418],
+    sync (usec): min=1186, max=22314, avg=1912.83, stdev=365.98
+     | 30.00th=[ 1762], 40.00th=[ 1827], 50.00th=[ 1893], 60.00th=[ 1942],
+     | 99.00th=[ 2671], 99.50th=[ 2769], 99.90th=[ 3916], 99.95th=[ 5342],
+cyclictest worst pause during the run: 232 us
+== /home/user: fio --fsync=1, run 2
+  write: IOPS=484, BW=1936KiB/s (1983kB/s)(28.4MiB/15001msec); 0 zone resets
+    clat (usec): min=15, max=1887, avg=49.11, stdev=45.32
+     | 30.00th=[   25], 40.00th=[   27], 50.00th=[   29], 60.00th=[   34],
+     | 99.00th=[  174], 99.50th=[  192], 99.90th=[  306], 99.95th=[  685],
+    sync (usec): min=539, max=22872, avg=2008.73, stdev=450.70
+     | 30.00th=[ 1811], 40.00th=[ 1876], 50.00th=[ 1942], 60.00th=[ 2008],
+     | 99.00th=[ 3359], 99.50th=[ 3687], 99.90th=[ 4883], 99.95th=[ 5735],
+cyclictest worst pause during the run: 263 us
+== /home/user: fio --fsync=1, run 3
+  write: IOPS=491, BW=1965KiB/s (2012kB/s)(28.8MiB/15002msec); 0 zone resets
+    clat (usec): min=14, max=1969, avg=32.17, stdev=41.24
+     | 30.00th=[   26], 40.00th=[   27], 50.00th=[   28], 60.00th=[   30],
+     | 99.00th=[  109], 99.50th=[  131], 99.90th=[  231], 99.95th=[ 1139],
+    sync (usec): min=537, max=4681, avg=1996.08, stdev=277.10
+     | 30.00th=[ 1844], 40.00th=[ 1909], 50.00th=[ 1958], 60.00th=[ 2024],
+     | 99.00th=[ 2802], 99.50th=[ 2999], 99.90th=[ 3851], 99.95th=[ 4228],
+cyclictest worst pause during the run: 176 us
+== /home/user: fio --fdatasync=1, run 1
+  write: IOPS=843, BW=3373KiB/s (3454kB/s)(49.4MiB/15001msec); 0 zone resets
+    clat (usec): min=6, max=2015, avg=32.87, stdev=31.52
+     | 30.00th=[   16], 40.00th=[   18], 50.00th=[   20], 60.00th=[   25],
+     | 99.00th=[  112], 99.50th=[  139], 99.90th=[  190], 99.95th=[  289],
+    sync (usec): min=384, max=20682, avg=1147.60, stdev=647.08
+     | 30.00th=[  644], 40.00th=[  701], 50.00th=[  775], 60.00th=[ 1090],
+     | 99.00th=[ 2474], 99.50th=[ 2638], 99.90th=[ 3032], 99.95th=[ 3359],
+cyclictest worst pause during the run: 344 us
+== /home/user: fio --fdatasync=1, run 2
+  write: IOPS=1057, BW=4231KiB/s (4333kB/s)(62.0MiB/15002msec); 0 zone resets
+    clat (usec): min=6, max=403, avg=26.01, stdev=20.48
+     | 30.00th=[   16], 40.00th=[   17], 50.00th=[   18], 60.00th=[   20],
+     | 99.00th=[  104], 99.50th=[  125], 99.90th=[  169], 99.95th=[  186],
+    sync (usec): min=378, max=9295, avg=913.95, stdev=543.21
+     | 30.00th=[  603], 40.00th=[  635], 50.00th=[  668], 60.00th=[  717],
+     | 99.00th=[ 2409], 99.50th=[ 2573], 99.90th=[ 3163], 99.95th=[ 3523],
+cyclictest worst pause during the run: 197 us
+== /home/user: fio --fdatasync=1, run 3
+  write: IOPS=1398, BW=5593KiB/s (5727kB/s)(81.9MiB/15001msec); 0 zone resets
+    clat (usec): min=6, max=415, avg=20.11, stdev=14.51
+     | 30.00th=[   15], 40.00th=[   16], 50.00th=[   17], 60.00th=[   18],
+     | 99.00th=[   87], 99.50th=[  110], 99.90th=[  145], 99.95th=[  167],
+    sync (usec): min=364, max=20271, avg=689.63, stdev=267.34
+     | 30.00th=[  586], 40.00th=[  619], 50.00th=[  644], 60.00th=[  676],
+     | 99.00th=[ 1909], 99.50th=[ 2057], 99.90th=[ 2442], 99.95th=[ 2638],
+cyclictest worst pause during the run: 191 us
+== /mnt/fast: fio --fsync=1, run 1
+  write: IOPS=466, BW=1868KiB/s (1913kB/s)(27.4MiB/15002msec); 0 zone resets
+    clat (usec): min=15, max=455, avg=29.29, stdev=16.03
+     | 30.00th=[   23], 40.00th=[   24], 50.00th=[   25], 60.00th=[   26],
+     | 99.00th=[   93], 99.50th=[  113], 99.90th=[  167], 99.95th=[  206],
+    sync (usec): min=1419, max=13831, avg=2105.62, stdev=270.14
+     | 30.00th=[ 1991], 40.00th=[ 2040], 50.00th=[ 2089], 60.00th=[ 2147],
+     | 99.00th=[ 2704], 99.50th=[ 2802], 99.90th=[ 3130], 99.95th=[ 3687],
+cyclictest worst pause during the run: 213 us
+== /mnt/fast: fio --fsync=1, run 2
+  write: IOPS=466, BW=1865KiB/s (1910kB/s)(27.3MiB/15002msec); 0 zone resets
+    clat (usec): min=16, max=228, avg=37.44, stdev=19.77
+     | 30.00th=[   25], 40.00th=[   26], 50.00th=[   29], 60.00th=[   39],
+     | 99.00th=[  120], 99.50th=[  135], 99.90th=[  161], 99.95th=[  172],
+    sync (usec): min=767, max=6102, avg=2098.96, stdev=235.41
+     | 30.00th=[ 1975], 40.00th=[ 2024], 50.00th=[ 2073], 60.00th=[ 2114],
+     | 99.00th=[ 2769], 99.50th=[ 2966], 99.90th=[ 3425], 99.95th=[ 3556],
+cyclictest worst pause during the run: 1294 us
+== /mnt/fast: fio --fsync=1, run 3
+  write: IOPS=462, BW=1849KiB/s (1893kB/s)(27.1MiB/15001msec); 0 zone resets
+    clat (usec): min=16, max=306, avg=38.55, stdev=20.90
+     | 30.00th=[   25], 40.00th=[   27], 50.00th=[   31], 60.00th=[   43],
+     | 99.00th=[  131], 99.50th=[  147], 99.90th=[  182], 99.95th=[  200],
+    sync (usec): min=738, max=10535, avg=2117.07, stdev=245.76
+     | 30.00th=[ 1991], 40.00th=[ 2040], 50.00th=[ 2114], 60.00th=[ 2147],
+     | 99.00th=[ 2769], 99.50th=[ 2933], 99.90th=[ 3523], 99.95th=[ 3687],
+cyclictest worst pause during the run: 203 us
+== /mnt/fast: fio --fdatasync=1, run 1
+  write: IOPS=757, BW=3032KiB/s (3104kB/s)(44.4MiB/15001msec); 0 zone resets
+    clat (usec): min=7, max=480, avg=32.02, stdev=24.03
+     | 30.00th=[   17], 40.00th=[   19], 50.00th=[   22], 60.00th=[   27],
+     | 99.00th=[  120], 99.50th=[  137], 99.90th=[  178], 99.95th=[  194],
+    sync (usec): min=473, max=4342, avg=1281.54, stdev=730.55
+     | 30.00th=[  709], 40.00th=[  750], 50.00th=[  807], 60.00th=[  971],
+     | 99.00th=[ 2769], 99.50th=[ 2900], 99.90th=[ 3392], 99.95th=[ 4015],
+cyclictest worst pause during the run: 223 us
+== /mnt/fast: fio --fdatasync=1, run 2
+  write: IOPS=931, BW=3724KiB/s (3813kB/s)(54.6MiB/15002msec); 0 zone resets
+    clat (usec): min=6, max=471, avg=26.24, stdev=22.07
+     | 30.00th=[   16], 40.00th=[   17], 50.00th=[   18], 60.00th=[   19],
+     | 99.00th=[  111], 99.50th=[  137], 99.90th=[  184], 99.95th=[  243],
+    sync (usec): min=471, max=4951, avg=1042.36, stdev=633.80
+     | 30.00th=[  701], 40.00th=[  734], 50.00th=[  766], 60.00th=[  807],
+     | 99.00th=[ 2900], 99.50th=[ 3097], 99.90th=[ 3687], 99.95th=[ 3949],
+cyclictest worst pause during the run: 831 us
+== /mnt/fast: fio --fdatasync=1, run 3
+  write: IOPS=1060, BW=4244KiB/s (4346kB/s)(62.2MiB/15001msec); 0 zone resets
+    clat (usec): min=7, max=326, avg=20.38, stdev=13.97
+     | 30.00th=[   16], 40.00th=[   17], 50.00th=[   18], 60.00th=[   18],
+     | 99.00th=[   85], 99.50th=[  111], 99.90th=[  145], 99.95th=[  172],
+    sync (usec): min=474, max=6462, avg=917.02, stdev=480.31
+     | 30.00th=[  693], 40.00th=[  717], 50.00th=[  750], 60.00th=[  783],
+     | 99.00th=[ 2474], 99.50th=[ 2606], 99.90th=[ 2900], 99.95th=[ 3097],
+cyclictest worst pause during the run: 304 us
+== pg_test_fsync on /home/user
+Compare file sync methods using one 8kB write:
+(in "wal_sync_method" preference order, except fdatasync is Linux's default)
+        open_datasync                      1758.726 ops/sec     569 usecs/op
+        fdatasync                          1474.587 ops/sec     678 usecs/op
+        fsync                               540.749 ops/sec    1849 usecs/op
+        fsync_writethrough                              n/a
+        open_sync                           551.317 ops/sec    1814 usecs/op
+
+== pg_test_fsync on /mnt/fast
+Compare file sync methods using one 8kB write:
+(in "wal_sync_method" preference order, except fdatasync is Linux's default)
+        open_datasync                      1462.976 ops/sec     684 usecs/op
+        fdatasync                          1272.536 ops/sec     786 usecs/op
+        fsync                               458.593 ops/sec    2181 usecs/op
+        fsync_writethrough                              n/a
+        open_sync                           454.188 ops/sec    2202 usecs/op
+
+  0-15 s: IOPS=447
+  15-30 s: IOPS=801
+  30-45 s: IOPS=1039
+  45-60 s: IOPS=1281
+  60-75 s: IOPS=1374
+  75-90 s: IOPS=1435
+  90-105 s: IOPS=1432
+  105-120 s: IOPS=1357
+== /home/user, --fsync=1, 300 s in 10 s runs
+     0-  10 s:   488 writes/s, sync p50  1942 us, p99  3195 us
+    10-  20 s:   529 writes/s, sync p50  1827 us, p99  2638 us
+    20-  30 s:   523 writes/s, sync p50  1827 us, p99  2769 us
+    30-  40 s:   511 writes/s, sync p50  1893 us, p99  2737 us
+    40-  50 s:   509 writes/s, sync p50  1893 us, p99  2999 us
+    50-  60 s:   464 writes/s, sync p50  2008 us, p99  3982 us
+    60-  70 s:   449 writes/s, sync p50  2057 us, p99  4228 us
+    70-  80 s:   491 writes/s, sync p50  1958 us, p99  3032 us
+    80-  90 s:   501 writes/s, sync p50  1893 us, p99  3097 us
+    90- 100 s:   465 writes/s, sync p50  2040 us, p99  3523 us
+   100- 110 s:   465 writes/s, sync p50  2040 us, p99  3294 us
+   110- 120 s:   472 writes/s, sync p50  2008 us, p99  3523 us
+   120- 130 s:   379 writes/s, sync p50  2376 us, p99  5407 us
+   130- 140 s:   396 writes/s, sync p50  2311 us, p99  4621 us
+   140- 150 s:   489 writes/s, sync p50  1876 us, p99  3818 us
+   150- 160 s:   442 writes/s, sync p50  2089 us, p99  4146 us
+   160- 170 s:   462 writes/s, sync p50  2024 us, p99  3687 us
+   170- 180 s:   451 writes/s, sync p50  2073 us, p99  3752 us
+   180- 190 s:   437 writes/s, sync p50  2147 us, p99  4047 us
+   190- 200 s:   405 writes/s, sync p50  2311 us, p99  4228 us
+   200- 210 s:   381 writes/s, sync p50  2409 us, p99  5276 us
+   210- 220 s:   419 writes/s, sync p50  2245 us, p99  3949 us
+   220- 230 s:   417 writes/s, sync p50  2212 us, p99  4555 us
+   230- 240 s:   411 writes/s, sync p50  2212 us, p99  4817 us
+   240- 250 s:   497 writes/s, sync p50  1926 us, p99  2900 us
+   250- 260 s:   435 writes/s, sync p50  2147 us, p99  4080 us
+   260- 270 s:   463 writes/s, sync p50  2040 us, p99  3621 us
+   270- 280 s:   455 writes/s, sync p50  2073 us, p99  3556 us
+   280- 290 s:   407 writes/s, sync p50  2245 us, p99  4883 us
+   290- 300 s:   452 writes/s, sync p50  2057 us, p99  3916 us
+== /home/user, --fdatasync=1, 300 s in 10 s runs
+     0-  10 s:  1186 writes/s, sync p50   775 us, p99  1516 us
+    10-  20 s:  1188 writes/s, sync p50   766 us, p99  1614 us
+    20-  30 s:  1223 writes/s, sync p50   750 us, p99  1516 us
+    30-  40 s:  1235 writes/s, sync p50   750 us, p99  1450 us
+    40-  50 s:  1249 writes/s, sync p50   742 us, p99  1418 us
+    50-  60 s:  1230 writes/s, sync p50   742 us, p99  1582 us
+    60-  70 s:  1261 writes/s, sync p50   725 us, p99  1516 us
+    70-  80 s:  1190 writes/s, sync p50   758 us, p99  1713 us
+    80-  90 s:  1155 writes/s, sync p50   783 us, p99  1795 us
+    90- 100 s:  1202 writes/s, sync p50   758 us, p99  1696 us
+   100- 110 s:  1345 writes/s, sync p50   693 us, p99  1205 us
+   110- 120 s:  1348 writes/s, sync p50   693 us, p99  1188 us
+   120- 130 s:  1334 writes/s, sync p50   701 us, p99  1188 us
+   130- 140 s:  1222 writes/s, sync p50   750 us, p99  1663 us
+   140- 150 s:  1217 writes/s, sync p50   758 us, p99  1483 us
+   150- 160 s:  1292 writes/s, sync p50   717 us, p99  1401 us
+   160- 170 s:  1312 writes/s, sync p50   709 us, p99  1369 us
+   170- 180 s:  1231 writes/s, sync p50   750 us, p99  1549 us
+   180- 190 s:  1316 writes/s, sync p50   709 us, p99  1336 us
+   190- 200 s:  1274 writes/s, sync p50   725 us, p99  1401 us
+   200- 210 s:  1098 writes/s, sync p50   832 us, p99  1795 us
+   210- 220 s:  1006 writes/s, sync p50   873 us, p99  2311 us
+   220- 230 s:  1129 writes/s, sync p50   791 us, p99  1893 us
+   230- 240 s:  1215 writes/s, sync p50   750 us, p99  1598 us
+   240- 250 s:  1222 writes/s, sync p50   750 us, p99  1631 us
+   250- 260 s:  1161 writes/s, sync p50   783 us, p99  1745 us
+   260- 270 s:  1176 writes/s, sync p50   775 us, p99  1680 us
+   270- 280 s:  1094 writes/s, sync p50   824 us, p99  1893 us
+   280- 290 s:  1197 writes/s, sync p50   775 us, p99  1549 us
+   290- 300 s:  1145 writes/s, sync p50   807 us, p99  1647 us
+config                c         SET/s      p50 ms        p99 ms   /commit
+aof                   1    418-478     2.02-2.29    2.90-3.77           -
+aof                   8    457-515    15.36-17.05  20.85-23.33          -
+aof                  32    448-524    60.77-71.61  73.60-101.63         -
+aof                 128    465-542    233.73-265.47 259.33-356.86         -
+fdatasync             1    391-490     1.99-2.42    2.87-4.21     1.0-1.0
+fdatasync             8   1691-1879    4.01-4.57    5.78-9.43     4.0-4.0
+fdatasync            32   6540-6857    4.51-4.75    6.69-6.79   16.0-16.0
+fdatasync           128  16502-18450   6.58-7.21   12.02-14.69  56.9-57.7
+fdatasync-prealloc    1    956-1149    0.83-0.97    1.30-1.97     1.0-1.0
+fdatasync-prealloc    8   4114-4785    1.61-1.84    2.32-2.90     4.0-4.0
+fdatasync-prealloc   32  14606-15175   1.96-2.04    3.25-3.54   15.3-15.5
+fdatasync-prealloc  128  17663-18692   5.14-5.46   10.51-11.24  26.6-27.9
+fsync                 1    402-465     2.07-2.31    3.32-4.57     1.0-1.0
+fsync                 8   1706-1916    4.06-4.54    5.70-6.86     4.0-4.0
+fsync                32   6179-6867    4.50-5.04    6.25-7.16   16.0-16.0
+fsync               128  16593-18149   6.77-7.33   11.96-13.37  56.3-58.9
+none                  1  11659-11891   0.07-0.07    0.13-0.16     1.0-1.0
+none                  8  21744-22983   0.23-0.24    0.55-0.68     1.5-1.5
+none                 32  22188-23036   0.84-0.86    2.20-2.38     2.1-2.1
+none                128  20530-20807   3.38-3.45    8.23-10.38    2.5-2.6
+odsync                1    432-491     1.98-2.22    2.85-3.54     1.0-1.0
+odsync                8   1576-1870    4.17-4.85    5.78-8.65     4.0-4.0
+odsync               32   6401-7238    4.29-4.84    5.95-7.04   16.0-16.0
+odsync              128  16030-16830   7.13-7.47   12.29-13.63  56.8-57.5
+redis                 1    425-468     2.07-2.27    3.09-3.46           -
+redis                 8   1774-2079    3.79-4.41    4.90-6.41           -
+redis                32   6652-7597    4.31-4.89    5.82-7.13           -
+redis               128  16699-17815   6.85-7.29    9.72-11.02          -
+rwf-dsync             1    416-499     1.94-2.31    2.79-3.59     1.0-1.0
+rwf-dsync             8   1715-1991    3.93-4.52    5.16-6.50     4.0-4.0
+rwf-dsync            32   6193-6962    4.41-4.97    7.01-8.19   16.0-16.0
+rwf-dsync           128  14638-17104   6.93-8.05   12.85-15.70  55.1-57.5
+syscalls              1    390-471     2.04-2.36    3.13-4.77     1.0-1.0
+syscalls              8   1864-2097    3.74-4.17    4.95-6.25     4.0-4.0
+syscalls             32   6209-7384    4.22-4.97    5.72-8.05   16.0-16.0
+syscalls            128  15806-17427   6.85-7.54   12.65-13.49  54.5-55.4
+== /mnt/fast, --fsync=1, 300 s in 10 s runs
+     0-  10 s:   413 writes/s, sync p50  2343 us, p99  3195 us
+    10-  20 s:   428 writes/s, sync p50  2278 us, p99  3163 us
+    20-  30 s:   447 writes/s, sync p50  2180 us, p99  2802 us
+    30-  40 s:   453 writes/s, sync p50  2147 us, p99  2769 us
+    40-  50 s:   457 writes/s, sync p50  2147 us, p99  2671 us
+    50-  60 s:   473 writes/s, sync p50  2057 us, p99  2573 us
+    60-  70 s:   455 writes/s, sync p50  2147 us, p99  2802 us
+    70-  80 s:   457 writes/s, sync p50  2114 us, p99  2868 us
+    80-  90 s:   480 writes/s, sync p50  2024 us, p99  2638 us
+    90- 100 s:   465 writes/s, sync p50  2089 us, p99  2802 us
+   100- 110 s:   477 writes/s, sync p50  2024 us, p99  2769 us
+   110- 120 s:   463 writes/s, sync p50  2089 us, p99  2900 us
+   120- 130 s:   447 writes/s, sync p50  2147 us, p99  3163 us
+   130- 140 s:   444 writes/s, sync p50  2180 us, p99  3097 us
+   140- 150 s:   445 writes/s, sync p50  2180 us, p99  3064 us
+   150- 160 s:   432 writes/s, sync p50  2212 us, p99  3490 us
+   160- 170 s:   414 writes/s, sync p50  2278 us, p99  3687 us
+   170- 180 s:   426 writes/s, sync p50  2212 us, p99  4047 us
+   180- 190 s:   407 writes/s, sync p50  2311 us, p99  3982 us
+   190- 200 s:   338 writes/s, sync p50  2769 us, p99  5080 us
+   200- 210 s:   467 writes/s, sync p50  2057 us, p99  3130 us
+   210- 220 s:   428 writes/s, sync p50  2212 us, p99  3523 us
+   220- 230 s:   462 writes/s, sync p50  2089 us, p99  2933 us
+   230- 240 s:   459 writes/s, sync p50  2114 us, p99  2900 us
+   240- 250 s:   460 writes/s, sync p50  2114 us, p99  2933 us
+   250- 260 s:   458 writes/s, sync p50  2089 us, p99  3392 us
+   260- 270 s:   476 writes/s, sync p50  2040 us, p99  2769 us
+   270- 280 s:   398 writes/s, sync p50  2343 us, p99  4555 us
+   280- 290 s:   408 writes/s, sync p50  2212 us, p99  4686 us
+   290- 300 s:   482 writes/s, sync p50  2008 us, p99  2835 us
+== /mnt/fast, --fdatasync=1, 300 s in 10 s runs
+     0-  10 s:  1290 writes/s, sync p50   734 us, p99  1123 us
+    10-  20 s:  1226 writes/s, sync p50   775 us, p99  1221 us
+    20-  30 s:  1192 writes/s, sync p50   791 us, p99  1336 us
+    30-  40 s:  1324 writes/s, sync p50   717 us, p99  1057 us
+    40-  50 s:  1339 writes/s, sync p50   709 us, p99  1045 us
+    50-  60 s:  1281 writes/s, sync p50   734 us, p99  1221 us
+    60-  70 s:  1159 writes/s, sync p50   791 us, p99  1631 us
+    70-  80 s:  1207 writes/s, sync p50   783 us, p99  1319 us
+    80-  90 s:  1291 writes/s, sync p50   725 us, p99  1270 us
+    90- 100 s:  1340 writes/s, sync p50   709 us, p99  1057 us
+   100- 110 s:  1328 writes/s, sync p50   717 us, p99  1057 us
+   110- 120 s:  1290 writes/s, sync p50   734 us, p99  1156 us
+   120- 130 s:  1212 writes/s, sync p50   783 us, p99  1237 us
+   130- 140 s:  1211 writes/s, sync p50   783 us, p99  1205 us
+   140- 150 s:  1284 writes/s, sync p50   742 us, p99  1123 us
+   150- 160 s:  1339 writes/s, sync p50   709 us, p99  1020 us
+   160- 170 s:  1309 writes/s, sync p50   725 us, p99  1090 us
+   170- 180 s:  1267 writes/s, sync p50   750 us, p99  1123 us
+   180- 190 s:  1313 writes/s, sync p50   725 us, p99  1074 us
+   190- 200 s:  1285 writes/s, sync p50   734 us, p99  1156 us
+   200- 210 s:  1264 writes/s, sync p50   750 us, p99  1156 us
+   210- 220 s:  1337 writes/s, sync p50   717 us, p99  1057 us
+   220- 230 s:  1336 writes/s, sync p50   709 us, p99  1057 us
+   230- 240 s:  1322 writes/s, sync p50   717 us, p99  1037 us
+   240- 250 s:  1289 writes/s, sync p50   734 us, p99  1123 us
+   250- 260 s:  1356 writes/s, sync p50   701 us, p99  1012 us
+   260- 270 s:  1331 writes/s, sync p50   717 us, p99  1057 us
+   270- 280 s:  1309 writes/s, sync p50   725 us, p99  1106 us
+   280- 290 s:  1328 writes/s, sync p50   717 us, p99  1074 us
+   290- 300 s:  1290 writes/s, sync p50   734 us, p99  1106 us
+config                c         SET/s      p50 ms        p99 ms   /commit
+aof                   1    316-433     2.26-2.91    2.98-5.77           -
+aof                   8    465-470    16.91-16.94  21.38-23.90          -
+aof                  32    469-477    66.30-67.45  77.31-84.09          -
+aof                 128    430-482    261.89-296.45 291.33-364.80         -
+fdatasync             1    272-448     2.20-3.50    2.79-6.11     1.0-1.0
+fdatasync             8   1704-1780    4.40-4.62    5.86-6.21     4.0-4.0
+fdatasync            32   6195-6417    4.86-5.04    6.55-6.73   16.0-16.0
+fdatasync           128  15789-16983   6.96-7.69   12.16-14.14  54.9-59.8
+fdatasync-prealloc    1    581-1111    0.87-1.56    1.24-3.30     1.0-1.0
+fdatasync-prealloc    8   4310-4566    1.69-1.79    2.39-2.45     4.0-4.0
+fdatasync-prealloc   32  13674-14437   2.07-2.11    3.48-5.04   15.4-15.8
+fdatasync-prealloc  128  17831-19096   5.09-5.61   10.48-11.70  28.4-30.5
+fsync                 1    272-455     2.16-3.42    2.72-6.30     1.0-1.0
+fsync                 8   1629-1737    4.50-4.83    5.92-6.29     4.0-4.0
+fsync                32   6356-6533    4.78-4.92    6.27-6.48   16.0-16.0
+fsync               128  16676-17678   6.88-7.38   12.11-12.49  57.8-59.2
+none                  1  11772-11912   0.07-0.07    0.13-0.16     1.0-1.0
+none                  8  22012-22973   0.23-0.24    0.55-0.63     1.5-1.5
+none                 32  16872-22589   0.86-1.05    2.35-3.94     2.0-2.2
+none                128  20760-21254   3.26-3.40    7.40-8.89     2.4-2.6
+odsync                1    373-450     2.17-2.47    2.80-4.57     1.0-1.0
+odsync                8   1754-1800    4.38-4.48    5.45-5.83     4.0-4.0
+odsync               32   6246-6468    4.83-4.98    6.43-6.82   16.0-16.0
+odsync              128  15932-17580   6.82-7.70   11.78-12.70  56.4-59.3
+redis                 1    425-446     2.21-2.30    2.81-3.20           -
+redis                 8   1736-1772    4.43-4.53    5.76-6.54           -
+redis                32   5164-6944    4.76-6.09    6.28-10.50          -
+redis               128  16225-17715   6.94-7.58    9.87-11.62          -
+rwf-dsync             1    415-439     2.21-2.35    3.10-3.58     1.0-1.0
+rwf-dsync             8   1665-1770    4.42-4.69    5.61-6.58     4.0-4.0
+rwf-dsync            32   5643-6432    4.84-5.50    6.66-8.44   16.0-16.0
+rwf-dsync           128  16797-17725   6.84-7.27   11.85-12.62  55.0-59.2
+syscalls              1    417-453     2.15-2.33    2.94-3.60     1.0-1.0
+syscalls              8   1785-1860    4.24-4.40    5.33-5.73     4.0-4.0
+syscalls             32   4327-6636    4.71-6.65    6.33-12.81  16.0-16.0
+syscalls            128  16318-17031   7.07-7.30   12.65-13.23  54.1-56.2
+SET: 6680.03 requests per second, p50=4.599 msec
+commits 1248 records 20000
+Attaching 2 probes...
+
+
+@submitted[23]: 1248
+@submitted[3]: 1248
+@to_iowq[23]: 1248
+Terminated
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+config    c          tx/s      p50 ms        p99 ms       tx/sync
+on        1    944-1010    0.95-1.02    1.51-1.65      1.0-1.0   
+on        8   4364-4546    1.68-1.76    3.11-3.24      4.0-4.0   
+on       32   6833-7090    4.27-4.49    7.82-8.18     12.7-12.8  
+on      128   6380-6728   15.50-16.14  37.73-39.11    29.2-31.4  
+delay     1    948-1011    0.96-1.01    1.47-1.65      1.0-1.0   
+delay     8   3614-3802    2.10-2.22    3.73-3.87      4.9-4.9   
+delay    32   7161-7446    4.17-4.29    7.11-7.99     16.7-16.7  
+delay   128   6703-6909   14.94-15.52  34.24-41.37    35.7-36.3  
+off       1   6751-6793    0.14-0.14    0.22-0.23   1277.3-1305.8
+off       8  13213-13322   0.56-0.56    1.18-1.26   2488.0-2539.1
+off      32  10669-10911   2.51-2.57    6.60-7.21   2036.8-2127.7
+off     128   8777-8950    9.26-9.76   30.12-30.86  1675.8-1739.0

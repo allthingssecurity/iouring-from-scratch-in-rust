@@ -1,0 +1,373 @@
+# Chapter 13 on uverify2, 2026-11-28: ./build.sh && ./run.sh (ch13 pushed fresh with ringprobe renamed opprobe; stale ringprobe build files removed first)
+kernel 7.0.0-1018-gcp: last_op 64, ops_len 65
+ op  IORING_OP_         since  here
+  0  NOP                5.1    yes
+  1  READV              5.1    yes
+  2  WRITEV             5.1    yes
+  3  FSYNC              5.1    yes
+  4  READ_FIXED         5.1    yes
+  5  WRITE_FIXED        5.1    yes
+  6  POLL_ADD           5.1    yes
+  7  POLL_REMOVE        5.1    yes
+  8  SYNC_FILE_RANGE    5.2    yes
+  9  SENDMSG            5.3    yes
+ 10  RECVMSG            5.3    yes
+ 11  TIMEOUT            5.4    yes
+ 12  TIMEOUT_REMOVE     5.5    yes
+ 13  ACCEPT             5.5    yes
+ 14  ASYNC_CANCEL       5.5    yes
+ 15  LINK_TIMEOUT       5.5    yes
+ 16  CONNECT            5.5    yes
+ 17  FALLOCATE          5.6    yes
+ 18  OPENAT             5.6    yes
+ 19  CLOSE              5.6    yes
+ 20  FILES_UPDATE       5.6    yes
+ 21  STATX              5.6    yes
+ 22  READ               5.6    yes
+ 23  WRITE              5.6    yes
+ 24  FADVISE            5.6    yes
+ 25  MADVISE            5.6    yes
+ 26  SEND               5.6    yes
+ 27  RECV               5.6    yes
+ 28  OPENAT2            5.6    yes
+ 29  EPOLL_CTL          5.6    yes
+ 30  SPLICE             5.7    yes
+ 31  PROVIDE_BUFFERS    5.7    yes
+ 32  REMOVE_BUFFERS     5.7    yes
+ 33  TEE                5.8    yes
+ 34  SHUTDOWN           5.11   yes
+ 35  RENAMEAT           5.11   yes
+ 36  UNLINKAT           5.11   yes
+ 37  MKDIRAT            5.15   yes
+ 38  SYMLINKAT          5.15   yes
+ 39  LINKAT             5.15   yes
+ 40  MSG_RING           5.18   yes
+ 41  FSETXATTR          5.19   yes
+ 42  SETXATTR           5.19   yes
+ 43  FGETXATTR          5.19   yes
+ 44  GETXATTR           5.19   yes
+ 45  SOCKET             5.19   yes
+ 46  URING_CMD          5.19   yes
+ 47  SEND_ZC            6.0    yes
+ 48  SENDMSG_ZC         6.1    yes
+ 49  READ_MULTISHOT     6.7    yes
+ 50  WAITID             6.7    yes
+ 51  FUTEX_WAIT         6.7    yes
+ 52  FUTEX_WAKE         6.7    yes
+ 53  FUTEX_WAITV        6.7    yes
+ 54  FIXED_FD_INSTALL   6.8    yes
+ 55  FTRUNCATE          6.9    yes
+ 56  BIND               6.11   yes
+ 57  LISTEN             6.11   yes
+ 58  RECV_ZC            6.15   yes
+ 59  EPOLL_WAIT         6.15   yes
+ 60  READV_FIXED        6.15   yes
+ 61  WRITEV_FIXED       6.15   yes
+ 62  PIPE               6.16   yes
+ 63  NOP128             6.19   yes
+ 64  URING_CMD128       6.19   yes
+65 of 65 opcodes supported
+bytes waiting to be read:  uring_cmd    1000, ioctl    1000
+bytes not yet acked:       uring_cmd       0
+SO_RCVBUF:                 uring_cmd  131072, syscall  131072 (result 4)
+client's own port          uring_cmd   58160, std   58160 (result 0)
+client's peer port         uring_cmd   35313, std   35313 (result 0)
+worker 0 started: pid 203478 on 127.0.0.1:6401
+worker 1 started: pid 203479 on 127.0.0.1:6402
+kvsuper: control port 7100
+kvring-threads listening on 127.0.0.1:6401
+kvring-threads listening on 127.0.0.1:6402
+$ redis-cli -p 6401 PING
+PONG
+$ echo status | socat - TCP:127.0.0.1:7100
+worker 0 pid 203478 127.0.0.1:6401 up, restarts 0
+worker 1 pid 203479 127.0.0.1:6402 up, restarts 0
+$ kill -9 203478
+worker 0 (pid 203478) was killed by signal 9
+worker 0 started: pid 203486 on 127.0.0.1:6401
+kvring-threads listening on 127.0.0.1:6401
+$ echo status | socat - TCP:127.0.0.1:7100
+worker 0 pid 203486 127.0.0.1:6401 up, restarts 1
+worker 1 pid 203479 127.0.0.1:6402 up, restarts 0
+$ redis-cli -p 6401 PING
+PONG
+$ echo stop | socat - TCP:127.0.0.1:7100
+worker 0 (pid 203486) was killed by signal 15
+worker 1 (pid 203479) was killed by signal 15
+stopping
+all workers gone, kvsuper exits
+== strace -c, kvsuper only
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 53.24    0.002335         179        13           io_uring_enter
+  9.33    0.000409         409         1           execve
+  7.98    0.000350          19        18           mmap
+  5.79    0.000254          84         3           clone3
+  3.53    0.000155          19         8           write
+  2.87    0.000126          21         6           munmap
+  2.69    0.000118          23         5           mprotect
+  2.62    0.000115          28         4           openat
+  2.10    0.000092          18         5           read
+  1.48    0.000065          13         5           close
+  1.05    0.000046          46         1           io_uring_setup
+  0.91    0.000040           6         6           rt_sigprocmask
+  0.87    0.000038           7         5           rt_sigaction
+  0.84    0.000037          12         3           brk
+  0.82    0.000036           9         4           fstat
+  0.78    0.000034          17         2           kill
+  0.39    0.000017           8         2           pread64
+  0.39    0.000017           8         2           prlimit64
+6 of 6 runs answered stop
+worker 0 started: pid 203730 on 127.0.0.1:6501
+kvsuper: control port 7101
+stubborn worker for 127.0.0.1:6501: ignoring SIGTERM
+$ echo stop | socat - TCP:127.0.0.1:7101
+stopping
+deadline passed: SIGKILL to the rest
+worker 0 (pid 203730) was killed by signal 9
+all workers gone, kvsuper exits
+stopped after 2.0 s
+67108864 bytes to two files in 1024 linked chains of 4 SQEs
+both copies match
+== where ringtee's SQEs ran
+@submitted[PIPE]: 2
+@submitted[TEE]: 1024
+@submitted[SPLICE]: 3072
+@to_io_wq[SPLICE]: 1024
+== system calls: ringtee
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 85.81    0.134084         130      1026           io_uring_enter
+  8.05    0.012584        1573         8           close
+  5.71    0.008919        1274         7           openat
+  0.11    0.000166          11        15           mmap
+== system calls: cat SRC | tee OUT1 > OUT2 (tee's side)
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 71.03    0.268310          16     16384           write
+ 20.91    0.078981           9      8196           read
+  6.25    0.023597        1072        22           close
+  1.51    0.005717         184        31        12 openat
+cpuidle driver: none
+== shardhop msgring 20000
+msgring          plain 20000 round trips,  22995 ns each (1000 keys, sum 180490500)
+@submitted[MSG_RING]: 40001
+@syscalls[28]: 1
+@syscalls[218]: 1
+@syscalls[1]: 1
+@syscalls[60]: 1
+@syscalls[435]: 1
+@syscalls[7]: 1
+@syscalls[21]: 1
+@syscalls[158]: 1
+@syscalls[231]: 1
+@syscalls[273]: 2
+@syscalls[17]: 2
+@syscalls[203]: 2
+@syscalls[302]: 2
+@syscalls[425]: 2
+@syscalls[334]: 2
+@syscalls[290]: 2
+@syscalls[204]: 2
+@syscalls[318]: 2
+@syscalls[12]: 3
+@syscalls[202]: 3
+@syscalls[186]: 3
+@syscalls[5]: 4
+@syscalls[257]: 4
+@syscalls[131]: 5
+@syscalls[14]: 5
+@syscalls[0]: 5
+@syscalls[3]: 6
+@syscalls[13]: 6
+@syscalls[11]: 8
+@syscalls[10]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+== shardhop futex 20000
+futex            plain 20000 round trips,  25301 ns each (1000 keys, sum 180490500)
+@submitted[FUTEX_WAKE]: 40001
+@submitted[FUTEX_WAIT]: 40001
+@syscalls[60]: 1
+@syscalls[7]: 1
+@syscalls[218]: 1
+@syscalls[231]: 1
+@syscalls[158]: 1
+@syscalls[28]: 1
+@syscalls[1]: 1
+@syscalls[21]: 1
+@syscalls[435]: 1
+@syscalls[290]: 2
+@syscalls[273]: 2
+@syscalls[334]: 2
+@syscalls[203]: 2
+@syscalls[425]: 2
+@syscalls[204]: 2
+@syscalls[318]: 2
+@syscalls[302]: 2
+@syscalls[17]: 2
+@syscalls[186]: 3
+@syscalls[202]: 3
+@syscalls[12]: 3
+@syscalls[5]: 4
+@syscalls[257]: 4
+@syscalls[0]: 5
+@syscalls[14]: 5
+@syscalls[131]: 5
+@syscalls[13]: 6
+@syscalls[3]: 6
+@syscalls[11]: 8
+@syscalls[10]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+== shardhop eventfd 20000
+eventfd          plain 20000 round trips,  27616 ns each (1000 keys, sum 180490500)
+@poll_armed[READ]: 39951
+@submitted[WRITE]: 40001
+@submitted[READ]: 40001
+@syscalls[7]: 1
+@syscalls[435]: 1
+@syscalls[28]: 1
+@syscalls[1]: 1
+@syscalls[60]: 1
+@syscalls[21]: 1
+@syscalls[158]: 1
+@syscalls[218]: 1
+@syscalls[231]: 1
+@syscalls[204]: 2
+@syscalls[17]: 2
+@syscalls[273]: 2
+@syscalls[302]: 2
+@syscalls[318]: 2
+@syscalls[290]: 2
+@syscalls[425]: 2
+@syscalls[334]: 2
+@syscalls[203]: 2
+@syscalls[12]: 3
+@syscalls[186]: 3
+@syscalls[202]: 3
+@syscalls[257]: 4
+@syscalls[5]: 4
+@syscalls[0]: 5
+@syscalls[131]: 5
+@syscalls[14]: 5
+@syscalls[13]: 6
+@syscalls[3]: 6
+@syscalls[11]: 8
+@syscalls[10]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+== shardhop eventfd-blocking 20000
+eventfd-blocking plain 20000 round trips, 180021 ns each (1000 keys, sum 180490500)
+@poll_armed[READ]: 40001
+@submitted[READ]: 40001
+@submitted[WRITE]: 40001
+@syscalls[28]: 1
+@syscalls[1]: 1
+@syscalls[7]: 1
+@syscalls[21]: 1
+@syscalls[218]: 1
+@syscalls[231]: 1
+@syscalls[435]: 1
+@syscalls[158]: 1
+@syscalls[60]: 1
+@syscalls[204]: 2
+@syscalls[425]: 2
+@syscalls[334]: 2
+@syscalls[203]: 2
+@syscalls[302]: 2
+@syscalls[273]: 2
+@syscalls[290]: 2
+@syscalls[17]: 2
+@syscalls[318]: 2
+@syscalls[12]: 3
+@syscalls[186]: 3
+@syscalls[257]: 4
+@syscalls[5]: 4
+@syscalls[202]: 4
+@syscalls[0]: 5
+@syscalls[14]: 5
+@syscalls[131]: 5
+@syscalls[13]: 6
+@syscalls[3]: 6
+@syscalls[10]: 8
+@syscalls[11]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+@to_io_wq[WRITE]: 40001
+shardhop       203901 submit      READ
+shardhop       203900 submit      WRITE
+shardhop       203901 poll armed  READ
+shardhop       203900 submit      READ
+shardhop       203900 poll armed  READ
+shardhop       203900 to io-wq    WRITE
+iou-wrk-203900 203902 task_work   READ
+shardhop       203901 complete    res 8
+shardhop       203901 submit      WRITE
+shardhop       203901 submit      READ
+shardhop       203901 poll armed  READ
+shardhop       203901 to io-wq    WRITE
+iou-wrk-203901 203903 task_work   READ
+shardhop       203900 complete    res 8
+shardhop       203900 submit      WRITE
+shardhop       203900 submit      READ
+shardhop       203900 poll armed  READ
+shardhop       203900 to io-wq    WRITE
+iou-wrk-203900 203902 task_work   READ
+shardhop       203901 complete    res 8
+shardhop       203901 submit      WRITE
+shardhop       203901 submit      READ
+shardhop       203901 poll armed  READ
+shardhop       203901 to io-wq    WRITE
+iou-wrk-203901 203903 task_work   READ
+shardhop       203900 complete    res 8
+shardhop       203900 submit      WRITE
+shardhop       203900 submit      READ
+shardhop       203900 poll armed  READ
+shardhop       203900 to io-wq    WRITE
+iou-wrk-203900 203902 task_work   READ
+shardhop       203901 complete    res 8
+shardhop       203901 submit      WRITE
+shardhop       203901 submit      READ
+shardhop       203901 poll armed  READ
+shardhop       203901 to io-wq    WRITE
+iou-wrk-203901 203903 task_work   READ
+shardhop       203900 complete    res 8
+shardhop       203900 submit      WRITE
+kworker/u8:0   202166 task_work   READ
+kworker/1:1    199734 complete    res -125
+kworker/1:1    199734 complete    res -14
+
+
+futex-sys     plain ns per round trip: 14346 14310 12417 13016 12975   (cyclictest max 384 us)
+msgring       plain ns per round trip: 20727 20624 20853 20792 20839   (cyclictest max 209 us)
+msgring       defer ns per round trip: 22426 23313 21710 22481 22571   (cyclictest max 663 us)
+futex         plain ns per round trip: 23189 21846 21878 22115 21920   (cyclictest max 559 us)
+futex         defer ns per round trip: 21439 21651 22817 21586 21547   (cyclictest max 490 us)
+eventfd       plain ns per round trip: 24357 25855 24310 24389 24829   (cyclictest max 565 us)
+msgring-spin  plain ns per round trip: 2003 2140 2005 1971 1925   (cyclictest max 447 us)
+== eventfd without EFD_NONBLOCK, 10,000 round trips
+eventfd-blocking plain 10000 round trips, 176001 ns each (1000 keys, sum 40495500)
+
+######## verifier reruns: hop-bench.sh twice more (same session, after ch14)
+== hop-bench rerun 1
+futex-sys     plain ns per round trip: 13830 13657 13584 13343 12934   (cyclictest max 186 us)
+msgring       plain ns per round trip: 26386 20602 20571 20659 20421   (cyclictest max 333 us)
+msgring       defer ns per round trip: 21726 21868 21796 21791 21923   (cyclictest max 234 us)
+futex         plain ns per round trip: 22042 22712 22065 21772 21743   (cyclictest max 699 us)
+futex         defer ns per round trip: 21021 21081 21135 21409 27538   (cyclictest max 342 us)
+eventfd       plain ns per round trip: 24112 23751 24898 24118 23951   (cyclictest max 2894 us)
+msgring-spin  plain ns per round trip: 1832 1840 1805 1825 1856   (cyclictest max 101 us)
+== eventfd without EFD_NONBLOCK, 10,000 round trips
+eventfd-blocking plain 10000 round trips, 173478 ns each (1000 keys, sum 40495500)
+== hop-bench rerun 2
+futex-sys     plain ns per round trip: 14363 15154 12117 14359 13819   (cyclictest max 184 us)
+msgring       plain ns per round trip: 20916 20705 20799 26822 21829   (cyclictest max 2091 us)
+msgring       defer ns per round trip: 21795 21673 21563 21614 21704   (cyclictest max 209 us)
+futex         plain ns per round trip: 21942 21864 21943 21884 21741   (cyclictest max 186 us)
+futex         defer ns per round trip: 22056 21367 21126 21035 21087   (cyclictest max 166 us)
+eventfd       plain ns per round trip: 23887 23843 23834 23763 23758   (cyclictest max 292 us)
+msgring-spin  plain ns per round trip: 1799 1824 1847 1806 1798   (cyclictest max 234 us)
+== eventfd without EFD_NONBLOCK, 10,000 round trips
+eventfd-blocking plain 10000 round trips, 171389 ns each (1000 keys, sum 40495500)
+

@@ -1,0 +1,10 @@
+// Why io-wq starts workers: a new one is created when a busy worker blocks
+// (goes to sleep) while work is still queued. Run with -c.
+kprobe:io_wq_worker_sleeping /pid == cpid/ { @worker_went_to_sleep = count(); }
+kprobe:create_io_worker /pid == cpid/ { @worker_created = count(); }
+// IO_WQ_WORK_UNBOUND (4 in io_uring/io-wq.h) picks the worker pool.
+tracepoint:io_uring:io_uring_queue_async_work /pid == cpid/
+{
+  $unbound = ((struct io_wq_work *)args.work)->flags.counter & 4;
+  @queued[str(args.op_str), $unbound ? "unbound" : "bounded"] = count();
+}

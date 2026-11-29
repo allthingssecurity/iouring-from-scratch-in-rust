@@ -1,0 +1,10 @@
+abi <abi/4.0>,
+include <tunables/global>
+
+profile ch15-ringfetch /tmp/ch15/ringfetch {
+  include <abstractions/base>
+  /tmp/ch15/ringfetch mr,
+  /tmp/ch15-public.txt r,
+  audit deny /tmp/ch15-secret.txt r,
+  audit deny network inet stream,
+}

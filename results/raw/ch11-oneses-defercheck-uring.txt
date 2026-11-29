@@ -1,0 +1,43 @@
+# ch11 one-session DEFER_TASKRUN check, uring (rt-defer = kvring-rt --defer). Same session and VMs as ch11-oneses-*.txt (server uring3, client uclient), 2026-11-28 10:35-10:43 UTC, right after round 8. Three rounds of uring, rt, rt-defer at pipeline 16 only (SERVERS="uring rt rt-defer" TAG=defercheck oneses.sh 1 3 "50 500 5000" 16).
+== uring port 6397 on uring3.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T10:35:21Z
+c=50 P=16 run=1 SET rps=544959.12 p50=1.263 p99=2.127 max=17.343
+c=50 P=16 run=1 GET rps=499417.34 p50=1.383 p99=2.823 max=8.455
+c=50 P=16 run=1 server_cpu_us_per_req=3.27 cyclictest_max_us=570 rss_peak_kib=28968 client_cpu_busy 57% c0=56% c1=57% server cpu0=88%(si 14%) cpu1=89%(si 12%) 
+c=500 P=16 run=1 SET rps=520471.91 p50=13.983 p99=19.759 max=26.687
+c=500 P=16 run=1 GET rps=478774.34 p50=15.991 p99=23.007 max=37.567
+c=500 P=16 run=1 server_cpu_us_per_req=3.51 cyclictest_max_us=515 rss_peak_kib=31036 client_cpu_busy 54% c0=55% c1=54% server cpu0=86%(si 14%) cpu1=86%(si 14%) 
+c=5000 P=16 run=1 SET rps=494233.94 p50=154.239 p99=168.831 max=171.263
+c=5000 P=16 run=1 GET rps=424328.12 p50=175.359 p99=279.551 max=302.079
+c=5000 P=16 run=1 server_cpu_us_per_req=3.67 cyclictest_max_us=739 rss_peak_kib=51228 client_cpu_busy 40% c0=41% c1=40% server cpu0=56%(si 11%) cpu1=55%(si 11%) 
+thread 1: Stats { enters: 4845, cqes: 193052, recvs: 93979, sends: 93979, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2547 }
+thread 0: Stats { enters: 4805, cqes: 191948, recvs: 93521, sends: 93521, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2453 }
+thread 1: Stats { enters: 4592, cqes: 193346, recvs: 94221, sends: 94221, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2452 }
+thread 0: Stats { enters: 4697, cqes: 191654, recvs: 93279, sends: 93279, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2548 }
+== uring port 6397 on uring3.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T10:37:45Z
+c=50 P=16 run=2 SET rps=545058.12 p50=1.239 p99=2.087 max=17.279
+c=50 P=16 run=2 GET rps=521195.28 p50=1.311 p99=2.487 max=6.455
+c=50 P=16 run=2 server_cpu_us_per_req=3.15 cyclictest_max_us=381 rss_peak_kib=28980 client_cpu_busy 57% c0=58% c1=55% server cpu0=88%(si 13%) cpu1=87%(si 11%) 
+c=500 P=16 run=2 SET rps=544069.62 p50=13.391 p99=18.255 max=24.015
+c=500 P=16 run=2 GET rps=478621.56 p50=15.727 p99=21.935 max=33.151
+c=500 P=16 run=2 server_cpu_us_per_req=3.43 cyclictest_max_us=365 rss_peak_kib=31016 client_cpu_busy 56% c0=56% c1=57% server cpu0=84%(si 12%) cpu1=82%(si 13%) 
+c=5000 P=16 run=2 SET rps=538889.88 p50=146.431 p99=162.559 max=169.215
+c=5000 P=16 run=2 GET rps=440076.28 p50=169.087 p99=267.519 max=288.767
+c=5000 P=16 run=2 server_cpu_us_per_req=3.67 cyclictest_max_us=690 rss_peak_kib=51172 client_cpu_busy 40% c0=41% c1=40% server cpu0=59%(si 12%) cpu1=57%(si 11%) 
+thread 0: Stats { enters: 4566, cqes: 193094, recvs: 94037, sends: 94037, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2510 }
+thread 1: Stats { enters: 4612, cqes: 191906, recvs: 93463, sends: 93463, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2490 }
+thread 0: Stats { enters: 4713, cqes: 194114, recvs: 94535, sends: 94535, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2522 }
+thread 1: Stats { enters: 4562, cqes: 190886, recvs: 92965, sends: 92965, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2478 }
+== uring port 6397 on uring3.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T10:40:09Z
+c=50 P=16 run=3 SET rps=544761.19 p50=1.263 p99=2.239 max=16.895
+c=50 P=16 run=3 GET rps=521195.28 p50=1.319 p99=2.487 max=6.991
+c=50 P=16 run=3 server_cpu_us_per_req=3.17 cyclictest_max_us=276 rss_peak_kib=28972 client_cpu_busy 57% c0=56% c1=58% server cpu0=87%(si 13%) cpu1=89%(si 12%) 
+c=500 P=16 run=3 SET rps=520020.78 p50=13.895 p99=23.807 max=33.247
+c=500 P=16 run=3 GET rps=478850.78 p50=15.735 p99=22.559 max=36.767
+c=500 P=16 run=3 server_cpu_us_per_req=3.46 cyclictest_max_us=891 rss_peak_kib=31040 client_cpu_busy 54% c0=54% c1=55% server cpu0=83%(si 13%) cpu1=83%(si 14%) 
+c=5000 P=16 run=3 SET rps=515729.75 p50=147.071 p99=162.943 max=166.911
+c=5000 P=16 run=3 GET rps=439947.22 p50=174.079 p99=294.143 max=307.967
+c=5000 P=16 run=3 server_cpu_us_per_req=3.73 cyclictest_max_us=627 rss_peak_kib=51184 client_cpu_busy 41% c0=41% c1=40% server cpu0=57%(si 12%) cpu1=55%(si 11%) 
+thread 1: Stats { enters: 4793, cqes: 192100, recvs: 93545, sends: 93545, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2505 }
+thread 0: Stats { enters: 4784, cqes: 192900, recvs: 93955, sends: 93955, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2495 }
+thread 1: Stats { enters: 4752, cqes: 191490, recvs: 93322, sends: 93322, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2423 }
+thread 0: Stats { enters: 4677, cqes: 193510, recvs: 94178, sends: 94178, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2577 }

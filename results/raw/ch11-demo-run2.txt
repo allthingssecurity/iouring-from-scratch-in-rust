@@ -1,0 +1,20 @@
+== rtdemo timers
+task b: slept 10 ms, woke at 10.071427ms
+task c: slept 20 ms, woke at 20.10541ms
+task a: slept 30 ms, woke at 30.111378ms
+Counters { enters: 4, cqes: 4, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0 }
+== rtdemo naive
+t=100 ms  recv gave up: Elapsed
+t=100 ms  buf = "our own data, written at 100 ms!"
+t=600 ms  buf = "LATE BYTES FROM THE PEER 100 ms!"
+Counters { enters: 3, cqes: 3, dropped: 1, cancels: 0, orphans_done: 1, orphan_bytes: 0 }
+== rtdemo owned-nocancel
+t=100 ms  first recv gave up: Elapsed
+second recv: 24 bytes "LATE BYTES FROM THE PEER"
+third recv: nothing within 1 s
+Counters { enters: 6, cqes: 6, dropped: 3, cancels: 0, orphans_done: 2, orphan_bytes: 14 }
+== rtdemo owned
+t=100 ms  first recv gave up: Elapsed
+second recv: 24 bytes "LATE BYTES FROM THE PEER"
+third recv: 14 bytes "SECOND MESSAGE"
+Counters { enters: 6, cqes: 8, dropped: 3, cancels: 3, orphans_done: 2, orphan_bytes: 0 }

@@ -1,0 +1,40 @@
+# ch14-observe/strace-sees.sh (rerun, files in ~/ch14tmp) on uring4 (e2-standard-2, kernel 7.0.0-1018-gcp), 2026-11-28
+== strace -f -c cat /home/user/ch14tmp/ch14.dat
+  516 read
+  512 write
+  31 openat
+  23 mmap
+  21 close
+  1143 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 0
+== strace -f -c ../target/release/ucp -q 8 -b 64 /home/user/ch14tmp/ch14.dat /home/user/ch14tmp/ch14.copy
+  291 io_uring_enter
+  15 mmap
+  7 close
+  7 brk
+  6 openat
+  368 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 1024
+  @sqes[ucp]: 2048
+== strace -f -c ../target/release/quietread /home/user/ch14tmp/ch14.dat
+  128 io_uring_enter
+  15 mmap
+  6 close
+  5 read
+  5 mprotect
+  200 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 1024
+  @sqes[quietread]: 1024
+== strace -f -c ../target/release/quietread --sqpoll /home/user/ch14tmp/ch14.dat
+  15 mmap
+  6 close
+  6 brk
+  5 read
+  5 mprotect
+  74 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 1024
+  @sqes[iou-sqp-125364]: 1024

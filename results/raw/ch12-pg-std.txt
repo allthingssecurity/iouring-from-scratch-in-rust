@@ -1,0 +1,223 @@
+# code/ch12-commit/pg.sh $HOME 350 on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28; $HOME = 30 GB pd-standard boot disk, /mnt/fast = 50 GB pd-balanced, both ext4
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+== on: commit_delay=0 commit_siblings=5 synchronous_commit=on wal_sync_method=fdatasync
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=1 run 1: 986 tx/s, p50 0.99 ms, p99 1.46 ms, max 3.37 ms, 9855 tx / 9855 WAL syncs, pause 390 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=1 run 2: 966 tx/s, p50 1.00 ms, p99 1.52 ms, max 20.37 ms, 9657 tx / 9658 WAL syncs, pause 193 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=1 run 3: 951 tx/s, p50 1.01 ms, p99 1.60 ms, max 22.79 ms, 9501 tx / 9512 WAL syncs, pause 188 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=8 run 1: 4550 tx/s, p50 1.69 ms, p99 2.82 ms, max 13.46 ms, 45424 tx / 11446 WAL syncs, pause 198 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=8 run 2: 4548 tx/s, p50 1.69 ms, p99 2.91 ms, max 9.20 ms, 45408 tx / 11447 WAL syncs, pause 521 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=8 run 3: 4719 tx/s, p50 1.62 ms, p99 2.89 ms, max 10.80 ms, 47164 tx / 11861 WAL syncs, pause 508 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=32 run 1: 7554 tx/s, p50 4.04 ms, p99 7.05 ms, max 33.90 ms, 75115 tx / 5853 WAL syncs, pause 354 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=32 run 2: 7267 tx/s, p50 4.18 ms, p99 7.42 ms, max 54.70 ms, 72465 tx / 5697 WAL syncs, pause 202 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=32 run 3: 7168 tx/s, p50 4.25 ms, p99 7.27 ms, max 59.64 ms, 71523 tx / 5628 WAL syncs, pause 9673 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=128 run 1: 6571 tx/s, p50 15.18 ms, p99 36.01 ms, max 346.30 ms, 64862 tx / 2265 WAL syncs, pause 236 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=128 run 2: 6871 tx/s, p50 15.17 ms, p99 36.30 ms, max 191.55 ms, 67140 tx / 2296 WAL syncs, pause 157 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+on c=128 run 3: 6978 tx/s, p50 14.58 ms, p99 35.17 ms, max 324.73 ms, 69583 tx / 2419 WAL syncs, pause 183 us
+== delay: commit_delay=350 commit_siblings=5 synchronous_commit=on wal_sync_method=fdatasync
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=1 run 1: 973 tx/s, p50 1.00 ms, p99 1.51 ms, max 8.32 ms, 9722 tx / 9722 WAL syncs, pause 190 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=1 run 2: 982 tx/s, p50 0.99 ms, p99 1.47 ms, max 20.65 ms, 9811 tx / 9811 WAL syncs, pause 225 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=1 run 3: 980 tx/s, p50 0.99 ms, p99 1.51 ms, max 23.13 ms, 9798 tx / 9800 WAL syncs, pause 3188 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=8 run 1: 3785 tx/s, p50 2.13 ms, p99 3.56 ms, max 9.80 ms, 37773 tx / 7636 WAL syncs, pause 212 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=8 run 2: 3729 tx/s, p50 2.17 ms, p99 3.65 ms, max 10.19 ms, 37215 tx / 7475 WAL syncs, pause 160 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=8 run 3: 3821 tx/s, p50 2.09 ms, p99 3.63 ms, max 21.17 ms, 38158 tx / 7687 WAL syncs, pause 381 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=32 run 1: 7565 tx/s, p50 4.10 ms, p99 7.09 ms, max 29.19 ms, 75164 tx / 4465 WAL syncs, pause 1055 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=32 run 2: 7523 tx/s, p50 4.14 ms, p99 7.03 ms, max 30.33 ms, 74741 tx / 4441 WAL syncs, pause 3784 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=32 run 3: 7416 tx/s, p50 4.14 ms, p99 7.98 ms, max 31.80 ms, 73666 tx / 4395 WAL syncs, pause 167 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=128 run 1: 7016 tx/s, p50 14.61 ms, p99 35.23 ms, max 313.18 ms, 69865 tx / 1910 WAL syncs, pause 700 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=128 run 2: 7116 tx/s, p50 14.76 ms, p99 35.13 ms, max 116.27 ms, 69191 tx / 1888 WAL syncs, pause 142 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+delay c=128 run 3: 6949 tx/s, p50 14.76 ms, p99 35.96 ms, max 220.42 ms, 68666 tx / 1898 WAL syncs, pause 190 us
+== off: commit_delay=0 commit_siblings=5 synchronous_commit=off wal_sync_method=fdatasync
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=1 run 1: 6666 tx/s, p50 0.14 ms, p99 0.21 ms, max 1.77 ms, 66626 tx / 52 WAL syncs, pause 134 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=1 run 2: 6599 tx/s, p50 0.14 ms, p99 0.23 ms, max 1.32 ms, 65958 tx / 52 WAL syncs, pause 3587 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=1 run 3: 6638 tx/s, p50 0.14 ms, p99 0.22 ms, max 1.43 ms, 66348 tx / 52 WAL syncs, pause 134 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=8 run 1: 12300 tx/s, p50 0.60 ms, p99 1.30 ms, max 7.67 ms, 122763 tx / 53 WAL syncs, pause 252 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=8 run 2: 12276 tx/s, p50 0.61 ms, p99 1.28 ms, max 5.94 ms, 122577 tx / 53 WAL syncs, pause 242 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=8 run 3: 12213 tx/s, p50 0.61 ms, p99 1.33 ms, max 6.20 ms, 121988 tx / 52 WAL syncs, pause 138 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=32 run 1: 11246 tx/s, p50 2.48 ms, p99 5.64 ms, max 49.65 ms, 111647 tx / 52 WAL syncs, pause 5996 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=32 run 2: 11257 tx/s, p50 2.44 ms, p99 5.95 ms, max 58.58 ms, 111837 tx / 52 WAL syncs, pause 268 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=32 run 3: 11235 tx/s, p50 2.45 ms, p99 5.88 ms, max 26.68 ms, 111649 tx / 52 WAL syncs, pause 157 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=128 run 1: 9157 tx/s, p50 9.37 ms, p99 28.05 ms, max 347.31 ms, 90039 tx / 51 WAL syncs, pause 151 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=128 run 2: 9144 tx/s, p50 9.71 ms, p99 27.41 ms, max 229.21 ms, 89571 tx / 50 WAL syncs, pause 361 us
+ pg_stat_reset_shared 
+----------------------
+ 
+(1 row)
+
+off c=128 run 3: 9098 tx/s, p50 9.70 ms, p99 27.14 ms, max 340.83 ms, 88951 tx / 51 WAL syncs, pause 162 us
+exit 0

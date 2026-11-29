@@ -1,0 +1,7 @@
+# ch13-beyond: sockcmd
+# on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+bytes waiting to be read:  uring_cmd    1000, ioctl    1000
+bytes not yet acked:       uring_cmd       0
+SO_RCVBUF:                 uring_cmd  131072, syscall  131072 (result 4)
+client's own port          uring_cmd   39398, std   39398 (result 0)
+client's peer port         uring_cmd   39617, std   39617 (result 0)

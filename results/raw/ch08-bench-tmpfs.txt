@@ -1,0 +1,45 @@
+# DIR=/dev/shm ch08-languages/bench.sh 64 3 (tmpfs: every SQE goes to io-wq)
+# on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+# 64 MB file in /dev/shm (page cache), QD 8, 3 runs, taskset -c 1
+== start, copy 4 KiB to /dev/null, exit: median of 21 runs, us
+cp            8756
+qcp-sync      7614
+qcp-uring     6423
+qcp-rustix    7215
+qcp-c         5320
+qcp-tokio     4524
+qcp-monoio    4465
+qcp-compio    4620
+qcp-uring@1   4182
+/bin/true     3133   (for scale)
+(the times below have each program's start time taken off)
+== to /dev/null, 4 KiB blocks: ns per block
+qcp-sync       3103   3019   3017
+qcp-uring      2499   2486   2466
+qcp-rustix     2439   2421   2423
+qcp-c          2549   2551   2520
+qcp-tokio      3862   3926   3875
+qcp-monoio     3234   3280   3216
+qcp-compio     3695   3731   3663
+cyclictest worst pause on CPU 0: 165 us
+== to /dev/null, 128 KiB blocks: MB/s
+cp             8399   8800   8891
+qcp-sync       7592   7858   8037
+qcp-uring      5380   5641   5684
+qcp-rustix     6036   5916   5634
+qcp-c          5308   5256   4819
+qcp-tokio      4431   4248   4236
+qcp-monoio     4574   4546   4614
+qcp-compio     4515   4476   4451
+qcp-uring@1    4400   4443   3904
+cyclictest worst pause on CPU 0: 193 us
+== to a file in /dev/shm, 128 KiB blocks: MB/s
+cp             2273   2225   2256
+qcp-sync       1965    527   1968
+qcp-uring      1632    475   1656
+qcp-rustix     1654   1642   1680
+qcp-c          1570    606   1637
+qcp-tokio      1465   1360   1493
+qcp-monoio     1512   1516   1463
+qcp-compio     1501   1532   1484
+cyclictest worst pause on CPU 0: 128 us

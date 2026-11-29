@@ -1,0 +1,53 @@
+== x86_64-unknown-linux-gnu
+spin_atomic:
+.LBB0_1:
+	movl	(%rdi), %eax
+	cmpl	%esi, %eax
+	je	.LBB0_1
+	retq
+spin_plain:
+	cmpl	%esi, (%rdi)
+	jne	.LBB1_2
+.LBB1_1:
+	jmp	.LBB1_1
+.LBB1_2:
+	retq
+tail_load_acquire:
+	movl	(%rdi), %eax
+	retq
+tail_load_relaxed:
+	movl	(%rdi), %eax
+	retq
+tail_store_relaxed:
+	movl	%esi, (%rdi)
+	retq
+tail_store_release:
+	movl	%esi, (%rdi)
+	retq
+== aarch64-unknown-linux-gnu
+spin_atomic:
+.LBB0_1:
+	ldar	w8, [x0]
+	cmp	w8, w1
+	b.eq	.LBB0_1
+	ret
+spin_plain:
+	ldr	w8, [x0]
+	cmp	w8, w1
+	b.ne	.LBB1_2
+.LBB1_1:
+	b	.LBB1_1
+.LBB1_2:
+	ret
+tail_load_acquire:
+	ldar	w0, [x0]
+	ret
+tail_load_relaxed:
+	ldr	w0, [x0]
+	ret
+tail_store_relaxed:
+	str	w1, [x0]
+	ret
+tail_store_release:
+	stlr	w1, [x0]
+	ret

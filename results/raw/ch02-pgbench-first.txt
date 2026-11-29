@@ -1,0 +1,7 @@
+# code/ch02-lab/pgbench.sh 3 (first version, without the disk column), uring1 e2-standard-2, 2026-11-28
+NOTICE:  database "bench" does not exist, skipping
+done in 1.92 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 1.22 s, vacuum 0.18 s, primary keys 0.51 s).
+pgbench run 1: latency average = 2.940 ms tps = 1360.646688  pause Max: 4331 us
+pgbench run 2: latency average = 2.873 ms tps = 1392.384436  pause Max: 888 us
+pgbench run 3: latency average = 2.949 ms tps = 1356.299163  pause Max: 4548 us
+

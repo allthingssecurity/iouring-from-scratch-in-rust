@@ -1,0 +1,28 @@
+# ch07-chains/aof-bench.sh # on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 30 GB pd-standard, ext4, 2026-11-28
+== Redis appendfsync always, run 1
+  9432.18/s, avg 5.078 ms, p50 5.231 ms, p99 7.679 ms, max 24.239 ms
+cyclictest worst pause during the run: 583 us
+== Redis appendfsync always, run 2
+  9451.80/s, avg 5.066 ms, p50 5.231 ms, p99 7.575 ms, max 9.711 ms
+cyclictest worst pause during the run: 406 us
+== Redis appendfsync always, run 3
+  8899.96/s, avg 5.386 ms, p50 5.543 ms, p99 8.479 ms, max 13.247 ms
+cyclictest worst pause during the run: 413 us
+== Redis appendfsync everysec, run 1
+  36390.10/s, avg 0.707 ms, p50 0.687 ms, p99 1.079 ms, max 3.447 ms
+cyclictest worst pause during the run: 632 us
+== Redis appendfsync everysec, run 2
+  38204.39/s, avg 0.676 ms, p50 0.655 ms, p99 1.039 ms, max 3.295 ms
+cyclictest worst pause during the run: 563 us
+== Redis appendfsync everysec, run 3
+  38572.80/s, avg 0.671 ms, p50 0.655 ms, p99 1.023 ms, max 3.287 ms
+cyclictest worst pause during the run: 452 us
+== kvring-aof, run 1
+  444.35/s, avg 111.863 ms, p50 111.103 ms, p99 134.015 ms, max 140.927 ms
+cyclictest worst pause during the run: 251 us
+== kvring-aof, run 2
+  457.20/s, avg 108.595 ms, p50 108.031 ms, p99 131.071 ms, max 238.591 ms
+cyclictest worst pause during the run: 216 us
+== kvring-aof, run 3
+  448.43/s, avg 110.760 ms, p50 108.991 ms, p99 142.335 ms, max 154.623 ms
+cyclictest worst pause during the run: 306 us

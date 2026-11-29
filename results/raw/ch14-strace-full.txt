@@ -1,0 +1,198 @@
+# ch14-observe/strace-full.sh 3 (strace 6.8, full -c tables, quietread with and without --sqpoll, alternating), on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28 09:14:58 UTC, under code/lab/locked.sh; 64 MiB file in the page cache
+== run 1: strace -f -c -S calls quietread 
+1024 reads, 67108864 bytes, sqpoll false
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 93.03    0.016123         125       128           io_uring_enter
+  1.39    0.000241          16        15           mmap
+  0.42    0.000073          12         6           close
+  0.31    0.000054          10         5           read
+  0.55    0.000095          19         5           mprotect
+  0.39    0.000068          13         5           brk
+  0.05    0.000009           1         5           rt_sigaction
+  0.66    0.000115          23         5           openat
+  0.23    0.000039           9         4           fstat
+  0.44    0.000076          25         3           munmap
+  0.10    0.000018           9         2           pread64
+  0.00    0.000000           0         2           sigaltstack
+  0.11    0.000019           9         2           prlimit64
+  0.20    0.000034          34         1           write
+  0.06    0.000011          11         1           poll
+  0.06    0.000011          11         1         1 access
+  1.72    0.000298         298         1           execve
+  0.05    0.000009           9         1           arch_prctl
+  0.00    0.000000           0         1           gettid
+  0.00    0.000000           0         1           sched_getaffinity
+  0.05    0.000009           9         1           set_tid_address
+  0.05    0.000009           9         1           set_robust_list
+  0.06    0.000010          10         1           getrandom
+  0.00    0.000000           0         1           statx
+  0.06    0.000010          10         1           rseq
+  0.00    0.000000           0         1           io_uring_setup
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.017331          86       200         1 total
+== run 1: strace -f -c -S calls quietread --sqpoll
+1024 reads, 67108864 bytes, sqpoll true
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+  0.00    0.000000           0        15           mmap
+ 90.10    0.001074         179         6           close
+  6.04    0.000072          12         6           brk
+  0.00    0.000000           0         5           read
+  0.00    0.000000           0         5           mprotect
+  0.00    0.000000           0         5           rt_sigaction
+  0.00    0.000000           0         5           openat
+  0.00    0.000000           0         4           fstat
+  1.51    0.000018           6         3           munmap
+  0.00    0.000000           0         2           pread64
+  0.00    0.000000           0         2           sigaltstack
+  0.00    0.000000           0         2           prlimit64
+  1.09    0.000013          13         1           write
+  0.00    0.000000           0         1           poll
+  0.00    0.000000           0         1         1 access
+  0.00    0.000000           0         1           execve
+  0.00    0.000000           0         1           arch_prctl
+  0.00    0.000000           0         1           gettid
+  0.00    0.000000           0         1           sched_getaffinity
+  0.00    0.000000           0         1           set_tid_address
+  0.00    0.000000           0         1           set_robust_list
+  0.00    0.000000           0         1           getrandom
+  0.00    0.000000           0         1           statx
+  0.00    0.000000           0         1           rseq
+  0.00    0.000000           0         1           io_uring_setup
+  1.26    0.000015          15         1           io_uring_enter
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.001192          16        74         1 total
+== run 2: strace -f -c -S calls quietread 
+1024 reads, 67108864 bytes, sqpoll false
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 97.28    0.016707         130       128           io_uring_enter
+  0.97    0.000167          11        15           mmap
+  0.41    0.000071          11         6           close
+  0.12    0.000021           4         5           read
+  0.00    0.000000           0         5           mprotect
+  0.19    0.000032           6         5           brk
+  0.00    0.000000           0         5           rt_sigaction
+  0.23    0.000040           8         5           openat
+  0.17    0.000030           7         4           fstat
+  0.29    0.000050          16         3           munmap
+  0.11    0.000019           9         2           pread64
+  0.00    0.000000           0         2           sigaltstack
+  0.00    0.000000           0         2           prlimit64
+  0.16    0.000027          27         1           write
+  0.00    0.000000           0         1           poll
+  0.06    0.000011          11         1         1 access
+  0.00    0.000000           0         1           execve
+  0.00    0.000000           0         1           arch_prctl
+  0.00    0.000000           0         1           gettid
+  0.00    0.000000           0         1           sched_getaffinity
+  0.00    0.000000           0         1           set_tid_address
+  0.00    0.000000           0         1           set_robust_list
+  0.00    0.000000           0         1           getrandom
+  0.00    0.000000           0         1           statx
+  0.00    0.000000           0         1           rseq
+  0.00    0.000000           0         1           io_uring_setup
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.017175          85       200         1 total
+== run 2: strace -f -c -S calls quietread --sqpoll
+1024 reads, 67108864 bytes, sqpoll true
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 10.25    0.000053           3        15           mmap
+  5.80    0.000030           5         6           close
+ 15.09    0.000078          13         6           brk
+ 15.28    0.000079          15         5           read
+  3.29    0.000017           3         5           mprotect
+  6.77    0.000035           7         5           rt_sigaction
+  2.90    0.000015           3         5           openat
+  1.74    0.000009           2         4           fstat
+  3.87    0.000020           6         3           munmap
+  0.00    0.000000           0         2           pread64
+  3.48    0.000018           9         2           sigaltstack
+  5.03    0.000026          13         2           prlimit64
+  2.71    0.000014          14         1           write
+  0.00    0.000000           0         1           poll
+  0.00    0.000000           0         1         1 access
+  0.00    0.000000           0         1           execve
+  0.00    0.000000           0         1           arch_prctl
+  1.55    0.000008           8         1           gettid
+  2.13    0.000011          11         1           sched_getaffinity
+  0.00    0.000000           0         1           set_tid_address
+  0.00    0.000000           0         1           set_robust_list
+  0.00    0.000000           0         1           getrandom
+  2.13    0.000011          11         1           statx
+  0.00    0.000000           0         1           rseq
+ 15.09    0.000078          78         1           io_uring_setup
+  2.90    0.000015          15         1           io_uring_enter
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.000517           6        74         1 total
+== run 3: strace -f -c -S calls quietread 
+1024 reads, 67108864 bytes, sqpoll false
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 91.58    0.015743         122       128           io_uring_enter
+  1.58    0.000271          18        15           mmap
+  0.49    0.000085          14         6           close
+  0.53    0.000091          18         5           read
+  0.61    0.000104          20         5           mprotect
+  0.33    0.000056          11         5           brk
+  0.25    0.000043           8         5           rt_sigaction
+  0.54    0.000092          18         5           openat
+  0.22    0.000038           9         4           fstat
+  0.42    0.000072          24         3           munmap
+  0.11    0.000019           9         2           pread64
+  0.10    0.000018           9         2           sigaltstack
+  0.10    0.000018           9         2           prlimit64
+  0.26    0.000044          44         1           write
+  0.06    0.000011          11         1           poll
+  0.06    0.000011          11         1         1 access
+  1.98    0.000341         341         1           execve
+  0.05    0.000009           9         1           arch_prctl
+  0.05    0.000009           9         1           gettid
+  0.06    0.000011          11         1           sched_getaffinity
+  0.05    0.000009           9         1           set_tid_address
+  0.05    0.000008           8         1           set_robust_list
+  0.06    0.000010          10         1           getrandom
+  0.06    0.000010          10         1           statx
+  0.05    0.000009           9         1           rseq
+  0.34    0.000058          58         1           io_uring_setup
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.017190          85       200         1 total
+== run 3: strace -f -c -S calls quietread --sqpoll
+1024 reads, 67108864 bytes, sqpoll true
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 18.76    0.000200          13        15           mmap
+ 25.42    0.000271          45         6           close
+  8.63    0.000092          15         6           brk
+  7.69    0.000082          16         5           read
+  3.85    0.000041           8         5           mprotect
+  3.66    0.000039           7         5           rt_sigaction
+  6.19    0.000066          13         5           openat
+  1.69    0.000018           4         4           fstat
+  2.44    0.000026           8         3           munmap
+  0.00    0.000000           0         2           pread64
+  1.69    0.000018           9         2           sigaltstack
+  1.13    0.000012           6         2           prlimit64
+  1.31    0.000014          14         1           write
+  0.38    0.000004           4         1           poll
+  0.00    0.000000           0         1         1 access
+  0.00    0.000000           0         1           execve
+  0.84    0.000009           9         1           arch_prctl
+  0.84    0.000009           9         1           gettid
+  1.03    0.000011          11         1           sched_getaffinity
+  0.84    0.000009           9         1           set_tid_address
+  0.84    0.000009           9         1           set_robust_list
+  0.28    0.000003           3         1           getrandom
+  1.03    0.000011          11         1           statx
+  2.53    0.000027          27         1           rseq
+  7.41    0.000079          79         1           io_uring_setup
+  1.50    0.000016          16         1           io_uring_enter
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.001066          14        74         1 total
+== the io_uring calls of one SQPOLL run, with their arguments
+io_uring_setup(16, {flags=IORING_SETUP_SQPOLL, sq_thread_cpu=0, sq_thread_idle=2000, sq_entries=16, cq_entries=32, features=IORING_FEAT_SINGLE_MMAP|IORING_FEAT_NODROP|IORING_FEAT_SUBMIT_STABLE|IORING_FEAT_RW_CUR_POS|IORING_FEAT_CUR_PERSONALITY|IORING_FEAT_FAST_POLL|IORING_FEAT_POLL_32BITS|IORING_FEAT_SQPOLL_NONFIXED|IORING_FEAT_EXT_ARG|IORING_FEAT_NATIVE_WORKERS|IORING_FEAT_RSRC_TAGS|IORING_FEAT_CQE_SKIP|IORING_FEAT_LINKED_FILE|IORING_FEAT_REG_REG_RING|0x3c000, sq_off={head=0, tail=4, ring_mask=16, ring_entries=24, flags=36, dropped=32, array=576, user_addr=0}, cq_off={head=8, tail=12, ring_mask=20, ring_entries=28, overflow=44, cqes=64, flags=40, user_addr=0}}) = 4
+io_uring_enter(4, 8, 0, IORING_ENTER_SQ_WAKEUP, NULL, 128) = 8
+1024 reads, 67108864 bytes, sqpoll true
++++ exited with 0 +++

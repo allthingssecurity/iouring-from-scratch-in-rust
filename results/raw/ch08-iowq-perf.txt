@@ -1,0 +1,40 @@
+# ch08-languages/iowq.sh, perf128.sh
+# on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+== qcp-uring, 128 KiB blocks, /dev/shm/qcp-src to /dev/shm/qcp-dst
+@submitted[WRITE]: 512
+@submitted[READ]: 512
+@to_io_wq[WRITE]: 512
+@to_io_wq[READ]: 512
+== qcp-uring, 128 KiB blocks, /home/user/qcp-src to /home/user/qcp-dst
+@submitted[WRITE]: 512
+@submitted[READ]: 512
+@to_io_wq[WRITE]: 512
+== qcp-uring, 128 KiB blocks, /home/user/qcp-src to /dev/null
+@submitted[READ]: 512
+@submitted[WRITE]: 512
+== qcp-sync
+    67.93%  [k] rep_movs_alternative
+     9.70%  [k] filemap_get_read_batch
+     5.06%  [k] do_syscall_64
+     3.80%  [k] filemap_read
+     3.38%  [k] _copy_to_iter
+     2.11%  [.] __libc_pread
+     1.27%  [.] __libc_pwrite
+     1.27%  [k] copy_page_to_iter
+     1.27%  [k] folio_mark_accessed
+     0.42%  [k] filemap_map_pages
+     0.42%  [k] folio_add_file_rmap_ptes
+     0.42%  [k] kernel_init_pages
+== qcp-uring
+    76.10%  [k] rep_movs_alternative
+     6.37%  [k] filemap_get_read_batch
+     3.98%  [k] _copy_to_iter
+     2.79%  [k] filemap_read
+     1.59%  [k] do_user_addr_fault
+     1.20%  [k] copy_page_to_iter
+     1.20%  [k] folio_mark_accessed
+     0.80%  [k] its_return_thunk
+     0.80%  [k] zap_pte_range
+     0.40%  [.] __cpu_indicator_init
+     0.40%  [k] __xas_next
+     0.40%  [k] free_pages_and_swap_cache

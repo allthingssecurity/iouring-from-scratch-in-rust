@@ -1,0 +1,32 @@
+# ch09-copy/disk-fio.sh $HOME/ch09data 5 15 qd1 (random 4 KiB reads at depth 1 only, same fio job as ch09-fio-first-try.txt), on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 30 GB pd-standard boot disk, ext4, 2026-11-28 09:15:40-09:21:55 UTC, under code/lab/locked.sh
+# /home/user/ch09data on sda: scheduler [none] mq-deadline , max request 256 KiB, device queue depth 256
+== run 1
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+rand   psync     1x1       0.1       36    22938   111673
+rand   libaio    1x1       0.2       40    21365    88605
+rand   io_uring  1x1       0.2       37    22675    96993
+cyclictest max pause: Max:    1248 us
+== run 2
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+rand   psync     1x1       0.2       37    22938    90702
+rand   libaio    1x1       0.2       39    20578    88605
+rand   io_uring  1x1       0.2       39    22151   109576
+cyclictest max pause: Max:     544 us
+== run 3
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+rand   psync     1x1       0.2       37    23200    82313
+rand   libaio    1x1       0.1       37    22938    98042
+rand   io_uring  1x1       0.2       39    21103   104333
+cyclictest max pause: Max:     609 us
+== run 4
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+rand   psync     1x1       0.2       39    22151   103285
+rand   libaio    1x1       0.2       42    20840    80216
+rand   io_uring  1x1       0.2       37    21365   101188
+cyclictest max pause: Max:     935 us
+== run 5
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+rand   psync     1x1       0.2       38    21889    91750
+rand   libaio    1x1       0.2       38    20840   109576
+rand   io_uring  1x1       0.2       37    22938    93848
+cyclictest max pause: Max:    8700 us

@@ -1,0 +1,87 @@
+# ch06-fewer/flags.sh on uring2 (e2-standard-2: 1 core, 2 hyperthreads, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28; PostgreSQL 18.7 io_method=io_uring, Dragonfly v2.1 --proactor_threads 2; redis-benchmark on the same VM
+Cluster is not running.
+== rings created and registrations (comm, flags, sq, cq)
+@created[dragonfly, 65536, 1024, 2048]: 1
+@created[dragonfly, 78720, 1024, 2048]: 2
+@created[postgres, 16384, 64, 128]: 143
+@registered[dragonfly, 8, 0]: 2
+@registered[dragonfly, 20, 1]: 2
+== ring fds and fdinfo
+postmaster 42787: 142 rings
+dragonfly 42808: 2 rings
+SqThread:	-1
+SqThreadCpu:	-1
+UserFiles:	0
+UserBufs:	0
+== per request: PostgreSQL pgbench -S (4 clients, 10 s)
+number of transactions actually processed: 135840
+tps = 13599.850626 (without initial connection time)
+@all_syscalls[dragonfly]: 4372
+@all_syscalls[postgres]: 646417
+@dragonfly_by_nr[3]: 151
+@dragonfly_by_nr[257]: 151
+@dragonfly_by_nr[0]: 755
+@dragonfly_by_nr[426]: 3319
+@enters[postgres]: 28
+@enters[dragonfly]: 3298
+@sqes[postgres]: 28
+== per request: PostgreSQL sequential scans (10 s)
+scans: 24
+@all_syscalls[dragonfly]: 4435
+@all_syscalls[postgres]: 172346
+@dragonfly_by_nr[9]: 1
+@dragonfly_by_nr[1]: 1
+@dragonfly_by_nr[262]: 1
+@dragonfly_by_nr[4]: 1
+@dragonfly_by_nr[186]: 1
+@dragonfly_by_nr[28]: 1
+@dragonfly_by_nr[11]: 1
+@dragonfly_by_nr[318]: 1
+@dragonfly_by_nr[51]: 2
+@dragonfly_by_nr[44]: 2
+@dragonfly_by_nr[42]: 3
+@dragonfly_by_nr[41]: 4
+@dragonfly_by_nr[45]: 4
+@dragonfly_by_nr[5]: 6
+@dragonfly_by_nr[8]: 6
+@dragonfly_by_nr[72]: 9
+@dragonfly_by_nr[39]: 9
+@dragonfly_by_nr[257]: 156
+@dragonfly_by_nr[3]: 158
+@dragonfly_by_nr[0]: 758
+@dragonfly_by_nr[426]: 3314
+@dragonfly_sqes[CONNECT]: 1
+@dragonfly_sqes[POLL_ADD]: 1
+@dragonfly_sqes[POLL_REMOVE]: 1
+@dragonfly_sqes[RECV]: 2
+@dragonfly_sqes[SEND]: 3
+@enters[dragonfly]: 3292
+@enters[postgres]: 158301
+@sqes[dragonfly]: 8
+@sqes[postgres]: 161949
+== per request: Dragonfly, redis-benchmark GET+SET (50 clients)
+SET: 29944.60 requests per second, p50=0.943 msec
+GET: 30034.54 requests per second, p50=0.927 msec
+@all_syscalls[postgres]: 387
+@all_syscalls[dragonfly]: 1129596
+@dragonfly_by_nr[28]: 16
+@dragonfly_by_nr[52]: 101
+@dragonfly_by_nr[48]: 101
+@dragonfly_by_nr[54]: 101
+@dragonfly_by_nr[288]: 105
+@dragonfly_by_nr[55]: 202
+@dragonfly_by_nr[257]: 250
+@dragonfly_by_nr[3]: 351
+@dragonfly_by_nr[0]: 1250
+@dragonfly_by_nr[426]: 327119
+@dragonfly_by_nr[45]: 800002
+@dragonfly_sqes[POLL_REMOVE]: 101
+@dragonfly_sqes[RECV]: 101
+@dragonfly_sqes[POLL_ADD]: 206
+@dragonfly_sqes[MSG_RING]: 26201
+@dragonfly_sqes[SEND]: 400001
+@enters[postgres]: 22
+@enters[dragonfly]: 327099
+@sqes[postgres]: 22
+@sqes[dragonfly]: 426610
+Cluster is not running.

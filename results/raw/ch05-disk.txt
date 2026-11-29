@@ -1,0 +1,6 @@
+# Quick check of the pd-standard boot disk on uring2 (e2-standard-2, kernel 7.0.0-1018-gcp), 2026-11-28.
+# File: the 268 MB pgbench_accounts heap file (data written about 15 minutes earlier), O_DIRECT, page cache bypassed.
+$ sudo dd if=$F of=/dev/null bs=1M count=200 iflag=direct
+209715200 bytes (210 MB, 200 MiB) copied, 1.83107 s, 115 MB/s
+$ sudo dd if=$F of=/dev/null bs=4k count=2000 skip=30000 iflag=direct
+8192000 bytes (8.2 MB, 7.8 MiB) copied, 1.28297 s, 6.4 MB/s

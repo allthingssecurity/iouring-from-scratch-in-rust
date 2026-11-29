@@ -1,0 +1,165 @@
+-rwxrwxr-x 2 user user 484088 Nov 28 10:19 ../target/release/syscost
+-rwxrwxr-x 2 user user 459672 Nov 28 10:19 ../target/release/ucat
+build exit 0
+start 2026-11-28 10:19:07
+== machine
+e2-standard-2
+model name	: Intel(R) Xeon(R) CPU @ 2.20GHz
+2 CPUs, kernel 7.0.0-1018-gcp
+== mitigations (/sys/devices/system/cpu/vulnerabilities)
+indirect_target_selection:Mitigation: Aligned branch/return thunks
+l1tf:Mitigation: PTE Inversion
+mds:Mitigation: Clear CPU buffers; SMT Host state unknown
+meltdown:Mitigation: PTI
+mmio_stale_data:Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+retbleed:Mitigation: IBRS
+spec_store_bypass:Mitigation: Speculative Store Bypass disabled via prctl
+spectre_v1:Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+spectre_v2:Mitigation: IBRS; IBPB: conditional; STIBP: conditional; RSB filling; PBRSB-eIBRS: Not affected; BHI: SW loop, KVM: SW loop
+tsx_async_abort:Mitigation: Clear CPU buffers; SMT Host state unknown
+== syscost run 1
+getppid() system call   1167 ns
+NOP, 1 per enter        1407 ns
+NOP, 32 per enter         93 ns
+== syscost run 2
+getppid() system call   1160 ns
+NOP, 1 per enter        1384 ns
+NOP, 32 per enter         92 ns
+== syscost run 3
+getppid() system call   1160 ns
+NOP, 1 per enter        1390 ns
+NOP, 32 per enter         93 ns
+cyclictest max pause (us): Max:     151
+ucat output identical
+== strace -c cat
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 18.00    0.000374          12        31        12 openat
+ 17.18    0.000357          15        23           mmap
+ 17.04    0.000354          29        12           read
+ 14.58    0.000303         303         1           execve
+  8.85    0.000184           9        20           fstat
+  8.52    0.000177           8        21           close
+  3.71    0.000077          38         2           munmap
+  3.32    0.000069           8         8           write
+  2.41    0.000050          16         3           mprotect
+  1.49    0.000031          10         3           brk
+== strace -c ucat
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 32.26    0.000362          21        17           io_uring_enter
+ 12.83    0.000144           9        16           write
+  9.80    0.000110          22         5           mprotect
+  6.15    0.000069          13         5           read
+  5.44    0.000061          20         3           munmap
+  4.99    0.000056           3        15           mmap
+  4.90    0.000055           7         7           close
+  4.55    0.000051          10         5           openat
+  3.57    0.000040           8         5           rt_sigaction
+  3.48    0.000039          39         1           io_uring_setup
+== strace cat (end)
+write(1, "..."\16#\274\261\354z\377\v\245\r9q|"..., 131072) = 131072
+read(3, "...", 131072) = 82496
+write(1, "...", 82496) = 82496
+read(3, "...", 131072)                     = 0
++++ exited with 0 +++
+== strace ucat (setup and end)
+io_uring_setup(8, {flags=0, sq_thread_cpu=0, sq_thread_idle=0, sq_entries=8, cq_entries=16, features=IORING_FEAT_SINGLE_MMAP|IORING_FEAT_NODROP|IORING_FEAT_SUBMIT_STABLE|IORING_FEAT_RW_CUR_POS|IORING_FEAT_CUR_PERSONALITY|IORING_FEAT_FAST_POLL|IORING_FEAT_POLL_32BITS|IORING_FEAT_SQPOLL_NONFIXED|IORING_FEAT_EXT_ARG|IORING_FEAT_NATIVE_WORKERS|IORING_FEAT_RSRC_TAGS|IORING_FEAT_CQE_SKIP|IORING_FEAT_LINKED_FILE|IORING_FEAT_REG_REG_RING|0x3c000, sq_off={head=0, tail=4, ring_mask=16, ring_entries=24, flags=36, dropped=32, array=320, user_addr=0}, cq_off={head=8, tail=12, ring_mask=20, ring_entries=28, overflow=44, cqes=64, flags=40, user_addr=0}}) = 4
+mmap(NULL, 512, PROT_READ|PROT_WRITE, MAP_SHARED|MAP_POPULATE, 4, 0x10000000) = 0x7b29e6ee4000
+mmap(NULL, 352, PROT_READ|PROT_WRITE, MAP_SHARED|MAP_POPULATE, 4, 0) = 0x7b29e6ee3000
+io_uring_enter(4, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+write(5, "...", 65536) = 65536
+io_uring_enter(4, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+write(5, "...", 16960) = 16960
+io_uring_enter(4, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
++++ exited with 0 +++
+run exit 0
+end 2026-11-28 10:19:19
+
+######## run.sh again, twice (syscost)
+/home/user/verify/ch01-rerun2.txt:== syscost run 1
+/home/user/verify/ch01-rerun2.txt-getppid() system call   1163 ns
+/home/user/verify/ch01-rerun2.txt-NOP, 1 per enter        1371 ns
+/home/user/verify/ch01-rerun2.txt-NOP, 32 per enter         91 ns
+/home/user/verify/ch01-rerun2.txt:== syscost run 2
+/home/user/verify/ch01-rerun2.txt-getppid() system call   1148 ns
+/home/user/verify/ch01-rerun2.txt-NOP, 1 per enter        1361 ns
+/home/user/verify/ch01-rerun2.txt-NOP, 32 per enter         89 ns
+/home/user/verify/ch01-rerun2.txt:== syscost run 3
+/home/user/verify/ch01-rerun2.txt-getppid() system call   1145 ns
+/home/user/verify/ch01-rerun2.txt-NOP, 1 per enter        1373 ns
+/home/user/verify/ch01-rerun2.txt-NOP, 32 per enter         91 ns
+/home/user/verify/ch01-rerun2.txt:cyclictest max pause (us): Max:    6397
+/home/user/verify/ch01-rerun2.txt-ucat output identical
+/home/user/verify/ch01-rerun2.txt-== strace -c cat
+/home/user/verify/ch01-rerun2.txt-% time     seconds  usecs/call     calls    errors syscall
+--
+/home/user/verify/ch01-rerun3.txt:== syscost run 1
+/home/user/verify/ch01-rerun3.txt-getppid() system call   1145 ns
+/home/user/verify/ch01-rerun3.txt-NOP, 1 per enter        1377 ns
+/home/user/verify/ch01-rerun3.txt-NOP, 32 per enter         97 ns
+/home/user/verify/ch01-rerun3.txt:== syscost run 2
+/home/user/verify/ch01-rerun3.txt-getppid() system call   1157 ns
+/home/user/verify/ch01-rerun3.txt-NOP, 1 per enter        1376 ns
+/home/user/verify/ch01-rerun3.txt-NOP, 32 per enter         91 ns
+/home/user/verify/ch01-rerun3.txt:== syscost run 3
+/home/user/verify/ch01-rerun3.txt-getppid() system call   1156 ns
+/home/user/verify/ch01-rerun3.txt-NOP, 1 per enter        1380 ns
+/home/user/verify/ch01-rerun3.txt-NOP, 32 per enter         90 ns
+/home/user/verify/ch01-rerun3.txt:cyclictest max pause (us): Max:     873
+/home/user/verify/ch01-rerun3.txt-ucat output identical
+/home/user/verify/ch01-rerun3.txt-== strace -c cat
+/home/user/verify/ch01-rerun3.txt-% time     seconds  usecs/call     calls    errors syscall
+
+
+
+######## realsys.sh (run separately; run.sh does not call it)
+== PostgreSQL 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+io_method = sync
+1000000|230 MB
+backend pid 9771, syscalls by name:
+   1562 pread64
+    313 preadv
+     53 read
+     25 openat
+     15 close
+     14 rt_sigaction
+      7 brk
+      6 recvfrom
+io_method = io_uring
+1000000|230 MB
+backend pid 9835, syscalls by name:
+   1843 io_uring_enter
+     53 read
+     31 pread64
+     25 openat
+     15 close
+     14 rt_sigaction
+      7 brk
+      6 recvfrom
+first io_uring_enter lines of the backend:
+9835  10:21:56.859086 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+9835  10:21:56.859203 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+9835  10:21:56.859317 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+9835  10:21:56.859460 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+its io_uring_enter calls by (fd, to_submit, min_complete, flags):
+   1842 8, 1, 0, 0
+      1 8, 2, 0, 0
+== Redis 7.0.15
+GET: 4502.48 requests per second, p50=2.191 msec
+main thread 9889, syscalls by name:
+  20075 read
+  20001 write
+   2031 epoll_wait
+     74 close
+     63 openat
+     55 setsockopt
+a few lines from the middle:
+9889  10:22:02.761445 read(11, "...", 20474) = 36
+9889  10:22:02.761521 read(10, "...", 20474) = 36
+9889  10:22:02.761595 read(9, "...", 20474) = 36
+9889  10:22:02.761671 read(8, "...", 20474) = 36
+9889  10:22:02.761747 read(17, "...", 20474) = 36
+9889  10:22:02.761823 read(15, "...", 20474) = 36
+9889  10:22:02.761924 read(16, "...", 20474) = 36
+exit 0

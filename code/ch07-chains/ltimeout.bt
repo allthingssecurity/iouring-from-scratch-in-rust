@@ -1,0 +1,17 @@
+// When is a linked timeout armed, and when does it fire? Watch deadlines.
+BEGIN { @t0 = nsecs; }
+tracepoint:io_uring:io_uring_queue_async_work /comm == "deadlines"/ {
+  printf("%8d us  queue to io-wq   opcode %d\n", (nsecs - @t0) / 1000,
+         args->opcode);
+}
+kprobe:io_queue_linked_timeout {
+  printf("%8d us  arm link timeout (%s)\n", (nsecs - @t0) / 1000, comm);
+}
+kprobe:io_link_timeout_fn {
+  printf("%8d us  link timeout fires\n", (nsecs - @t0) / 1000);
+}
+tracepoint:io_uring:io_uring_complete
+    /comm == "deadlines" || strncmp(comm, "iou-wrk", 7) == 0/ {
+  printf("%8d us  complete ud %d res %d (%s)\n", (nsecs - @t0) / 1000,
+         args->user_data, args->res, comm);
+}

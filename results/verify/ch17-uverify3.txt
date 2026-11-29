@@ -1,0 +1,886 @@
+# uverify3 (fresh e2-standard-2, Intel Broadwell model 79, kernel 7.0.0-1018-gcp), 2026-11-28, /mnt/fast = 50 GB pd-balanced vfast3
+######## FIRST PASS (after chapter 15's scripts, before any reboot): smoke.sh
+== -t 1
+kvring-final on 127.0.0.1:6405, 1 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 0 replayed, sync: true
+2
+2
+1
+4
+ 
+                                                          
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+SET: 13898.54 requests per second, p50=2.103 msec
+ 
+                                                                   
+                                                                    
+                                                                    
+GET: 34246.57 requests per second, p50=0.487 msec
+
+commits 1259 records 20005
+kvring-final on 127.0.0.1:6405, 1 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 20005 replayed, sync: true
+2
+1
+== -t 2
+kvring-final on 127.0.0.1:6405, 2 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 0 replayed, sync: true
+thread 1: log /tmp/ch17-smoke.aof.1, 0 replayed, sync: true
+2
+CROSSSLOT Keys in request don't hash to the same shard
+
+CROSSSLOT Keys in request don't hash to the same shard
+
+ 
+                                                          
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+SET: 17271.16 requests per second, p50=1.591 msec
+ 
+                                                                    
+                                                                    
+                                                                    
+GET: 32679.74 requests per second, p50=0.559 msec
+
+commits 2787 records 20005
+kvring-final on 127.0.0.1:6405, 2 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 9943 replayed, sync: true
+thread 1: log /tmp/ch17-smoke.aof.1, 10062 replayed, sync: true
+2
+1
+######## FIRST PASS perfcpu.sh 3 uring epoll rt redis (Docker netfilter rules + audit once enabled still active)
+== uverify3.us-central1-a.c.my-project.internal, 7.0.0-1018-gcp, 2026-11-28T16:43:26Z
+uring run 1: SET rps=31176.93 p50=0.807 p99=1.047
+uring run 1: GET rps=31913.20 p50=0.799 p99=1.015
+uring run 1: server_cpu_us_per_req=22.06 cpu1_busy_us_per_req=22.05 cyclictest_max_us=246
+uring run 1 perf:
+  busy 73.9%, idle 26.0% of CPU 1's samples
+  user: server code                   11.0% of busy
+  user: malloc/free                    2.7% of busy
+  system call crossing                10.0% of busy
+  kernel: io_uring                     6.1% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                36.1% of busy
+  kernel: copy to/from user            2.6% of busy
+  kernel: memory alloc                 2.3% of busy
+  kernel: file lookup                  1.1% of busy
+  kernel: LSM (AppArmor)               1.9% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    15.1% of busy
+  kernel: other                       10.8% of busy
+  largest kernel functions in "other":
+     0.37%  __nf_conntrack_find_get
+     0.32%  __do_sys_io_uring_enter
+     0.31%  flush_smp_call_function_queue
+     0.30%  __virt_addr_valid
+     0.30%  audit_reset_context
+     0.30%  nft_do_chain
+  largest user-space functions (% of all samples):
+     4.02%  syscall
+     1.04%  malloc
+     0.94%  cfree
+     1.75%  <hashbrown::map::HashMap<alloc::vec::Vec<u8>,
+     0.83%  0x0000000000191339
+     0.75%  <kvring_uring::Server>::run
+     0.62%  kvcore::parse
+     0.45%  <kvcore::Store>::execute
+     0.43%  0x00000000001917d1
+     0.41%  <io_uring::submit::Submitter>::submit_and_wait
+thread 0: Stats { enters: 554040, cqes: 800100, recvs: 400000, sends: 400000, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 50 }
+epoll run 1: SET rps=30298.44 p50=0.831 p99=1.055
+epoll run 1: GET rps=30485.48 p50=0.831 p99=1.023
+epoll run 1: server_cpu_us_per_req=24.07 cpu1_busy_us_per_req=23.62 cyclictest_max_us=298
+epoll run 1 perf:
+  busy 76.3%, idle 23.4% of CPU 1's samples
+  user: server code                   10.4% of busy
+  user: malloc/free                    2.3% of busy
+  system call crossing                18.2% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.2% of busy
+  kernel: TCP/IP stack                33.1% of busy
+  kernel: copy to/from user            1.7% of busy
+  kernel: memory alloc                 1.9% of busy
+  kernel: file lookup                  1.1% of busy
+  kernel: LSM (AppArmor)               1.8% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    18.3% of busy
+  kernel: other                        9.7% of busy
+  largest kernel functions in "other":
+     0.70%  flush_smp_call_function_queue
+     0.55%  audit_reset_context
+     0.32%  __nf_conntrack_find_get
+  largest user-space functions (% of all samples):
+     2.78%  epoll_wait
+     2.53%  __send
+     2.33%  recv
+     0.98%  cfree
+     1.57%  <hashbrown::map::HashMap<alloc::vec::Vec<u8>,
+     0.77%  malloc
+     0.73%  0x0000000000191339
+     0.69%  std::sys::backtrace::__rust_begin_short_backtrace::<kvring_e
+     0.47%  kvcore::parse
+     0.45%  0x00000000001917d1
+     0.39%  <kvcore::Store>::execute
+rt run 1: SET rps=31075.20 p50=0.807 p99=1.031
+rt run 1: GET rps=27521.67 p50=0.815 p99=4.591
+rt run 1: server_cpu_us_per_req=26.46 cpu1_busy_us_per_req=26.98 cyclictest_max_us=6683
+rt run 1 perf:
+  busy 68.6%, idle 29.9% of CPU 1's samples
+  user: server code                   14.3% of busy
+  user: malloc/free                    3.1% of busy
+  system call crossing                 8.0% of busy
+  kernel: io_uring                     7.8% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                30.9% of busy
+  kernel: copy to/from user            2.1% of busy
+  kernel: memory alloc                 2.8% of busy
+  kernel: file lookup                  1.1% of busy
+  kernel: LSM (AppArmor)               2.3% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    16.8% of busy
+  kernel: other                       10.7% of busy
+  largest kernel functions in "other":
+     0.43%  __raw_callee_save___pv_queued_spin_unlock
+     0.34%  __nf_conntrack_find_get
+  largest user-space functions (% of all samples):
+     2.90%  syscall
+     1.12%  kvring_rt::serve::{closure#0}
+     1.09%  malloc
+     1.00%  cfree
+     1.17%  <hashbrown::map::HashMap<alloc::vec::Vec<u8>,
+     0.58%  0x0000000000191339
+     0.41%  kvcore::parse
+     0.34%  <std::thread::local::LocalKey<uringrt::executor::Executor>>:
+     0.31%  <std::thread::local::LocalKey<core::cell::RefCell<core::opti
+redis run 1: SET rps=31247.56 p50=0.807 p99=1.175
+redis run 1: GET rps=31411.97 p50=0.807 p99=1.095
+redis run 1: server_cpu_us_per_req=27.65 cpu1_busy_us_per_req=28.61 cyclictest_max_us=469
+redis run 1 perf:
+  busy 88.2%, idle 10.7% of CPU 1's samples
+  user: server code                   21.1% of busy
+  user: malloc/free                    2.5% of busy
+  system call crossing                15.6% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.2% of busy
+  kernel: TCP/IP stack                28.9% of busy
+  kernel: copy to/from user            1.7% of busy
+  kernel: memory alloc                 1.8% of busy
+  kernel: file lookup                  1.1% of busy
+  kernel: LSM (AppArmor)               2.7% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    12.6% of busy
+  kernel: other                       10.4% of busy
+  largest kernel functions in "other":
+     0.68%  vfs_read
+     0.49%  audit_reset_context
+     0.49%  flush_smp_call_function_queue
+     0.44%  __nf_conntrack_find_get
+     0.43%  vfs_write
+     0.33%  nft_do_chain
+  largest user-space functions (% of all samples):
+     2.55%  epoll_wait
+     2.53%  write
+     2.43%  read
+     2.13%  dictFind
+     1.25%  malloc_usable_size
+     1.13%  lookupKey
+     1.10%  readQueryFromClient
+     0.72%  dictSdsKeyCompare
+     0.70%  processMultibulkBuffer
+     0.54%  malloc
+     0.45%  sdsfree
+     0.42%  processCommand
+     0.41%  stringObjectLen
+     0.38%  call
+     0.35%  zmalloc
+     0.33%  writeToClient
+     0.30%  decrRefCount
+     0.30%  moduleCallCommandFilters
+uring run 2: SET rps=31384.86 p50=0.807 p99=1.023
+uring run 2: GET rps=31325.87 p50=0.807 p99=1.015
+uring run 2: server_cpu_us_per_req=22.38 cpu1_busy_us_per_req=22.34 cyclictest_max_us=7565
+uring run 2 perf:
+  busy 74.3%, idle 25.6% of CPU 1's samples
+  user: server code                   11.5% of busy
+  user: malloc/free                    2.8% of busy
+  system call crossing                10.0% of busy
+  kernel: io_uring                     5.8% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                35.5% of busy
+  kernel: copy to/from user            2.7% of busy
+  kernel: memory alloc                 2.0% of busy
+  kernel: file lookup                  0.9% of busy
+  kernel: LSM (AppArmor)               1.8% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    16.2% of busy
+  kernel: other                       10.4% of busy
+thread 0: Stats { enters: 561778, cqes: 800095, recvs: 400000, sends: 400000, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 50 }
+epoll run 2: SET rps=30656.04 p50=0.823 p99=1.015
+epoll run 2: GET rps=31046.26 p50=0.823 p99=0.991
+epoll run 2: server_cpu_us_per_req=23.81 cpu1_busy_us_per_req=23.77 cyclictest_max_us=262
+epoll run 2 perf:
+  busy 76.2%, idle 23.6% of CPU 1's samples
+  user: server code                   11.0% of busy
+  user: malloc/free                    2.2% of busy
+  system call crossing                18.3% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.4% of busy
+  kernel: TCP/IP stack                32.8% of busy
+  kernel: copy to/from user            1.7% of busy
+  kernel: memory alloc                 1.9% of busy
+  kernel: file lookup                  1.1% of busy
+  kernel: LSM (AppArmor)               1.7% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    18.2% of busy
+  kernel: other                        9.5% of busy
+rt run 2: SET rps=31000.54 p50=0.815 p99=1.023
+rt run 2: GET rps=31147.80 p50=0.815 p99=1.007
+rt run 2: server_cpu_us_per_req=25.73 cpu1_busy_us_per_req=18.14 cyclictest_max_us=769
+rt run 2 perf:
+  busy 82.5%, idle 17.2% of CPU 1's samples
+  user: server code                   14.9% of busy
+  user: malloc/free                    3.1% of busy
+  system call crossing                 8.7% of busy
+  kernel: io_uring                     7.7% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                32.0% of busy
+  kernel: copy to/from user            2.4% of busy
+  kernel: memory alloc                 1.6% of busy
+  kernel: file lookup                  1.0% of busy
+  kernel: LSM (AppArmor)               2.0% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    16.2% of busy
+  kernel: other                       10.2% of busy
+redis run 2: SET rps=31375.01 p50=0.807 p99=1.023
+redis run 2: GET rps=30835.65 p50=0.823 p99=1.039
+redis run 2: server_cpu_us_per_req=27.93 cpu1_busy_us_per_req=28.06 cyclictest_max_us=472
+redis run 2 perf:
+  busy 88.9%, idle 10.4% of CPU 1's samples
+  user: server code                   21.1% of busy
+  user: malloc/free                    2.5% of busy
+  system call crossing                15.6% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.1% of busy
+  kernel: TCP/IP stack                29.9% of busy
+  kernel: copy to/from user            1.6% of busy
+  kernel: memory alloc                 1.8% of busy
+  kernel: file lookup                  1.1% of busy
+  kernel: LSM (AppArmor)               2.4% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    13.0% of busy
+  kernel: other                        9.8% of busy
+uring run 3: SET rps=30895.19 p50=0.815 p99=1.047
+uring run 3: GET rps=31080.03 p50=0.815 p99=1.023
+uring run 3: server_cpu_us_per_req=22.66 cpu1_busy_us_per_req=24.11 cyclictest_max_us=904
+uring run 3 perf:
+  busy 75.1%, idle 24.6% of CPU 1's samples
+  user: server code                   10.6% of busy
+  user: malloc/free                    2.6% of busy
+  system call crossing                 9.8% of busy
+  kernel: io_uring                     5.7% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                36.0% of busy
+  kernel: copy to/from user            2.8% of busy
+  kernel: memory alloc                 2.0% of busy
+  kernel: file lookup                  1.0% of busy
+  kernel: LSM (AppArmor)               2.0% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    16.9% of busy
+  kernel: other                       10.3% of busy
+thread 0: Stats { enters: 545794, cqes: 800100, recvs: 400000, sends: 400000, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 50 }
+epoll run 3: SET rps=30018.76 p50=0.839 p99=1.103
+epoll run 3: GET rps=30172.74 p50=0.839 p99=1.071
+epoll run 3: server_cpu_us_per_req=24.19 cpu1_busy_us_per_req=24.44 cyclictest_max_us=356
+epoll run 3 perf:
+  busy 77.4%, idle 22.6% of CPU 1's samples
+  user: server code                   11.0% of busy
+  user: malloc/free                    2.4% of busy
+  system call crossing                17.4% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.3% of busy
+  kernel: TCP/IP stack                33.4% of busy
+  kernel: copy to/from user            1.8% of busy
+  kernel: memory alloc                 1.8% of busy
+  kernel: file lookup                  1.1% of busy
+  kernel: LSM (AppArmor)               1.6% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    18.6% of busy
+  kernel: other                        9.3% of busy
+rt run 3: SET rps=31225.60 p50=0.807 p99=1.023
+rt run 3: GET rps=31362.71 p50=0.807 p99=1.015
+rt run 3: server_cpu_us_per_req=25.61 cpu1_busy_us_per_req=25.94 cyclictest_max_us=488
+rt run 3 perf:
+  busy 82.7%, idle 16.3% of CPU 1's samples
+  user: server code                   15.9% of busy
+  user: malloc/free                    3.2% of busy
+  system call crossing                 8.6% of busy
+  kernel: io_uring                     7.6% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                32.2% of busy
+  kernel: copy to/from user            2.5% of busy
+  kernel: memory alloc                 1.6% of busy
+  kernel: file lookup                  1.0% of busy
+  kernel: LSM (AppArmor)               2.1% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    14.6% of busy
+  kernel: other                       10.4% of busy
+redis run 3: SET rps=31605.56 p50=0.799 p99=1.263
+redis run 3: GET rps=31135.67 p50=0.815 p99=1.055
+redis run 3: server_cpu_us_per_req=27.70 cpu1_busy_us_per_req=28.59 cyclictest_max_us=374
+######## nft ruleset left by Docker at that point
+table ip nat {
+	chain DOCKER {
+	}
+
+	chain PREROUTING {
+		type nat hook prerouting priority dstnat; policy accept;
+		fib daddr type local counter packets 64 bytes 3434 jump DOCKER
+	}
+
+	chain OUTPUT {
+		type nat hook output priority dstnat; policy accept;
+		ip daddr != 127.0.0.0/8 fib daddr type local counter packets 0 bytes 0 jump DOCKER
+	}
+
+	chain POSTROUTING {
+		type nat hook postrouting priority srcnat; policy accept;
+		ip saddr 172.17.0.0/16 oifname != "docker0" counter packets 0 bytes 0 masquerade
+	}
+}
+table ip filter {
+	chain DOCKER {
+		iifname != "docker0" oifname "docker0" counter packets 0 bytes 0 drop
+	}
+
+	chain DOCKER-FORWARD {
+		counter packets 0 bytes 0 jump DOCKER-CT
+		counter packets 0 bytes 0 jump DOCKER-INTERNAL
+		counter packets 0 bytes 0 jump DOCKER-BRIDGE
+		iifname "docker0" counter packets 0 bytes 0 accept
+	}
+
+	chain DOCKER-BRIDGE {
+		oifname "docker0" counter packets 0 bytes 0 jump DOCKER
+	}
+
+	chain DOCKER-CT {
+		oifname "docker0" ct state related,established counter packets 0 bytes 0 accept
+	}
+
+	chain DOCKER-INTERNAL {
+	}
+
+	chain FORWARD {
+		type filter hook forward priority filter; policy drop;
+		counter packets 0 bytes 0 jump DOCKER-USER
+		counter packets 0 bytes 0 jump DOCKER-FORWARD
+	}
+
+	chain DOCKER-USER {
+	}
+}
+table ip6 nat {
+	chain DOCKER {
+	}
+
+	chain PREROUTING {
+		type nat hook prerouting priority dstnat; policy accept;
+		fib daddr type local counter packets 0 bytes 0 jump DOCKER
+	}
+
+	chain OUTPUT {
+		type nat hook output priority dstnat; policy accept;
+		ip6 daddr != ::1 fib daddr type local counter packets 0 bytes 0 jump DOCKER
+	}
+}
+table ip6 filter {
+	chain DOCKER {
+	}
+
+	chain DOCKER-FORWARD {
+		counter packets 0 bytes 0 jump DOCKER-CT
+		counter packets 0 bytes 0 jump DOCKER-INTERNAL
+		counter packets 0 bytes 0 jump DOCKER-BRIDGE
+	}
+
+	chain DOCKER-BRIDGE {
+	}
+
+	chain DOCKER-CT {
+	}
+
+	chain DOCKER-INTERNAL {
+	}
+
+	chain FORWARD {
+		type filter hook forward priority filter; policy accept;
+		counter packets 0 bytes 0 jump DOCKER-USER
+		counter packets 0 bytes 0 jump DOCKER-FORWARD
+	}
+
+	chain DOCKER-USER {
+	}
+}
+table ip raw {
+	chain PREROUTING {
+		type filter hook prerouting priority raw; policy accept;
+	}
+}
+######## after sudo nft flush ruleset (no reboot): perfcpu.sh 1 uring epoll (filtered)
+xt_conntrack           12288  0
+x_tables               65536  6 xt_conntrack,nft_compat,xt_addrtype,xt_set,ip_tables,xt_MASQUERADE
+uring run 1: server_cpu_us_per_req=19.49 cpu1_busy_us_per_req=19.68 cyclictest_max_us=168
+  kernel: TCP/IP stack                32.8% of busy
+epoll run 1: server_cpu_us_per_req=21.96 cpu1_busy_us_per_req=23.07 cyclictest_max_us=289
+  kernel: TCP/IP stack                30.6% of busy
+######## after reboot: perfcpu.sh 1 uring epoll (filtered)
+ 17:00:03 up 2 min,  1 user,  load average: 1.01, 0.92, 0.39
+uring run 1: SET rps=36563.07 p50=0.687 p99=0.991
+uring run 1: GET rps=37460.20 p50=0.679 p99=0.855
+uring run 1: server_cpu_us_per_req=18.20 cpu1_busy_us_per_req=17.99 cyclictest_max_us=415
+  kernel: TCP/IP stack                33.9% of busy
+epoll run 1: SET rps=35523.98 p50=0.711 p99=0.903
+epoll run 1: GET rps=34656.04 p50=0.727 p99=0.935
+epoll run 1: server_cpu_us_per_req=20.70 cpu1_busy_us_per_req=19.91 cyclictest_max_us=397
+  kernel: TCP/IP stack                32.5% of busy
+######## SECOND PASS after a reset: ./run.sh perf  (smoke.txt, perf.txt)
+== -t 1
+kvring-final on 127.0.0.1:6405, 1 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 0 replayed, sync: true
+2
+2
+1
+4
+ 
+                                                          
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+SET: 15797.79 requests per second, p50=1.855 msec
+ 
+                                                                    
+                                                                    
+GET: 40080.16 requests per second, p50=0.415 msec
+
+commits 1257 records 20005
+kvring-final on 127.0.0.1:6405, 1 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 20005 replayed, sync: true
+2
+1
+== -t 2
+kvring-final on 127.0.0.1:6405, 2 threads, wait-all: false
+thread 1: log /tmp/ch17-smoke.aof.1, 0 replayed, sync: true
+thread 0: log /tmp/ch17-smoke.aof.0, 0 replayed, sync: true
+2
+CROSSSLOT Keys in request don't hash to the same shard
+
+CROSSSLOT Keys in request don't hash to the same shard
+
+ 
+                                                           
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+SET: 18639.33 requests per second, p50=1.519 msec
+ 
+                                                                    
+                                                                    
+GET: 39840.64 requests per second, p50=0.447 msec
+
+commits 2626 records 20005
+kvring-final on 127.0.0.1:6405, 2 threads, wait-all: false
+thread 1: log /tmp/ch17-smoke.aof.1, 10121 replayed, sync: true
+thread 0: log /tmp/ch17-smoke.aof.0, 9884 replayed, sync: true
+2
+1
+== uverify3.us-central1-a.c.my-project.internal, 7.0.0-1018-gcp, 2026-11-28T17:04:39Z
+uring run 1: SET rps=36393.41 p50=0.687 p99=0.879
+uring run 1: GET rps=37178.18 p50=0.679 p99=0.863
+uring run 1: server_cpu_us_per_req=18.39 cpu1_busy_us_per_req=18.15 cyclictest_max_us=825
+uring run 1 perf:
+  busy 69.7%, idle 30.0% of CPU 1's samples
+  user: server code                   11.2% of busy
+  user: malloc/free                    3.0% of busy
+  system call crossing                10.5% of busy
+  kernel: io_uring                     7.1% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                35.0% of busy
+  kernel: copy to/from user            2.3% of busy
+  kernel: memory alloc                 1.8% of busy
+  kernel: file lookup                  1.2% of busy
+  kernel: LSM (AppArmor)               2.3% of busy
+  kernel: Spectre thunks               0.3% of busy
+  kernel: scheduler, locks, timers    16.6% of busy
+  kernel: other                        8.6% of busy
+  largest kernel functions in "other":
+     0.34%  __do_sys_io_uring_enter
+     0.31%  _find_next_bit
+  largest user-space functions (% of all samples):
+     4.12%  syscall
+     1.01%  cfree
+     1.01%  malloc
+     0.79%  0x0000000000191339
+     1.52%  <hashbrown::map::HashMap<alloc::vec::Vec<u8>,
+     0.66%  <kvring_uring::Server>::run
+     0.64%  kvcore::parse
+     0.42%  0x00000000001917d1
+     0.35%  <kvcore::Store>::execute
+     0.34%  kvcore::number
+     0.31%  <io_uring::submit::Submitter>::submit_and_wait
+thread 0: Stats { enters: 515690, cqes: 800097, recvs: 400000, sends: 400000, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 50 }
+epoll run 1: SET rps=35205.07 p50=0.711 p99=0.903
+epoll run 1: GET rps=35514.52 p50=0.711 p99=0.887
+epoll run 1: server_cpu_us_per_req=20.46 cpu1_busy_us_per_req=20.26 cyclictest_max_us=8094
+epoll run 1 perf:
+  busy 77.2%, idle 22.6% of CPU 1's samples
+  user: server code                   11.1% of busy
+  user: malloc/free                    2.5% of busy
+  system call crossing                19.9% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.2% of busy
+  kernel: TCP/IP stack                32.6% of busy
+  kernel: copy to/from user            2.1% of busy
+  kernel: memory alloc                 1.6% of busy
+  kernel: file lookup                  1.3% of busy
+  kernel: LSM (AppArmor)               1.9% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    18.4% of busy
+  kernel: other                        7.1% of busy
+  largest kernel functions in "other":
+     0.54%  flush_smp_call_function_queue
+     0.32%  _find_next_bit
+     0.30%  try_charge_memcg
+  largest user-space functions (% of all samples):
+     2.95%  __send
+     2.86%  epoll_wait
+     2.72%  recv
+     0.96%  cfree
+     0.94%  malloc
+     1.57%  <hashbrown::map::HashMap<alloc::vec::Vec<u8>,
+     0.78%  0x0000000000191339
+     0.64%  std::sys::backtrace::__rust_begin_short_backtrace::<kvring_e
+     0.48%  kvcore::parse
+     0.43%  0x00000000001917d1
+     0.39%  <kvcore::Store>::execute
+     0.33%  kvcore::number
+     0.31%  core::str::converts::from_utf8
+rt run 1: SET rps=37512.89 p50=0.679 p99=0.839
+rt run 1: GET rps=37126.41 p50=0.687 p99=0.839
+rt run 1: server_cpu_us_per_req=21.59 cpu1_busy_us_per_req=21.23 cyclictest_max_us=275
+rt run 1 perf:
+  busy 83.5%, idle 16.2% of CPU 1's samples
+  user: server code                   16.0% of busy
+  user: malloc/free                    3.4% of busy
+  system call crossing                 9.3% of busy
+  kernel: io_uring                     8.6% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                31.2% of busy
+  kernel: copy to/from user            2.1% of busy
+  kernel: memory alloc                 1.5% of busy
+  kernel: file lookup                  1.2% of busy
+  kernel: LSM (AppArmor)               2.5% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    15.4% of busy
+  kernel: other                        8.7% of busy
+  largest kernel functions in "other":
+     0.71%  __raw_callee_save___pv_queued_spin_unlock
+     0.61%  flush_smp_call_function_queue
+     0.36%  _find_next_bit
+     0.34%  __do_sys_io_uring_enter
+     0.30%  __virt_addr_valid
+  largest user-space functions (% of all samples):
+     4.22%  syscall
+     1.57%  kvring_rt::serve::{closure#0}
+     1.37%  cfree
+     1.36%  malloc
+     1.56%  <hashbrown::map::HashMap<alloc::vec::Vec<u8>,
+     0.78%  0x0000000000191339
+     0.72%  kvcore::parse
+     0.65%  <std::thread::local::LocalKey<uringrt::executor::Executor>>:
+     0.47%  <std::thread::local::LocalKey<core::cell::RefCell<core::opti
+     0.43%  0x00000000001917d1
+     0.38%  <kvring_rt::Shards>::execute
+     0.34%  <kvcore::Store>::execute
+     0.31%  <uringrt::driver::Driver>::submit
+     0.30%  <io_uring::submit::Submitter>::submit_and_wait
+     0.30%  kvcore::number
+     0.32%  <uringrt::driver::DRIVER::{K#0}::{closure#0}
+redis run 1: SET rps=37067.93 p50=0.687 p99=0.871
+redis run 1: GET rps=36513.01 p50=0.703 p99=0.871
+redis run 1: server_cpu_us_per_req=23.84 cpu1_busy_us_per_req=24.04 cyclictest_max_us=278
+redis run 1 perf:
+  busy 88.8%, idle 9.4% of CPU 1's samples
+  user: server code                   23.0% of busy
+  user: malloc/free                    2.8% of busy
+  system call crossing                17.2% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.2% of busy
+  kernel: TCP/IP stack                29.0% of busy
+  kernel: copy to/from user            1.8% of busy
+  kernel: memory alloc                 1.5% of busy
+  kernel: file lookup                  1.2% of busy
+  kernel: LSM (AppArmor)               2.6% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    11.7% of busy
+  kernel: other                        7.9% of busy
+  largest kernel functions in "other":
+     0.55%  flush_smp_call_function_queue
+     0.48%  vfs_read
+     0.46%  vfs_write
+     0.34%  _find_next_bit
+  largest user-space functions (% of all samples):
+     3.17%  write
+     2.64%  read
+     2.60%  epoll_wait
+     2.27%  dictFind
+     1.27%  malloc_usable_size
+     1.14%  readQueryFromClient
+     0.99%  lookupKey
+     0.81%  dictSdsKeyCompare
+     0.72%  processMultibulkBuffer
+     0.66%  malloc
+     0.47%  sdsfree
+     0.45%  processCommand
+     0.44%  stringObjectLen
+     0.43%  call
+     0.38%  processInputBuffer
+     0.37%  zmalloc
+     0.34%  free
+     0.33%  beforeSleep
+     0.32%  0x0000000000000e81
+     0.30%  decrRefCount
+uring run 2: SET rps=37009.62 p50=0.679 p99=0.895
+uring run 2: GET rps=37105.75 p50=0.679 p99=0.879
+uring run 2: server_cpu_us_per_req=18.19 cpu1_busy_us_per_req=17.93 cyclictest_max_us=336
+uring run 2 perf:
+  busy 71.9%, idle 27.9% of CPU 1's samples
+  user: server code                   12.3% of busy
+  user: malloc/free                    2.9% of busy
+  system call crossing                10.9% of busy
+  kernel: io_uring                     6.7% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                34.1% of busy
+  kernel: copy to/from user            2.5% of busy
+  kernel: memory alloc                 1.8% of busy
+  kernel: file lookup                  1.1% of busy
+  kernel: LSM (AppArmor)               2.1% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    17.2% of busy
+  kernel: other                        8.3% of busy
+thread 0: Stats { enters: 531824, cqes: 800097, recvs: 400000, sends: 400000, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 50 }
+epoll run 2: SET rps=35932.45 p50=0.703 p99=0.903
+epoll run 2: GET rps=34677.07 p50=0.727 p99=0.975
+epoll run 2: server_cpu_us_per_req=20.56 cpu1_busy_us_per_req=19.86 cyclictest_max_us=294
+epoll run 2 perf:
+  busy 76.6%, idle 22.8% of CPU 1's samples
+  user: server code                   12.1% of busy
+  user: malloc/free                    2.5% of busy
+  system call crossing                19.4% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.2% of busy
+  kernel: TCP/IP stack                32.3% of busy
+  kernel: copy to/from user            2.0% of busy
+  kernel: memory alloc                 1.7% of busy
+  kernel: file lookup                  1.4% of busy
+  kernel: LSM (AppArmor)               1.8% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    18.9% of busy
+  kernel: other                        6.6% of busy
+rt run 2: SET rps=37102.31 p50=0.679 p99=0.871
+rt run 2: GET rps=36965.16 p50=0.687 p99=0.855
+rt run 2: server_cpu_us_per_req=21.65 cpu1_busy_us_per_req=21.45 cyclictest_max_us=509
+rt run 2 perf:
+  busy 84.2%, idle 15.6% of CPU 1's samples
+  user: server code                   16.3% of busy
+  user: malloc/free                    3.3% of busy
+  system call crossing                 8.8% of busy
+  kernel: io_uring                     8.8% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                31.1% of busy
+  kernel: copy to/from user            2.3% of busy
+  kernel: memory alloc                 1.6% of busy
+  kernel: file lookup                  1.2% of busy
+  kernel: LSM (AppArmor)               2.4% of busy
+  kernel: Spectre thunks               0.3% of busy
+  kernel: scheduler, locks, timers    16.0% of busy
+  kernel: other                        7.9% of busy
+redis run 2: SET rps=36619.98 p50=0.695 p99=0.927
+redis run 2: GET rps=35746.20 p50=0.711 p99=0.903
+redis run 2: server_cpu_us_per_req=24.19 cpu1_busy_us_per_req=24.79 cyclictest_max_us=835
+redis run 2 perf:
+  busy 88.6%, idle 9.5% of CPU 1's samples
+  user: server code                   23.4% of busy
+  user: malloc/free                    2.7% of busy
+  system call crossing                16.8% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.2% of busy
+  kernel: TCP/IP stack                28.6% of busy
+  kernel: copy to/from user            1.9% of busy
+  kernel: memory alloc                 1.4% of busy
+  kernel: file lookup                  1.2% of busy
+  kernel: LSM (AppArmor)               2.7% of busy
+  kernel: Spectre thunks               0.1% of busy
+  kernel: scheduler, locks, timers    11.8% of busy
+  kernel: other                        7.9% of busy
+uring run 3: SET rps=37026.75 p50=0.679 p99=0.871
+uring run 3: GET rps=36961.75 p50=0.687 p99=0.879
+uring run 3: server_cpu_us_per_req=18.43 cpu1_busy_us_per_req=18.26 cyclictest_max_us=171
+uring run 3 perf:
+  busy 72.0%, idle 27.7% of CPU 1's samples
+  user: server code                   12.3% of busy
+  user: malloc/free                    2.9% of busy
+  system call crossing                10.5% of busy
+  kernel: io_uring                     6.9% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                33.6% of busy
+  kernel: copy to/from user            2.7% of busy
+  kernel: memory alloc                 1.8% of busy
+  kernel: file lookup                  1.2% of busy
+  kernel: LSM (AppArmor)               2.4% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    17.2% of busy
+  kernel: other                        8.3% of busy
+thread 0: Stats { enters: 532832, cqes: 800100, recvs: 400000, sends: 400000, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 50 }
+epoll run 3: SET rps=35574.53 p50=0.711 p99=0.895
+epoll run 3: GET rps=35081.56 p50=0.719 p99=0.919
+epoll run 3: server_cpu_us_per_req=20.65 cpu1_busy_us_per_req=19.91 cyclictest_max_us=1512
+epoll run 3 perf:
+  busy 77.5%, idle 22.2% of CPU 1's samples
+  user: server code                   12.2% of busy
+  user: malloc/free                    2.8% of busy
+  system call crossing                19.5% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.3% of busy
+  kernel: TCP/IP stack                32.3% of busy
+  kernel: copy to/from user            2.0% of busy
+  kernel: memory alloc                 1.6% of busy
+  kernel: file lookup                  1.3% of busy
+  kernel: LSM (AppArmor)               1.9% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    18.2% of busy
+  kernel: other                        6.8% of busy
+rt run 3: SET rps=36788.38 p50=0.687 p99=0.863
+rt run 3: GET rps=36744.45 p50=0.687 p99=0.863
+rt run 3: server_cpu_us_per_req=21.90 cpu1_busy_us_per_req=21.94 cyclictest_max_us=1643
+rt run 3 perf:
+  busy 84.1%, idle 15.6% of CPU 1's samples
+  user: server code                   16.5% of busy
+  user: malloc/free                    3.4% of busy
+  system call crossing                 8.9% of busy
+  kernel: io_uring                     8.4% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                30.7% of busy
+  kernel: copy to/from user            2.6% of busy
+  kernel: memory alloc                 1.6% of busy
+  kernel: file lookup                  1.3% of busy
+  kernel: LSM (AppArmor)               2.4% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    16.1% of busy
+  kernel: other                        8.1% of busy
+redis run 3: SET rps=36717.46 p50=0.695 p99=0.919
+redis run 3: GET rps=36409.98 p50=0.703 p99=0.895
+redis run 3: server_cpu_us_per_req=23.99 cpu1_busy_us_per_req=24.39 cyclictest_max_us=224
+redis run 3 perf:
+  busy 88.5%, idle 9.7% of CPU 1's samples
+  user: server code                   23.2% of busy
+  user: malloc/free                    2.7% of busy
+  system call crossing                16.7% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.1% of busy
+  kernel: TCP/IP stack                28.9% of busy
+  kernel: copy to/from user            2.0% of busy
+  kernel: memory alloc                 1.6% of busy
+  kernel: file lookup                  1.3% of busy
+  kernel: LSM (AppArmor)               2.7% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    11.8% of busy
+  kernel: other                        7.8% of busy
+######## ./run.sh commit: commit.txt
+final      c=1   run 1:   1067.81 SET/s, p50   0.903 ms, p99   1.295 ms, 1.0 per commit, cpu 210.0 us/SET, pause 179 us
+final2     c=1   run 1:   1028.81 SET/s, p50   0.943 ms, p99   1.311 ms, 1.0 per commit, cpu 220.0 us/SET, pause 375 us
+group      c=1   run 1:   1074.69 SET/s, p50   0.903 ms, p99   1.207 ms, 1.0 per commit, cpu 190.0 us/SET, pause 262 us
+redis      c=1   run 1:    421.05 SET/s, p50   2.327 ms, p99   3.039 ms, cpu 215.0 us/SET, pause 253 us
+final      c=8   run 1:   4106.78 SET/s, p50   1.863 ms, p99   2.351 ms, 4.0 per commit, cpu 68.0 us/SET, pause 278 us
+final2     c=8   run 1:   4803.07 SET/s, p50   1.639 ms, p99   2.327 ms, 2.1 per commit, cpu 108.0 us/SET, pause 228 us
+group      c=8   run 1:   4363.00 SET/s, p50   1.767 ms, p99   2.311 ms, 4.0 per commit, cpu 109.0 us/SET, pause 183 us
+redis      c=8   run 1:   1679.26 SET/s, p50   4.743 ms, p99   5.727 ms, cpu 71.0 us/SET, pause 220 us
+final      c=32  run 1:  12942.19 SET/s, p50   2.303 ms, p99   2.991 ms, 16.0 per commit, cpu 32.7 us/SET, pause 218 us
+final2     c=32  run 1:  17152.66 SET/s, p50   1.663 ms, p99   2.831 ms, 7.9 per commit, cpu 44.7 us/SET, pause 118 us
+group      c=32  run 1:  13586.96 SET/s, p50   2.207 ms, p99   3.551 ms, 15.2 per commit, cpu 71.7 us/SET, pause 112 us
+redis      c=32  run 1:   6593.41 SET/s, p50   5.087 ms, p99   6.247 ms, cpu 35.3 us/SET, pause 273 us
+final      c=128 run 1:  37082.82 SET/s, p50   2.727 ms, p99   4.863 ms, 44.6 per commit, cpu 20.2 us/SET, pause 844 us
+final2     c=128 run 1:  31298.90 SET/s, p50   3.167 ms, p99   6.007 ms, 17.6 per commit, cpu 30.2 us/SET, pause 174 us
+group      c=128 run 1:  18999.37 SET/s, p50   5.799 ms, p99  14.511 ms, 26.4 per commit, cpu 58.8 us/SET, pause 237 us
+redis      c=128 run 1:  17899.76 SET/s, p50   6.831 ms, p99   9.591 ms, cpu 26.8 us/SET, pause 235 us
+final      c=1   run 2:   1088.14 SET/s, p50   0.895 ms, p99   1.167 ms, 1.0 per commit, cpu 215.0 us/SET, pause 264 us
+final2     c=1   run 2:   1023.54 SET/s, p50   0.951 ms, p99   1.263 ms, 1.0 per commit, cpu 240.0 us/SET, pause 242 us
+group      c=1   run 2:   1058.20 SET/s, p50   0.911 ms, p99   1.247 ms, 1.0 per commit, cpu 200.0 us/SET, pause 370 us
+redis      c=1   run 2:    438.31 SET/s, p50   2.247 ms, p99   2.735 ms, cpu 200.0 us/SET, pause 167 us
+final      c=8   run 2:   4105.09 SET/s, p50   1.863 ms, p99   2.335 ms, 4.0 per commit, cpu 67.0 us/SET, pause 275 us
+final2     c=8   run 2:   4909.18 SET/s, p50   1.607 ms, p99   2.279 ms, 2.2 per commit, cpu 107.0 us/SET, pause 194 us
+group      c=8   run 2:   4315.93 SET/s, p50   1.791 ms, p99   2.327 ms, 4.0 per commit, cpu 109.0 us/SET, pause 372 us
+redis      c=8   run 2:   1780.94 SET/s, p50   4.471 ms, p99   5.319 ms, cpu 70.0 us/SET, pause 274 us
+final      c=32  run 2:  11829.65 SET/s, p50   2.535 ms, p99   3.071 ms, 16.0 per commit, cpu 33.3 us/SET, pause 206 us
+final2     c=32  run 2:  17271.16 SET/s, p50   1.647 ms, p99   2.895 ms, 7.9 per commit, cpu 43.7 us/SET, pause 214 us
+group      c=32  run 2:  14367.82 SET/s, p50   2.095 ms, p99   3.335 ms, 15.3 per commit, cpu 68.0 us/SET, pause 162 us
+redis      c=32  run 2:   6793.48 SET/s, p50   4.927 ms, p99   6.063 ms, cpu 33.7 us/SET, pause 345 us
+final      c=128 run 2:  38535.64 SET/s, p50   2.671 ms, p99   4.119 ms, 44.9 per commit, cpu 19.5 us/SET, pause 129 us
+final2     c=128 run 2:  33994.34 SET/s, p50   2.951 ms, p99   5.695 ms, 18.2 per commit, cpu 27.5 us/SET, pause 362 us
+group      c=128 run 2:  18507.09 SET/s, p50   5.367 ms, p99  11.327 ms, 27.8 per commit, cpu 60.5 us/SET, pause 235 us
+redis      c=128 run 2:  18007.20 SET/s, p50   6.807 ms, p99   9.303 ms, cpu 26.5 us/SET, pause 198 us
+final      c=1   run 3:   1100.11 SET/s, p50   0.887 ms, p99   1.183 ms, 1.0 per commit, cpu 200.0 us/SET, pause 244 us
+final2     c=1   run 3:   1116.07 SET/s, p50   0.871 ms, p99   1.175 ms, 1.0 per commit, cpu 210.0 us/SET, pause 157 us
+group      c=1   run 3:   1115.45 SET/s, p50   0.863 ms, p99   1.183 ms, 1.0 per commit, cpu 180.0 us/SET, pause 208 us
+redis      c=1   run 3:    449.03 SET/s, p50   2.183 ms, p99   2.767 ms, cpu 190.0 us/SET, pause 224 us
+final      c=8   run 3:   4359.20 SET/s, p50   1.751 ms, p99   2.319 ms, 4.0 per commit, cpu 62.0 us/SET, pause 228 us
+final2     c=8   run 3:   5081.30 SET/s, p50   1.551 ms, p99   2.199 ms, 2.2 per commit, cpu 100.0 us/SET, pause 272 us
+group      c=8   run 3:   4490.35 SET/s, p50   1.711 ms, p99   2.295 ms, 4.0 per commit, cpu 102.0 us/SET, pause 244 us
+redis      c=8   run 3:   1850.14 SET/s, p50   4.295 ms, p99   5.255 ms, cpu 63.0 us/SET, pause 219 us
+final      c=32  run 3:  13186.81 SET/s, p50   2.263 ms, p99   2.967 ms, 16.0 per commit, cpu 31.3 us/SET, pause 288 us
+final2     c=32  run 3:  17574.69 SET/s, p50   1.639 ms, p99   2.727 ms, 7.9 per commit, cpu 43.3 us/SET, pause 266 us
+group      c=32  run 3:  14662.76 SET/s, p50   2.071 ms, p99   3.231 ms, 15.5 per commit, cpu 66.3 us/SET, pause 192 us
+redis      c=32  run 3:   6984.87 SET/s, p50   4.799 ms, p99   5.975 ms, cpu 32.7 us/SET, pause 254 us
+final      c=128 run 3:  37359.90 SET/s, p50   2.735 ms, p99   4.327 ms, 44.7 per commit, cpu 20.0 us/SET, pause 412 us
+final2     c=128 run 3:  30943.79 SET/s, p50   3.095 ms, p99   5.567 ms, 16.4 per commit, cpu 29.2 us/SET, pause 163 us
+group      c=128 run 3:  18371.10 SET/s, p50   5.415 ms, p99  11.879 ms, 27.7 per commit, cpu 62.0 us/SET, pause 158 us
+redis      c=128 run 3:  18055.97 SET/s, p50   6.783 ms, p99   9.279 ms, cpu 26.0 us/SET, pause 444 us
+######## getlat.txt
+final run 1: alone: 16652.79 GET/s, p50 0.047 ms, p99 0.079 ms, max 0.271 ms
+final run 1: with 32 SET clients: 8645.53 GET/s, p50 0.055 ms, p99 0.559 ms, max 1.135 ms; SETs/s 16042, pause 144 us
+final-all run 1: alone: 16778.52 GET/s, p50 0.047 ms, p99 0.079 ms, max 5.231 ms
+final-all run 1: with 32 SET clients: 461.04 GET/s, p50 2.223 ms, p99 3.015 ms, max 15.879 ms; SETs/s 13640, pause 351 us
+final2 run 1: alone: 11997.60 GET/s, p50 0.087 ms, p99 0.127 ms, max 0.335 ms
+final2 run 1: with 32 SET clients: 4470.94 GET/s, p50 0.135 ms, p99 0.855 ms, max 1.951 ms; SETs/s 15773, pause 155 us
+group run 1: alone: 17953.32 GET/s, p50 0.047 ms, p99 0.071 ms, max 0.287 ms
+group run 1: with 32 SET clients: 491.64 GET/s, p50 2.039 ms, p99 3.183 ms, max 15.991 ms; SETs/s 14160, pause 305 us
+redis run 1: alone: 16012.81 GET/s, p50 0.055 ms, p99 0.087 ms, max 0.327 ms
+redis run 1: with 32 SET clients: 261.12 GET/s, p50 3.279 ms, p99 5.831 ms, max 8.455 ms; SETs/s 0, pause 303 us
+final run 2: alone: 16460.90 GET/s, p50 0.047 ms, p99 0.087 ms, max 0.703 ms
+final run 2: with 32 SET clients: 8356.55 GET/s, p50 0.055 ms, p99 0.559 ms, max 7.191 ms; SETs/s 16392, pause 217 us
+final-all run 2: alone: 15467.90 GET/s, p50 0.055 ms, p99 0.087 ms, max 0.319 ms
+final-all run 2: with 32 SET clients: 432.96 GET/s, p50 2.335 ms, p99 3.223 ms, max 31.487 ms; SETs/s 12895, pause 242 us
+final2 run 2: alone: 12217.47 GET/s, p50 0.087 ms, p99 0.119 ms, max 0.463 ms
+final2 run 2: with 32 SET clients: 4724.41 GET/s, p50 0.127 ms, p99 0.791 ms, max 1.167 ms; SETs/s 16857, pause 147 us
+group run 2: alone: 17953.32 GET/s, p50 0.047 ms, p99 0.071 ms, max 0.247 ms
+group run 2: with 32 SET clients: 463.61 GET/s, p50 2.151 ms, p99 3.311 ms, max 17.007 ms; SETs/s 13439, pause 185 us
+redis run 2: alone: 16000.00 GET/s, p50 0.055 ms, p99 0.087 ms, max 0.423 ms
+redis run 2: with 32 SET clients: 260.48 GET/s, p50 3.303 ms, p99 5.975 ms, max 12.911 ms; SETs/s 0, pause 337 us
+final run 3: alone: 16652.79 GET/s, p50 0.047 ms, p99 0.079 ms, max 0.287 ms
+final run 3: with 32 SET clients: 8241.76 GET/s, p50 0.055 ms, p99 0.663 ms, max 1.431 ms; SETs/s 17040, pause 120 us
+final-all run 3: alone: 16849.20 GET/s, p50 0.047 ms, p99 0.079 ms, max 0.383 ms
+final-all run 3: with 32 SET clients: 442.02 GET/s, p50 2.351 ms, p99 3.071 ms, max 16.655 ms; SETs/s 12899, pause 663 us
+final2 run 3: alone: 12300.12 GET/s, p50 0.087 ms, p99 0.135 ms, max 0.447 ms
+final2 run 3: with 32 SET clients: 5226.48 GET/s, p50 0.111 ms, p99 0.815 ms, max 1.295 ms; SETs/s 16219, pause 152 us
+group run 3: alone: 17559.26 GET/s, p50 0.047 ms, p99 0.079 ms, max 0.287 ms
+group run 3: with 32 SET clients: 486.62 GET/s, p50 2.055 ms, p99 3.199 ms, max 17.407 ms; SETs/s 14140, pause 152 us
+redis run 3: alone: 15723.27 GET/s, p50 0.055 ms, p99 0.095 ms, max 0.423 ms
+redis run 3: with 32 SET clients: 254.41 GET/s, p50 3.359 ms, p99 6.151 ms, max 22.943 ms; SETs/s 0, pause 367 us

@@ -1,0 +1,12 @@
+# sh code/db/install.sh (rerun after reflowing its lines) on uring1, 2026-11-28
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+mariadbd  Ver 10.11.14-MariaDB-0ubuntu0.24.04.1 for debian-linux-gnu on x86_64 (Ubuntu 24.04)
+Redis server v=7.0.15
+Server v=7.2.14 sha=00000000:0
+dragonfly v2.1-1bfc6b18e0e48a9a98c730c25c6c8e788eaf2d85
+liburing.so.2
+liburing.so.2
+liburing.so.2
+liburing.so.2
+-rwxrwxr-x 2 user user 484088 Nov 28 05:20 ../target/release/syscost
+-rwxrwxr-x 2 user user 459672 Nov 28 04:48 ../target/release/ucat

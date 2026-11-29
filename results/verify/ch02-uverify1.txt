@@ -1,0 +1,272 @@
+start 2026-11-28 10:22:19
+######## checks.sh
+machine: e2-standard-2, 2 vCPUs, 7934 MB
+kernel:  7.0.0-1018-gcp
+rustc 1.100.1 (20ddd0171 2026-11-25)
+liburing-dev 2.5-1build1
+fio-3.36
+strace -- version 6.8
+bpftrace v0.20.2
+perf version 7.0.14
+cyclictest 2.5-1
+kernel.io_uring_disabled = 0
+kernel.io_uring_group = -1
+######## fdinfo.sh
+== the quick look
+$ sudo ls -l /proc/*/fd | grep -c io_uring
+855
+== io_uring instances per process
+10137  /usr/sbin/mariadbd            1 rings
+10161  /usr/lib/postgresql/18/bin  142 rings
+10162  postgres: 18/main: checkpo  142 rings
+10163  postgres: 18/main: backgro  142 rings
+10165  postgres: 18/main: walwrit  142 rings
+10166  postgres: 18/main: autovac  142 rings
+10167  postgres: 18/main: logical  142 rings
+10284  dragonfly --port 6381 --di    2 rings
+== PostgreSQL postmaster (first of its rings): /proc/10161/fdinfo/4
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	38477
+SqMask:	0x3f
+SqHead:	21
+SqTail:	21
+CachedSqHead:	21
+CqMask:	0x7f
+CqHead:	21
+CqTail:	21
+CachedCqTail:	21
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+backend 10908: rings whose SqTail moved (fd old new):
+7 0 208
+== that ring, /proc/10161/fdinfo/7
+SqMask:	0x3f
+SqHead:	208
+SqTail:	208
+CqMask:	0x7f
+CqHead:	208
+CqTail:	208
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+CqOverflowList:
+== MariaDB: /proc/10137/fdinfo/9
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	38454
+SqMask:	0x7ff
+SqHead:	17
+SqTail:	17
+CachedSqHead:	17
+CqMask:	0xfff
+CqHead:	17
+CqTail:	17
+CachedCqTail:	17
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+MariaDB says: InnoDB: Using io_uring
+== Dragonfly: /proc/10284/fdinfo/5
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	39198
+SqMask:	0x3ff
+SqHead:	19
+SqTail:	19
+CachedSqHead:	19
+CqMask:	0x7ff
+CqHead:	18
+CqTail:	18
+CachedCqTail:	18
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+  op=6, task_works=0
+CqOverflowList:
+NAPI:	disabled
+Dragonfly threads: 3
+Running 2 io threads
+######## kvring smoke test
+OK
+world
+1
+2
+2
+== redis-benchmark port 6390 (50 clients, 100000 requests)
+SET: 37878.79 requests per second, p50=0.679 msec
+GET: 37579.86 requests per second, p50=0.687 msec
+== redis-benchmark port 6379 (50 clients, 100000 requests)
+SET: 37707.39 requests per second, p50=0.671 msec
+GET: 37636.43 requests per second, p50=0.663 msec
+######## kvbench.sh
+# name: SET rps p50_ms GET rps p50_ms | CPU busy | cyclictest max
+kvring-threads -P 1 run 1: SET 35676.06 0.719 GET 37481.26 0.687 | cpu0 100% cpu1 67% | pause Max: 182 us
+kvring-threads -P 1 run 2: SET 37209.30 0.695 GET 37174.72 0.695 | cpu0 100% cpu1 67% | pause Max: 116 us
+kvring-threads -P 1 run 3: SET 36934.44 0.695 GET 37341.30 0.695 | cpu0 100% cpu1 67% | pause Max: 150 us
+kvring-threads -P 16 run 1: SET 386249.53 1.447 GET 486618.00 1.503 | cpu0 98% cpu1 94% | pause Max: 121 us
+kvring-threads -P 16 run 2: SET 488281.22 1.383 GET 486144.88 1.495 | cpu0 100% cpu1 100% | pause Max: 133 us
+kvring-threads -P 16 run 3: SET 463821.91 1.239 GET 484027.09 1.495 | cpu0 99% cpu1 99% | pause Max: 313 us
+redis -P 1 run 1: SET 35958.29 0.695 GET 36589.83 0.695 | cpu0 100% cpu1 77% | pause Max: 51145 us
+redis -P 1 run 2: SET 36456.43 0.695 GET 36370.25 0.695 | cpu0 100% cpu1 77% | pause Max: 138 us
+redis -P 1 run 3: SET 36643.46 0.695 GET 36630.04 0.695 | cpu0 100% cpu1 77% | pause Max: 146 us
+redis -P 16 run 1: SET 393855.84 1.719 GET 438788.94 1.511 | cpu0 79% cpu1 100% | pause Max: 136 us
+redis -P 16 run 2: SET 388953.69 1.743 GET 436681.22 1.519 | cpu0 78% cpu1 100% | pause Max: 167 us
+redis -P 16 run 3: SET 389711.62 1.743 GET 438020.16 1.519 | cpu0 79% cpu1 100% | pause Max: 123 us
+valkey -P 1 run 1: SET 36483.04 0.695 GET 12396.18 1.799 | cpu0 100% cpu1 65% | pause Max: 6477 us
+valkey -P 1 run 2: SET 17344.55 0.759 GET 36343.81 0.695 | cpu0 100% cpu1 64% | pause Max: 1262 us
+valkey -P 1 run 3: SET 36563.07 0.695 GET 36343.81 0.695 | cpu0 99% cpu1 77% | pause Max: 186 us
+valkey -P 16 run 1: SET 377216.16 1.799 GET 418060.22 1.599 | cpu0 78% cpu1 100% | pause Max: 115 us
+valkey -P 16 run 2: SET 376222.72 1.815 GET 416666.66 1.623 | cpu0 77% cpu1 100% | pause Max: 200 us
+valkey -P 16 run 3: SET 377786.16 1.799 GET 416319.75 1.623 | cpu0 78% cpu1 100% | pause Max: 5240 us
+dragonfly -P 1 run 1: SET 37657.69 0.679 GET 37195.46 0.679 | cpu0 100% cpu1 92% | pause Max: 117 us
+dragonfly -P 1 run 2: SET 37608.12 0.679 GET 37404.15 0.687 | cpu0 100% cpu1 92% | pause Max: 100 us
+dragonfly -P 1 run 3: SET 37495.31 0.687 GET 37516.41 0.687 | cpu0 100% cpu1 92% | pause Max: 95 us
+dragonfly -P 16 run 1: SET 257864.88 2.935 GET 301204.81 2.479 | cpu0 54% cpu1 100% | pause Max: 145 us
+dragonfly -P 16 run 2: SET 256410.25 2.847 GET 293427.22 2.527 | cpu0 56% cpu1 100% | pause Max: 147 us
+dragonfly -P 16 run 3: SET 261780.11 2.847 GET 295945.56 2.535 | cpu0 55% cpu1 100% | pause Max: 7359 us
+######## pgbench.sh
+NOTICE:  database "bench" does not exist, skipping
+done in 2.35 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 1.55 s, vacuum 0.18 s, primary keys 0.62 s).
+pgbench run 1: latency average = 2.426 ms tps = 1648.636618  disk writes/s 2646 pause Max: 442 us
+pgbench run 2: latency average = 2.443 ms tps = 1637.644264  disk writes/s 2793 pause Max: 6516 us
+pgbench run 3: latency average = 2.459 ms tps = 1626.543092  disk writes/s 2794 pause Max: 172 us
+run exit 0
+end 2026-11-28 10:28:33
+
+######## second kvbench.sh 3 and two fdinfo.sh runs (Dragonfly PollList)
+start 2026-11-28 10:30:25
+NOTICE:  relation "fdscan" already exists, skipping
+SqHead:	21
+SqTail:	21
+CqHead:	21
+CqTail:	21
+SQEs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+backend 15445: rings whose SqTail moved (fd old new):
+SqHead:	208
+SqTail:	208
+CqHead:	208
+CqTail:	208
+SQEs:	0
+CQEs:	0
+SqHead:	17
+SqTail:	17
+CqHead:	17
+CqTail:	17
+SQEs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+MariaDB says: InnoDB: Using io_uring
+== Dragonfly: /proc/14776/fdinfo/5
+pos:	0
+flags:	02000002
+mnt_id:	19
+SqHead:	21
+SqTail:	21
+CqHead:	20
+CqTail:	20
+SQEs:	0
+PollList:
+  op=6, task_works=0
+CqOverflowList:
+NAPI:	disabled
+NOTICE:  relation "fdscan" already exists, skipping
+SqHead:	21
+SqTail:	21
+CqHead:	21
+CqTail:	21
+SQEs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+backend 16879: rings whose SqTail moved (fd old new):
+SqHead:	208
+SqTail:	208
+CqHead:	208
+CqTail:	208
+SQEs:	0
+CQEs:	0
+SqHead:	17
+SqTail:	17
+CqHead:	17
+CqTail:	17
+SQEs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+MariaDB says: InnoDB: Using io_uring
+== Dragonfly: /proc/16256/fdinfo/5
+pos:	0
+flags:	02000002
+mnt_id:	19
+SqHead:	26
+SqTail:	26
+CqHead:	24
+CqTail:	24
+SQEs:	0
+PollList:
+  op=6, task_works=0
+  op=6, task_works=0
+CqOverflowList:
+# name: SET rps p50_ms GET rps p50_ms | CPU busy | cyclictest max
+kvring-threads -P 1 run 1: SET 35075.41 0.727 GET 36677.06 0.703 | cpu0 100% cpu1 68% | pause Max: 118 us
+kvring-threads -P 1 run 2: SET 32663.73 0.751 GET 36839.20 0.703 | cpu0 98% cpu1 72% | pause Max: 126 us
+kvring-threads -P 1 run 3: SET 36245.02 0.711 GET 36310.82 0.711 | cpu0 100% cpu1 68% | pause Max: 119 us
+kvring-threads -P 16 run 1: SET 465549.34 1.575 GET 463821.91 1.615 | cpu0 99% cpu1 100% | pause Max: 74 us
+kvring-threads -P 16 run 2: SET 469043.16 1.559 GET 462748.72 1.599 | cpu0 99% cpu1 100% | pause Max: 143 us
+kvring-threads -P 16 run 3: SET 470145.72 1.567 GET 444444.44 1.599 | cpu0 99% cpu1 99% | pause Max: 101 us
+redis -P 1 run 1: SET 36199.09 0.695 GET 36363.64 0.695 | cpu0 100% cpu1 77% | pause Max: 2572 us
+redis -P 1 run 2: SET 36192.54 0.703 GET 35984.17 0.703 | cpu0 100% cpu1 77% | pause Max: 126 us
+redis -P 1 run 3: SET 36291.05 0.695 GET 36199.09 0.695 | cpu0 100% cpu1 77% | pause Max: 205 us
+redis -P 16 run 1: SET 381533.75 1.783 GET 423908.44 1.583 | cpu0 73% cpu1 100% | pause Max: 137 us
+redis -P 16 run 2: SET 377643.50 1.807 GET 422119.03 1.591 | cpu0 75% cpu1 100% | pause Max: 125 us
+redis -P 16 run 3: SET 378501.16 1.799 GET 424088.22 1.559 | cpu0 79% cpu1 100% | pause Max: 122 us
+valkey -P 1 run 1: SET 36650.18 0.695 GET 36623.33 0.695 | cpu0 100% cpu1 81% | pause Max: 5931 us
+valkey -P 1 run 2: SET 36055.53 0.695 GET 36304.23 0.695 | cpu0 100% cpu1 80% | pause Max: 846 us
+valkey -P 1 run 3: SET 36376.86 0.703 GET 36120.64 0.703 | cpu0 100% cpu1 80% | pause Max: 204 us
+valkey -P 16 run 1: SET 379075.06 1.799 GET 414421.88 1.623 | cpu0 78% cpu1 100% | pause Max: 404 us
+valkey -P 16 run 2: SET 380807.31 1.791 GET 415282.41 1.631 | cpu0 79% cpu1 100% | pause Max: 133 us
+valkey -P 16 run 3: SET 365764.44 1.823 GET 414937.75 1.623 | cpu0 79% cpu1 100% | pause Max: 131 us
+dragonfly -P 1 run 1: SET 37544.58 0.679 GET 37807.18 0.679 | cpu0 100% cpu1 92% | pause Max: 442 us
+dragonfly -P 1 run 2: SET 37404.15 0.679 GET 37376.19 0.679 | cpu0 100% cpu1 92% | pause Max: 6182 us
+dragonfly -P 1 run 3: SET 37369.21 0.687 GET 37112.64 0.687 | cpu0 100% cpu1 85% | pause Max: 215 us
+dragonfly -P 16 run 1: SET 256739.41 2.943 GET 290782.22 2.615 | cpu0 54% cpu1 100% | pause Max: 781 us
+dragonfly -P 16 run 2: SET 254971.95 2.951 GET 290697.66 2.631 | cpu0 55% cpu1 100% | pause Max: 117 us
+dragonfly -P 16 run 3: SET 256016.39 2.935 GET 290613.19 2.615 | cpu0 55% cpu1 100% | pause Max: 146 us
+run exit 0
+end 2026-11-28 10:34:42

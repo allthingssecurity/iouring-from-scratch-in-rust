@@ -1,0 +1,31 @@
+# ch11 one-session DEFER_TASKRUN check, rt-defer (rt-defer = kvring-rt --defer). Same session and VMs as ch11-oneses-*.txt (server uring3, client uclient), 2026-11-28 10:35-10:43 UTC, right after round 8. Three rounds of uring, rt, rt-defer at pipeline 16 only (SERVERS="uring rt rt-defer" TAG=defercheck oneses.sh 1 3 "50 500 5000" 16).
+== rt-defer port 6398 on uring3.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T10:36:50Z
+c=50 P=16 run=1 SET rps=631180.31 p50=1.103 p99=1.735 max=11.495
+c=50 P=16 run=1 GET rps=705384.50 p50=1.023 p99=1.735 max=6.071
+c=50 P=16 run=1 server_cpu_us_per_req=2.74 cyclictest_max_us=382 rss_peak_kib=28996 client_cpu_busy 69% c0=69% c1=69% server cpu0=87%(si 15%) cpu1=89%(si 14%) 
+c=500 P=16 run=1 SET rps=597847.75 p50=11.615 p99=20.799 max=34.399
+c=500 P=16 run=1 GET rps=664304.75 p50=10.479 p99=14.263 max=35.135
+c=500 P=16 run=1 server_cpu_us_per_req=2.89 cyclictest_max_us=625 rss_peak_kib=30160 client_cpu_busy 71% c0=70% c1=72% server cpu0=86%(si 14%) cpu1=86%(si 15%) 
+c=5000 P=16 run=1 SET rps=560328.69 p50=98.687 p99=998.911 max=3000.319
+c=5000 P=16 run=1 GET rps=582185.12 p50=92.415 p99=911.359 max=3000.319
+c=5000 P=16 run=1 server_cpu_us_per_req=3.25 cyclictest_max_us=718 rss_peak_kib=41240 client_cpu_busy 48% c0=28% c1=69% server cpu0=34%(si 8%) cpu1=33%(si 7%) 
+== rt-defer port 6398 on uring3.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T10:39:12Z
+c=50 P=16 run=2 SET rps=599520.38 p50=1.095 p99=2.903 max=17.487
+c=50 P=16 run=2 GET rps=666222.56 p50=1.023 p99=1.759 max=5.183
+c=50 P=16 run=2 server_cpu_us_per_req=2.74 cyclictest_max_us=379 rss_peak_kib=29024 client_cpu_busy 69% c0=68% c1=69% server cpu0=88%(si 15%) cpu1=83%(si 12%) 
+c=500 P=16 run=2 SET rps=629590.81 p50=11.559 p99=14.687 max=37.727
+c=500 P=16 run=2 GET rps=664157.62 p50=10.567 p99=13.839 max=36.031
+c=500 P=16 run=2 server_cpu_us_per_req=2.88 cyclictest_max_us=760 rss_peak_kib=30196 client_cpu_busy 73% c0=72% c1=73% server cpu0=87%(si 15%) cpu1=87%(si 15%) 
+c=5000 P=16 run=2 SET rps=583998.44 p50=99.071 p99=930.815 max=3000.319
+c=5000 P=16 run=2 GET rps=588350.69 p50=96.639 p99=903.679 max=3000.319
+c=5000 P=16 run=2 server_cpu_us_per_req=3.21 cyclictest_max_us=1192 rss_peak_kib=41256 client_cpu_busy 48% c0=33% c1=64% server cpu0=33%(si 7%) cpu1=31%(si 7%) 
+== rt-defer port 6398 on uring3.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T10:41:37Z
+c=50 P=16 run=3 SET rps=631180.31 p50=1.071 p99=1.559 max=17.167
+c=50 P=16 run=3 GET rps=705384.50 p50=0.959 p99=1.479 max=5.407
+c=50 P=16 run=3 server_cpu_us_per_req=2.68 cyclictest_max_us=279 rss_peak_kib=28952 client_cpu_busy 69% c0=69% c1=69% server cpu0=87%(si 14%) cpu1=85%(si 14%) 
+c=500 P=16 run=3 SET rps=628140.69 p50=10.511 p99=19.279 max=29.375
+c=500 P=16 run=3 GET rps=664746.31 p50=10.607 p99=15.023 max=35.039
+c=500 P=16 run=3 server_cpu_us_per_req=2.82 cyclictest_max_us=338 rss_peak_kib=30116 client_cpu_busy 72% c0=72% c1=71% server cpu0=88%(si 14%) cpu1=85%(si 15%) 
+c=5000 P=16 run=3 SET rps=533523.00 p50=95.231 p99=938.495 max=3000.319
+c=5000 P=16 run=3 GET rps=586854.44 p50=97.727 p99=899.071 max=3000.319
+c=5000 P=16 run=3 server_cpu_us_per_req=3.19 cyclictest_max_us=850 rss_peak_kib=41268 client_cpu_busy 48% c0=27% c1=69% server cpu0=34%(si 8%) cpu1=32%(si 7%) 

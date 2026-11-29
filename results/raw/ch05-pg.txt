@@ -1,0 +1,29 @@
+# ch05-workers/pg.sh warm, pg.sh cold (from dbs.sh) on uring2 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp, 30 GB pd-standard ext4), 2026-11-28; PostgreSQL 18.7, io_method=io_uring, pgbench scale 20, shared_buffers 128MB
+## PostgreSQL, warm page cache
+io_uring
+307 MB
+latency average = 0.816 ms
+tps = 4901.141687 (without initial connection time)
+seq scans finished by one client: 16
+seq scans finished by one client: 16
+most iou-wrk threads at once: 16 workers, owned by 6 backends
+@cqe_written_by[postgres, its own thread]: 52545
+@cqe_written_by[postgres, io-wq worker]: 123892
+@submitted[postgres, READ]: 68821
+@submitted[postgres, READV]: 107616
+@to_iowq[postgres, READ, bounded]: 47613
+@to_iowq[postgres, READV, bounded]: 76279
+## PostgreSQL, cold page cache
+io_uring
+307 MB
+seq scans finished by one client: 20
+seq scans finished by one client: 20
+latency average = 4.984 ms
+tps = 802.516982 (without initial connection time)
+most iou-wrk threads at once: 24 workers, owned by 6 backends
+@cqe_written_by[postgres, io-wq worker]: 17801
+@cqe_written_by[postgres, its own thread]: 62304
+@submitted[postgres, READ]: 31000
+@submitted[postgres, READV]: 49105
+@to_iowq[postgres, READ, bounded]: 6275
+@to_iowq[postgres, READV, bounded]: 11526

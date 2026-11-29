@@ -1,0 +1,176 @@
+# Chapter 12 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+# Boot disk only (no /mnt/fast); the bench.sh / disk*.sh benchmarks not run.
+#
+# Summary
+#   build.sh (kvring-aof already built in ch07, kvring-group): 1.0 s wall,
+#     max RSS 158,444 KB, no OOM.
+#   smoke.sh: both modes 20000 records, 1000 keys, 1000 after kill -9 and
+#     restart ("replayed 20000 commands"); fdatasync 1,248 commits,
+#     --prealloc 64 1,347 commits.
+#   iowq.sh: 1249 commits, @submitted[23] 1249, @submitted[3] 1249,
+#     @to_iowq[23] 1249: the chapter's counts exactly (it prints a harmless
+#     "Terminated" when it stops the server).
+#   pgfsync.sh $HOME: open_datasync 547 us/op, fdatasync 656, fsync 1795,
+#     open_sync 1794 (results/raw/ch12-pg-test-fsync.txt on uring3: 672,
+#     692, 1915, 1999).
+#   pg.sh $HOME 350 on (12 pgbench runs of 10 s, up to 128 clients,
+#     shared_buffers 256MB): fits in 1 GB, system peak 562 MiB, no OOM.
+#     c=1 985-1,026 tx/s with one WAL sync per transaction; from the second
+#     c=8 run on, every run shows a worst pause of 218-220 ms and rates fall
+#     (c=128 489-562 tx/s): the e2-micro's CPU burst was used up, as in
+#     chapter 2's kvbench on this VM. Not a measurement.
+# Verdict: PASS
+#
+################ ch12-build (~/umv/ch12-build.log on umicro)
+start 2026-11-28T16:14:47Z
+oom lines in kernel log before: 0
+-rwxrwxr-x 2 user user 561160 Nov 28 14:28 ../target/release/kvring-aof
+-rwxrwxr-x 2 user user 570552 Nov 28 16:14 ../target/release/kvring-group
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch12-commit && ./build.sh"
+	User time (seconds): 1.01
+	System time (seconds): 0.14
+	Percent of CPU this job got: 117%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.98
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 158444
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 5
+	Minor (reclaiming a frame) page faults: 26429
+	Voluntary context switches: 243
+	Involuntary context switches: 70
+	Swaps: 0
+	File system inputs: 1040
+	File system outputs: 1456
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T16:14:48Z
+system peak: 324 MiB used (MemTotal-MemAvailable), 82 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch12-demo (~/umv/ch12-demo.log on umicro)
+start 2026-11-28T16:15:13Z
+oom lines in kernel log before: 0
+#### smoke.sh
+== kvring-group --sync fdatasync
+log: replayed 0 commands
+kvring-group listening on 127.0.0.1:6392, log /home/user/ch12-smoke/log
+SET: 7010.17 requests per second, p50=4.439 msec
+commits 1248 records 20000
+keys: 1000
+log: replayed 20000 commands
+kvring-group listening on 127.0.0.1:6392, log /home/user/ch12-smoke/log
+keys after kill -9 and restart: 1000
+== kvring-group --sync fdatasync --prealloc 64
+log: replayed 0 commands
+kvring-group listening on 127.0.0.1:6392, log /home/user/ch12-smoke/log
+SET: 14245.01 requests per second, p50=1.943 msec
+commits 1347 records 20000
+keys: 1000
+log: replayed 20000 commands
+kvring-group listening on 127.0.0.1:6392, log /home/user/ch12-smoke/log
+keys after kill -9 and restart: 1000
+#### iowq.sh
+SET: 7122.51 requests per second, p50=4.375 msec
+commits 1249 records 20000
+Attaching 2 probes...
+
+
+@submitted[23]: 1249
+@submitted[3]: 1249
+@to_iowq[23]: 1249
+Terminated
+#### pgfsync.sh HOME
+== pg_test_fsync on /home/user
+Compare file sync methods using one 8kB write:
+(in "wal_sync_method" preference order, except fdatasync is Linux's default)
+        open_datasync                      1827.956 ops/sec     547 usecs/op
+        fdatasync                          1525.117 ops/sec     656 usecs/op
+        fsync                               556.991 ops/sec    1795 usecs/op
+        fsync_writethrough                              n/a
+        open_sync                           557.501 ops/sec    1794 usecs/op
+
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch12-commit; echo \#\#\#\# smoke.sh; ./smoke.sh; echo \#\#\#\# iowq.sh; ./iowq.sh; echo \#\#\#\# pgfsync.sh HOME; ./pgfsync.sh /home/user"
+	User time (seconds): 4.07
+	System time (seconds): 12.19
+	Percent of CPU this job got: 17%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:33.18
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 112232
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 376
+	Minor (reclaiming a frame) page faults: 64176
+	Voluntary context switches: 394818
+	Involuntary context switches: 26748
+	Swaps: 0
+	File system inputs: 209960
+	File system outputs: 4007888
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T16:16:47Z
+system peak: 578 MiB used (MemTotal-MemAvailable), 82 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch12-pg (~/umv/ch12-pg.log on umicro)
+start 2026-11-28T16:17:36Z
+oom lines in kernel log before: 0
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+== on: commit_delay=0 commit_siblings=5 synchronous_commit=on wal_sync_method=fdatasync
+on c=1 run 1: 1000 tx/s, p50 0.96 ms, p99 1.51 ms, max 24.80 ms, 9999 tx / 9999 WAL syncs, pause 229 us
+on c=1 run 2: 1026 tx/s, p50 0.95 ms, p99 1.41 ms, max 3.15 ms, 10258 tx / 10259 WAL syncs, pause 361 us
+on c=1 run 3: 985 tx/s, p50 0.94 ms, p99 1.48 ms, max 74.25 ms, 9842 tx / 9853 WAL syncs, pause 439 us
+on c=8 run 1: 3427 tx/s, p50 1.63 ms, p99 3.04 ms, max 221.47 ms, 34240 tx / 8629 WAL syncs, pause 218583 us
+on c=8 run 2: 590 tx/s, p50 1.84 ms, p99 217.49 ms, max 228.00 ms, 5892 tx / 1492 WAL syncs, pause 219637 us
+on c=8 run 3: 617 tx/s, p50 1.74 ms, p99 216.96 ms, max 222.37 ms, 6022 tx / 1522 WAL syncs, pause 218781 us
+on c=32 run 1: 446 tx/s, p50 6.26 ms, p99 475.96 ms, max 1249.17 ms, 4571 tx / 583 WAL syncs, pause 219616 us
+on c=32 run 2: 729 tx/s, p50 4.28 ms, p99 236.13 ms, max 272.78 ms, 7096 tx / 772 WAL syncs, pause 219641 us
+on c=32 run 3: 752 tx/s, p50 4.30 ms, p99 234.89 ms, max 505.67 ms, 7327 tx / 787 WAL syncs, pause 218981 us
+on c=128 run 1: 489 tx/s, p50 235.29 ms, p99 1508.04 ms, max 2002.73 ms, 4154 tx / 200 WAL syncs, pause 219797 us
+on c=128 run 2: 562 tx/s, p50 231.46 ms, p99 758.92 ms, max 1735.93 ms, 4915 tx / 232 WAL syncs, pause 219642 us
+on c=128 run 3: 534 tx/s, p50 234.73 ms, p99 1248.32 ms, max 2244.86 ms, 4814 tx / 185 WAL syncs, pause 220275 us
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch12-commit; ./pg.sh /home/user 350 on"
+	User time (seconds): 19.03
+	System time (seconds): 16.59
+	Percent of CPU this job got: 22%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:38.87
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 59404
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 146
+	Minor (reclaiming a frame) page faults: 146424
+	Voluntary context switches: 135825
+	Involuntary context switches: 14752
+	Swaps: 0
+	File system inputs: 77656
+	File system outputs: 87376
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T16:20:15Z
+system peak: 562 MiB used (MemTotal-MemAvailable), 82 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

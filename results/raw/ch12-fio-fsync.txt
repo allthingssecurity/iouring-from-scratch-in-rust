@@ -1,0 +1,109 @@
+# ch12-commit/disk.sh on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28; ~ = 30 GB pd-standard boot disk (ext4), /mnt/fast = 50 GB pd-balanced (ext4)
+== /home/user: fio --fsync=1, run 1
+  write: IOPS=504, BW=2019KiB/s (2068kB/s)(29.6MiB/15001msec); 0 zone resets
+    clat (usec): min=12, max=1979, avg=23.27, stdev=31.47
+     | 30.00th=[   20], 40.00th=[   21], 50.00th=[   22], 60.00th=[   23],
+     | 99.00th=[   53], 99.50th=[   62], 99.90th=[  113], 99.95th=[  255],
+    sync (usec): min=1245, max=11272, avg=1951.55, stdev=277.43
+     | 30.00th=[ 1811], 40.00th=[ 1876], 50.00th=[ 1926], 60.00th=[ 1975],
+     | 99.00th=[ 2704], 99.50th=[ 2900], 99.90th=[ 3687], 99.95th=[ 4555],
+cyclictest worst pause during the run: 181 us
+== /home/user: fio --fsync=1, run 2
+  write: IOPS=516, BW=2065KiB/s (2115kB/s)(30.3MiB/15001msec); 0 zone resets
+    clat (usec): min=9, max=233, avg=22.39, stdev= 7.94
+     | 30.00th=[   20], 40.00th=[   21], 50.00th=[   22], 60.00th=[   22],
+     | 99.00th=[   52], 99.50th=[   70], 99.90th=[  109], 99.95th=[  125],
+    sync (usec): min=498, max=4641, avg=1907.70, stdev=243.60
+     | 30.00th=[ 1778], 40.00th=[ 1844], 50.00th=[ 1893], 60.00th=[ 1942],
+     | 99.00th=[ 2606], 99.50th=[ 2802], 99.90th=[ 3556], 99.95th=[ 3785],
+cyclictest worst pause during the run: 511 us
+== /home/user: fio --fsync=1, run 3
+  write: IOPS=504, BW=2018KiB/s (2066kB/s)(29.6MiB/15002msec); 0 zone resets
+    clat (usec): min=12, max=1922, avg=23.62, stdev=24.05
+     | 30.00th=[   21], 40.00th=[   22], 50.00th=[   22], 60.00th=[   23],
+     | 99.00th=[   54], 99.50th=[   62], 99.90th=[  117], 99.95th=[  141],
+    sync (usec): min=1319, max=19812, avg=1952.11, stdev=324.40
+     | 30.00th=[ 1811], 40.00th=[ 1876], 50.00th=[ 1926], 60.00th=[ 1975],
+     | 99.00th=[ 2671], 99.50th=[ 2868], 99.90th=[ 3949], 99.95th=[ 4555],
+cyclictest worst pause during the run: 539 us
+== /home/user: fio --fdatasync=1, run 1
+  write: IOPS=836, BW=3348KiB/s (3428kB/s)(49.0MiB/15002msec); 0 zone resets
+    clat (usec): min=5, max=2108, avg=19.00, stdev=31.86
+     | 30.00th=[   15], 40.00th=[   17], 50.00th=[   18], 60.00th=[   20],
+     | 99.00th=[   50], 99.50th=[   58], 99.90th=[   97], 99.95th=[  219],
+    sync (usec): min=387, max=5110, avg=1170.41, stdev=651.84
+     | 30.00th=[  660], 40.00th=[  701], 50.00th=[  766], 60.00th=[  930],
+     | 99.00th=[ 2540], 99.50th=[ 2704], 99.90th=[ 3195], 99.95th=[ 3425],
+cyclictest worst pause during the run: 247 us
+== /home/user: fio --fdatasync=1, run 2
+  write: IOPS=1044, BW=4176KiB/s (4276kB/s)(61.2MiB/15001msec); 0 zone resets
+    clat (usec): min=5, max=1257, avg=17.73, stdev=17.85
+     | 30.00th=[   14], 40.00th=[   16], 50.00th=[   17], 60.00th=[   18],
+     | 99.00th=[   49], 99.50th=[   56], 99.90th=[   98], 99.95th=[  153],
+    sync (usec): min=414, max=4282, avg=934.55, stdev=509.78
+     | 30.00th=[  644], 40.00th=[  676], 50.00th=[  709], 60.00th=[  758],
+     | 99.00th=[ 2278], 99.50th=[ 2409], 99.90th=[ 2704], 99.95th=[ 2900],
+cyclictest worst pause during the run: 240 us
+== /home/user: fio --fdatasync=1, run 3
+  write: IOPS=1380, BW=5524KiB/s (5656kB/s)(80.9MiB/15001msec); 0 zone resets
+    clat (usec): min=5, max=270, avg=15.02, stdev= 7.54
+     | 30.00th=[   12], 40.00th=[   13], 50.00th=[   15], 60.00th=[   16],
+     | 99.00th=[   43], 99.50th=[   50], 99.90th=[   78], 99.95th=[  100],
+    sync (usec): min=380, max=3714, avg=703.73, stdev=253.62
+     | 30.00th=[  603], 40.00th=[  627], 50.00th=[  652], 60.00th=[  685],
+     | 99.00th=[ 1958], 99.50th=[ 2073], 99.90th=[ 2409], 99.95th=[ 2638],
+cyclictest worst pause during the run: 167 us
+== /mnt/fast: fio --fsync=1, run 1
+  write: IOPS=444, BW=1778KiB/s (1821kB/s)(26.1MiB/15002msec); 0 zone resets
+    clat (usec): min=12, max=365, avg=22.62, stdev= 9.16
+     | 30.00th=[   20], 40.00th=[   21], 50.00th=[   22], 60.00th=[   22],
+     | 99.00th=[   70], 99.50th=[   79], 99.90th=[   98], 99.95th=[  117],
+    sync (usec): min=1590, max=9809, avg=2220.68, stdev=245.90
+     | 30.00th=[ 2114], 40.00th=[ 2147], 50.00th=[ 2212], 60.00th=[ 2278],
+     | 99.00th=[ 2835], 99.50th=[ 2966], 99.90th=[ 3523], 99.95th=[ 4178],
+cyclictest worst pause during the run: 236 us
+== /mnt/fast: fio --fsync=1, run 2
+  write: IOPS=450, BW=1804KiB/s (1847kB/s)(26.4MiB/15001msec); 0 zone resets
+    clat (usec): min=11, max=760, avg=23.46, stdev=12.27
+     | 30.00th=[   21], 40.00th=[   22], 50.00th=[   22], 60.00th=[   23],
+     | 99.00th=[   56], 99.50th=[   64], 99.90th=[   96], 99.95th=[  131],
+    sync (usec): min=1536, max=3756, avg=2186.94, stdev=215.34
+     | 30.00th=[ 2073], 40.00th=[ 2114], 50.00th=[ 2180], 60.00th=[ 2212],
+     | 99.00th=[ 2769], 99.50th=[ 2900], 99.90th=[ 3326], 99.95th=[ 3556],
+cyclictest worst pause during the run: 926 us
+== /mnt/fast: fio --fsync=1, run 3
+  write: IOPS=464, BW=1856KiB/s (1901kB/s)(27.2MiB/15001msec); 0 zone resets
+    clat (usec): min=12, max=378, avg=23.52, stdev= 8.79
+     | 30.00th=[   21], 40.00th=[   22], 50.00th=[   23], 60.00th=[   24],
+     | 99.00th=[   52], 99.50th=[   61], 99.90th=[   87], 99.95th=[  127],
+    sync (usec): min=1490, max=3535, avg=2124.45, stdev=205.56
+     | 30.00th=[ 2008], 40.00th=[ 2073], 50.00th=[ 2114], 60.00th=[ 2180],
+     | 99.00th=[ 2671], 99.50th=[ 2769], 99.90th=[ 3032], 99.95th=[ 3195],
+cyclictest worst pause during the run: 186 us
+== /mnt/fast: fio --fdatasync=1, run 1
+  write: IOPS=659, BW=2639KiB/s (2703kB/s)(38.7MiB/15004msec); 0 zone resets
+    clat (usec): min=5, max=1737, avg=45.30, stdev=73.80
+     | 30.00th=[   15], 40.00th=[   17], 50.00th=[   19], 60.00th=[   21],
+     | 99.00th=[  293], 99.50th=[  375], 99.90th=[  750], 99.95th=[ 1205],
+    sync (usec): min=482, max=8911, avg=1457.25, stdev=1114.17
+     | 30.00th=[  725], 40.00th=[  758], 50.00th=[  807], 60.00th=[  881],
+     | 99.00th=[ 4228], 99.50th=[ 4490], 99.90th=[ 5014], 99.95th=[ 5211],
+cyclictest worst pause during the run: 1913 us
+== /mnt/fast: fio --fdatasync=1, run 2
+  write: IOPS=810, BW=3242KiB/s (3320kB/s)(47.5MiB/15002msec); 0 zone resets
+    clat (usec): min=8, max=1329, avg=65.36, stdev=74.83
+     | 30.00th=[   26], 40.00th=[   31], 50.00th=[   37], 60.00th=[   46],
+     | 99.00th=[  396], 99.50th=[  469], 99.90th=[  553], 99.95th=[  652],
+    sync (usec): min=515, max=10022, avg=1153.97, stdev=580.73
+     | 30.00th=[  791], 40.00th=[  857], 50.00th=[  938], 60.00th=[ 1020],
+     | 99.00th=[ 2704], 99.50th=[ 3032], 99.90th=[ 3949], 99.95th=[ 3982],
+cyclictest worst pause during the run: 2011 us
+== /mnt/fast: fio --fdatasync=1, run 3
+  write: IOPS=969, BW=3877KiB/s (3970kB/s)(56.8MiB/15003msec); 0 zone resets
+    clat (usec): min=6, max=241, avg=34.93, stdev=13.83
+     | 30.00th=[   28], 40.00th=[   32], 50.00th=[   36], 60.00th=[   39],
+     | 99.00th=[   76], 99.50th=[   84], 99.90th=[  123], 99.95th=[  139],
+    sync (usec): min=473, max=3073, avg=991.07, stdev=551.78
+     | 30.00th=[  709], 40.00th=[  742], 50.00th=[  766], 60.00th=[  799],
+     | 99.00th=[ 2540], 99.50th=[ 2638], 99.90th=[ 2802], 99.95th=[ 2900],
+cyclictest worst pause during the run: 211 us

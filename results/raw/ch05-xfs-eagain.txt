@@ -1,0 +1,27 @@
+# ch05-workers/xfswhy.bt on uring2 (e2-standard-2, kernel 7.0.0-1018-gcp), XFS on a 1 GiB loop file, 2026-11-28
+# $ sudo bpftrace -q xfswhy.bt -c "../target/release/wrkcount write 256 1 65536 /mnt/ch05xfs"
+# $ sudo bpftrace -q xfswhy.bt -c "../target/release/wrkcount write 256 256 65536 /mnt/ch05xfs"
+# (kiocb_modified's return is an int: 4294967285 is -11, -EAGAIN)
+write x256 over 1 files, 65536 B each; io-wq limits bounded 8, unbounded 28082
+  7.6 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+
+
+@buffered_write[wrkcount, 0]: 5
+@buffered_write[wrkcount, -11]: 251
+@buffered_write[iou-wrk-14816, 0]: 251
+@update_mtime[wrkcount, 4294967285]: 1
+@update_mtime[wrkcount, 0]: 5
+@update_mtime[iou-wrk-14816, 0]: 251
+@write_checks[wrkcount, 0]: 5
+@write_checks[wrkcount, -11]: 27
+@write_checks[iou-wrk-14816, 0]: 251
+write x256 over 256 files, 65536 B each; io-wq limits bounded 8, unbounded 28082
+  7.9 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+
+
+@buffered_write[iou-wrk-14822, 0]: 256
+@buffered_write[wrkcount, -11]: 256
+@update_mtime[iou-wrk-14822, 0]: 256
+@update_mtime[wrkcount, 4294967285]: 256
+@write_checks[iou-wrk-14822, 0]: 256
+@write_checks[wrkcount, -11]: 256

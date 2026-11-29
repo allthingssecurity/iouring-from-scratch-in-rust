@@ -1,0 +1,7 @@
+// Which processes submit which opcodes, and which go to io-wq.
+tracepoint:io_uring:io_uring_submit_req
+{ @submitted[comm, str(args.op_str)] = count(); }
+tracepoint:io_uring:io_uring_queue_async_work
+{ @to_io_wq[comm, str(args.op_str)] = count(); }
+tracepoint:io_uring:io_uring_poll_arm
+{ @poll_armed[comm, str(args.op_str)] = count(); }

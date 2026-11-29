@@ -1,0 +1,2 @@
+sda: size 30 GiB, scheduler [none] mq-deadline , read_ahead_kb 512, max_sectors_kb 256, logical_block_size 512, queue_depth 256, vendor/model PersistentDisk  
+sdb: size 100 GiB, scheduler none [mq-deadline] , read_ahead_kb 128, max_sectors_kb 256, logical_block_size 512, queue_depth 256, vendor/model PersistentDisk  

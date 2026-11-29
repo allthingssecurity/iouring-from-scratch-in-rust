@@ -1,0 +1,4 @@
+# All user-space crates in the book share one target folder, so the io-uring crate
+# and its dependencies are compiled once, not once per chapter.
+[build]
+target-dir = "target"

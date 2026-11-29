@@ -1,0 +1,10 @@
+[package]
+name = "kvring-uring"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+kvcore = { path = "../../kvring/kvcore" }
+kvnet = { path = "../kvnet" }
+io-uring = "=0.7.16"
+libc = "=0.2.191"

@@ -1,0 +1,19 @@
+# ~/code/ch12-commit/pgfsync.sh on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28; ~ = 30 GB pd-standard boot disk, /mnt/fast = 50 GB pd-balanced, both ext4
+== pg_test_fsync on /home/user
+Compare file sync methods using one 8kB write:
+(in "wal_sync_method" preference order, except fdatasync is Linux's default)
+        open_datasync                      1488.954 ops/sec     672 usecs/op
+        fdatasync                          1445.904 ops/sec     692 usecs/op
+        fsync                               522.192 ops/sec    1915 usecs/op
+        fsync_writethrough                              n/a
+        open_sync                           500.354 ops/sec    1999 usecs/op
+
+== pg_test_fsync on /mnt/fast
+Compare file sync methods using one 8kB write:
+(in "wal_sync_method" preference order, except fdatasync is Linux's default)
+        open_datasync                      1379.516 ops/sec     725 usecs/op
+        fdatasync                          1242.692 ops/sec     805 usecs/op
+        fsync                               443.557 ops/sec    2255 usecs/op
+        fsync_writethrough                              n/a
+        open_sync                           430.659 ops/sec    2322 usecs/op
+

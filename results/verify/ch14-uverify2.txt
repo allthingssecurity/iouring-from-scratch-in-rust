@@ -1,0 +1,537 @@
+# Chapter 14 on uverify2, 2026-11-28: ch09-copy/pg-setup.sh first (the chapter's prerequisite cluster), then ./build.sh && ./run.sh
+######## pg-setup.sh
+-rwxrwxr-x 2 user user 555152 Nov 28 16:58 ../target/release/ucp
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+done in 14.87 s (drop tables 0.00 s, create tables 0.06 s, client-side generate 11.45 s, vacuum 0.38 s, primary keys 2.99 s).
+   big   | bench  | io_method 
+---------+--------+-----------
+ 3907 MB | 755 MB | worker
+(1 row)
+
+5.6G	/mnt/fast/ch09/pg
+######## run.sh
+-rwxrwxr-x 2 user user 470224 Nov 28 17:00 ../target/release/quietread
+-rwxrwxr-x 2 user user 602688 Nov 28 17:00 ../target/release/uringtl
+-rwxrwxr-x 2 user user 470224 Nov 28 17:00 ../target/release/quietread
+-rwxrwxr-x 2 user user 602688 Nov 28 17:00 ../target/release/uringtl
+tracepoint:io_uring:io_uring_complete
+tracepoint:io_uring:io_uring_cqe_overflow
+tracepoint:io_uring:io_uring_cqring_wait
+tracepoint:io_uring:io_uring_create
+tracepoint:io_uring:io_uring_defer
+tracepoint:io_uring:io_uring_fail_link
+tracepoint:io_uring:io_uring_file_get
+tracepoint:io_uring:io_uring_link
+tracepoint:io_uring:io_uring_local_work_run
+tracepoint:io_uring:io_uring_poll_arm
+tracepoint:io_uring:io_uring_queue_async_work
+tracepoint:io_uring:io_uring_register
+tracepoint:io_uring:io_uring_req_failed
+tracepoint:io_uring:io_uring_short_write
+tracepoint:io_uring:io_uring_submit_req
+tracepoint:io_uring:io_uring_task_add
+tracepoint:io_uring:io_uring_task_work_run
+== strace -f -c cat /home/user/ch14tmp/ch14.dat
+  516 read
+  512 write
+  31 openat
+  23 mmap
+  21 close
+  1143 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 0
+== strace -f -c ../target/release/ucp -q 8 -b 64 /home/user/ch14tmp/ch14.dat /home/user/ch14tmp/ch14.copy
+  993 io_uring_enter
+  15 mmap
+  7 close
+  7 brk
+  6 openat
+  1070 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 1024
+  @sqes[ucp]: 2048
+== strace -f -c ../target/release/quietread /home/user/ch14tmp/ch14.dat
+  128 io_uring_enter
+  15 mmap
+  6 close
+  5 read
+  5 mprotect
+  200 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 1024
+  @sqes[quietread]: 1024
+== strace -f -c ../target/release/quietread --sqpoll /home/user/ch14tmp/ch14.dat
+  15 mmap
+  6 close
+  6 brk
+  5 read
+  5 mprotect
+  74 calls in all
+-- the io_uring tracepoints, for the same command
+  @cqes: 1024
+  @sqes[iou-sqp-204966]: 1024
+== run 1: strace -f -c -S calls quietread 
+1024 reads, 67108864 bytes, sqpoll false
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 94.74    0.012804         100       128           io_uring_enter
+  0.44    0.000060           4        15           mmap
+  0.42    0.000057           9         6           close
+  0.62    0.000084          16         5           read
+  0.36    0.000049           9         5           mprotect
+  0.32    0.000043           8         5           brk
+  0.28    0.000038           7         5           rt_sigaction
+  0.99    0.000134          26         5           openat
+  0.07    0.000009           2         4           fstat
+  0.57    0.000077          25         3           munmap
+  0.00    0.000000           0         2           pread64
+  0.12    0.000016           8         2           sigaltstack
+  0.12    0.000016           8         2           prlimit64
+  0.26    0.000035          35         1           write
+  0.07    0.000009           9         1           poll
+  0.00    0.000000           0         1         1 access
+  0.00    0.000000           0         1           execve
+  0.00    0.000000           0         1           arch_prctl
+  0.06    0.000008           8         1           gettid
+  0.07    0.000010          10         1           sched_getaffinity
+  0.00    0.000000           0         1           set_tid_address
+  0.00    0.000000           0         1           set_robust_list
+  0.07    0.000009           9         1           getrandom
+  0.07    0.000009           9         1           statx
+  0.00    0.000000           0         1           rseq
+  0.36    0.000048          48         1           io_uring_setup
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.013515          67       200         1 total
+== run 1: strace -f -c -S calls quietread --sqpoll
+1024 reads, 67108864 bytes, sqpoll true
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+  0.00    0.000000           0        15           mmap
+ 13.53    0.000018           3         6           close
+ 49.62    0.000066          11         6           brk
+  0.00    0.000000           0         5           read
+  0.00    0.000000           0         5           mprotect
+  0.00    0.000000           0         5           rt_sigaction
+  0.00    0.000000           0         5           openat
+  0.00    0.000000           0         4           fstat
+ 13.53    0.000018           6         3           munmap
+  0.00    0.000000           0         2           pread64
+  0.00    0.000000           0         2           sigaltstack
+  0.00    0.000000           0         2           prlimit64
+ 12.78    0.000017          17         1           write
+  0.00    0.000000           0         1           poll
+  0.00    0.000000           0         1         1 access
+  0.00    0.000000           0         1           execve
+  0.00    0.000000           0         1           arch_prctl
+  0.00    0.000000           0         1           gettid
+  0.00    0.000000           0         1           sched_getaffinity
+  0.00    0.000000           0         1           set_tid_address
+  0.00    0.000000           0         1           set_robust_list
+  0.00    0.000000           0         1           getrandom
+  0.00    0.000000           0         1           statx
+  0.00    0.000000           0         1           rseq
+  0.00    0.000000           0         1           io_uring_setup
+ 10.53    0.000014          14         1           io_uring_enter
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.000133           1        74         1 total
+== run 2: strace -f -c -S calls quietread 
+1024 reads, 67108864 bytes, sqpoll false
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 92.75    0.013036         101       128           io_uring_enter
+  1.92    0.000270          18        15           mmap
+  0.69    0.000097          16         6           close
+  0.60    0.000084          16         5           read
+  0.56    0.000079          15         5           mprotect
+  0.30    0.000042           8         5           brk
+  0.26    0.000037           7         5           rt_sigaction
+  0.83    0.000116          23         5           openat
+  0.23    0.000033           8         4           fstat
+  0.48    0.000068          22         3           munmap
+  0.12    0.000017           8         2           pread64
+  0.11    0.000015           7         2           sigaltstack
+  0.11    0.000016           8         2           prlimit64
+  0.21    0.000029          29         1           write
+  0.07    0.000010          10         1           poll
+  0.00    0.000000           0         1         1 access
+  0.00    0.000000           0         1           execve
+  0.05    0.000007           7         1           arch_prctl
+  0.05    0.000007           7         1           gettid
+  0.06    0.000009           9         1           sched_getaffinity
+  0.05    0.000007           7         1           set_tid_address
+  0.06    0.000008           8         1           set_robust_list
+  0.06    0.000009           9         1           getrandom
+  0.06    0.000009           9         1           statx
+  0.06    0.000008           8         1           rseq
+  0.30    0.000042          42         1           io_uring_setup
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.014055          70       200         1 total
+== run 2: strace -f -c -S calls quietread --sqpoll
+1024 reads, 67108864 bytes, sqpoll true
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 16.45    0.000238          15        15           mmap
+  3.66    0.000053           8         6           close
+  7.05    0.000102          17         6           brk
+  5.81    0.000084          16         5           read
+  5.94    0.000086          17         5           mprotect
+  2.49    0.000036           7         5           rt_sigaction
+  8.43    0.000122          24         5           openat
+  2.35    0.000034           8         4           fstat
+  2.83    0.000041          13         3           munmap
+  1.11    0.000016           8         2           pread64
+  1.04    0.000015           7         2           sigaltstack
+  1.04    0.000015           7         2           prlimit64
+  1.11    0.000016          16         1           write
+  0.69    0.000010          10         1           poll
+  0.76    0.000011          11         1         1 access
+ 24.40    0.000353         353         1           execve
+  0.48    0.000007           7         1           arch_prctl
+  0.48    0.000007           7         1           gettid
+  0.62    0.000009           9         1           sched_getaffinity
+  0.48    0.000007           7         1           set_tid_address
+  1.87    0.000027          27         1           set_robust_list
+  0.55    0.000008           8         1           getrandom
+  0.62    0.000009           9         1           statx
+  0.48    0.000007           7         1           rseq
+  8.36    0.000121         121         1           io_uring_setup
+  0.90    0.000013          13         1           io_uring_enter
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.001447          19        74         1 total
+== run 3: strace -f -c -S calls quietread 
+1024 reads, 67108864 bytes, sqpoll false
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 90.36    0.012847         100       128           io_uring_enter
+  1.70    0.000242          16        15           mmap
+  0.57    0.000081          13         6           close
+  0.60    0.000085          17         5           read
+  0.49    0.000070          14         5           mprotect
+  0.35    0.000050          10         5           brk
+  0.42    0.000060          12         5           rt_sigaction
+  0.90    0.000128          25         5           openat
+  0.23    0.000033           8         4           fstat
+  0.51    0.000072          24         3           munmap
+  0.11    0.000016           8         2           pread64
+  0.10    0.000014           7         2           sigaltstack
+  0.11    0.000015           7         2           prlimit64
+  0.20    0.000028          28         1           write
+  0.07    0.000010          10         1           poll
+  0.08    0.000011          11         1         1 access
+  2.38    0.000338         338         1           execve
+  0.05    0.000007           7         1           arch_prctl
+  0.05    0.000007           7         1           gettid
+  0.06    0.000009           9         1           sched_getaffinity
+  0.08    0.000012          12         1           set_tid_address
+  0.05    0.000007           7         1           set_robust_list
+  0.06    0.000009           9         1           getrandom
+  0.07    0.000010          10         1           statx
+  0.06    0.000008           8         1           rseq
+  0.34    0.000048          48         1           io_uring_setup
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.014217          71       200         1 total
+== run 3: strace -f -c -S calls quietread --sqpoll
+1024 reads, 67108864 bytes, sqpoll true
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 10.89    0.000056           3        15           mmap
+  5.06    0.000026           4         6           close
+ 13.62    0.000070          11         6           brk
+ 13.04    0.000067          13         5           read
+  2.92    0.000015           3         5           mprotect
+  6.81    0.000035           7         5           rt_sigaction
+  2.92    0.000015           3         5           openat
+  1.75    0.000009           2         4           fstat
+  3.31    0.000017           5         3           munmap
+  0.00    0.000000           0         2           pread64
+  3.11    0.000016           8         2           sigaltstack
+  1.56    0.000008           4         2           prlimit64
+  2.72    0.000014          14         1           write
+  0.00    0.000000           0         1           poll
+  0.00    0.000000           0         1         1 access
+  0.00    0.000000           0         1           execve
+  0.00    0.000000           0         1           arch_prctl
+  1.36    0.000007           7         1           gettid
+  1.75    0.000009           9         1           sched_getaffinity
+  0.00    0.000000           0         1           set_tid_address
+  0.00    0.000000           0         1           set_robust_list
+  0.00    0.000000           0         1           getrandom
+  1.75    0.000009           9         1           statx
+  0.00    0.000000           0         1           rseq
+ 26.46    0.000136         136         1           io_uring_setup
+  0.97    0.000005           5         1           io_uring_enter
+------ ----------- ----------- --------- --------- ------------------
+100.00    0.000514           6        74         1 total
+== the io_uring calls of one SQPOLL run, with their arguments
+io_uring_setup(16, {flags=IORING_SETUP_SQPOLL, sq_thread_cpu=0, sq_thread_idle=2000, sq_entries=16, cq_entries=32, features=IORING_FEAT_SINGLE_MMAP|IORING_FEAT_NODROP|IORING_FEAT_SUBMIT_STABLE|IORING_FEAT_RW_CUR_POS|IORING_FEAT_CUR_PERSONALITY|IORING_FEAT_FAST_POLL|IORING_FEAT_POLL_32BITS|IORING_FEAT_SQPOLL_NONFIXED|IORING_FEAT_EXT_ARG|IORING_FEAT_NATIVE_WORKERS|IORING_FEAT_RSRC_TAGS|IORING_FEAT_CQE_SKIP|IORING_FEAT_LINKED_FILE|IORING_FEAT_REG_REG_RING|0x3c000, sq_off={head=0, tail=4, ring_mask=16, ring_entries=24, flags=36, dropped=32, array=576, user_addr=0}, cq_off={head=8, tail=12, ring_mask=20, ring_entries=28, overflow=44, cqes=64, flags=40, user_addr=0}}) = 4
+io_uring_enter(4, 8, 0, IORING_ENTER_SQ_WAKEUP, NULL, 128) = 8
+1024 reads, 67108864 bytes, sqpoll true
++++ exited with 0 +++
+== perf list: 17 io_uring tracepoints
+== perf stat -e ... ../target/release/quietread /home/user/ch14tmp/ch14.dat
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+-- the same, perf stat -a (every CPU, every process)
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+== perf stat -e ... ../target/release/quietread --sqpoll /home/user/ch14tmp/ch14.dat
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+-- the same, perf stat -a (every CPU, every process)
+        1024 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+           0 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+== perf stat -e ... ../target/release/ucp -q 8 -b 64 /home/user/ch14tmp/ch14.dat /home/user/ch14tmp/ch14.copy
+        2048 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+        1024 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+-- the same, perf stat -a (every CPU, every process)
+        2048 io_uring:io_uring_submit_req
+        1024 io_uring:io_uring_complete
+        1024 io_uring:io_uring_queue_async_work
+           0 io_uring:io_uring_poll_arm
+== perf trace -s ../target/release/quietread /home/user/ch14tmp/ch14.dat (syscall summary)
+ quietread (205093), 400 events, 98.3%
+   syscall            calls  errors  total       min       avg       max       stddev
+   io_uring_enter       128      0    13.148     0.084     0.103     0.562      3.75%
+   io_uring_setup         1      0     0.061     0.061     0.061     0.061      0.00%
+   read                   5      0     0.048     0.003     0.010     0.017     27.88%
+   write                  1      0     0.008     0.008     0.008     0.008      0.00%
+== perf trace with the tracepoints, first events
+     0.000 quietread/205136 io_uring:io_uring_submit_req(ctx: 0xffff8a7689f57000, req: 0xffff8a76da1aff00, user_data: 7, opcode: 22, flags: 4194304, op_str: 123400601060212)
+     0.027 quietread/205136 io_uring:io_uring_submit_req(ctx: 0xffff8a7689f57000, req: 0xffff8a7689c05e00, user_data: 6, opcode: 22, flags: 4194304, op_str: 123400601060340)
+     0.040 quietread/205136 io_uring:io_uring_submit_req(ctx: 0xffff8a7689f57000, req: 0xffff8a7689c05200, user_data: 5, opcode: 22, flags: 4194304, op_str: 123400601060468)
+     0.054 quietread/205136 io_uring:io_uring_submit_req(ctx: 0xffff8a7689f57000, req: 0xffff8a7689c05700, user_data: 4, opcode: 22, flags: 4194304, op_str: 123400601060596)
+     0.067 quietread/205136 io_uring:io_uring_submit_req(ctx: 0xffff8a7689f57000, req: 0xffff8a7689c05a00, user_data: 3, opcode: 22, flags: 4194304, op_str: 123400601060724)
+     0.081 quietread/205136 io_uring:io_uring_submit_req(ctx: 0xffff8a7689f57000, req: 0xffff8a76a831e600, user_data: 2, opcode: 22, flags: 4194304, op_str: 123400601060852)
+== bt/rings.bt while PostgreSQL starts with io_method=io_uring
+143 rings created; the first three:
+postgres         pid 205185  sq 64    cq 128   flags 0x4000
+postgres         pid 205185  sq 64    cq 128   flags 0x4000
+postgres         pid 205185  sq 64    cq 128   flags 0x4000
+== bt/ops.bt and bt/lat.bt during ucp copying 256 MiB, cold
+
+
+
+@submitted[ucp, WRITE]: 256
+@submitted[ucp, READ]: 256
+@to_io_wq[ucp, WRITE]: 256
+
+
+
+
+@us[WRITE]: 
+[4K, 8K)              17 |@@@                                                 |
+[8K, 16K)              7 |@                                                   |
+[16K, 32K)             0 |                                                    |
+[32K, 64K)           232 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+== bt/ops.bt during 10 s of a cold count(*), io_method=io_uring
+
+
+
+@submitted[postgres, READV]: 1423
+@submitted[postgres, READ]: 6983
+@to_io_wq[postgres, READV]: 1
+@to_io_wq[postgres, READ]: 2
+== quietread pinned to CPU 0
+  @complete[0]: 256
+  @kprobe_io_uring_enter[0]: 32
+  @submit_req[0]: 256
+  @sys_enter_io_uring_enter[0]: 32
+== quietread pinned to CPU 1
+  @complete[1]: 256
+  @kprobe_io_uring_enter[1]: 32
+  @submit_req[1]: 256
+  @sys_enter_io_uring_enter[1]: 32
+== backend 205449 pinned to CPU 1, 142 io_uring fds open
+  sub ms  took us opcode       user_data result path           tid cpu posted by
+   0.000   4648.1 READ        ..81111930 131072 async       205449 1>1 postgres
+   1.105   3659.2 READ        ..811119c0 131072 async       205449 1>1 postgres
+   2.368   3655.8 READV       ..81111780 131072 async       205449 1>1 postgres
+   2.556   4668.7 READ        ..811118a0 131072 async       205449 1>1 postgres
+   3.667   3573.6 READ        ..81111810 131072 async       205449 1>1 postgres
+   4.789   3858.5 READ        ..81111930 131072 async       205449 1>1 postgres
+   4.933   3700.3 READ        ..811119c0 131072 async       205449 1>1 postgres
+   6.141   4044.0 READ        ..81111780 131072 async       205449 1>1 postgres
+   7.344   3921.2 READV       ..81111810 131072 async       205449 1>1 postgres
+   7.505   3774.8 READ        ..811118a0 131072 async       205449 1>1 postgres
+   8.758   3724.5 READ        ..81111930 131072 async       205449 1>1 postgres
+   8.892   3607.8 READ        ..811119c0 131072 async       205449 1>1 postgres
+  10.278   3508.2 READ        ..81111780 131072 async       205449 1>1 postgres
+  11.381   3835.2 READ        ..811118a0 131072 async       205449 1>1 postgres
+
+opcode       path           CQEs    p50 us    p99 us     max us
+READ         async          4092    3897.2    4988.6    13756.7
+READ         io-wq             2    4184.5    5102.4     5102.4
+READV        async           809    3925.0    4968.8     9107.2
+READV        io-wq             1    3792.3    3792.3     3792.3
+CQEs 4904; by CPU 0/1: submitted 0/4904, completed 0/4904
+-- /proc/205449/fdinfo/104 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	2764499
+SqMask:	0x3f
+SqHead:	1
+SqTail:	1
+CachedSqHead:	1
+CqMask:	0x7f
+CqHead:	1
+CqTail:	1
+CachedCqTail:	1
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+-- /proc/205449/fdinfo/4 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	2764399
+SqMask:	0x3f
+SqHead:	10448
+SqTail:	10448
+CachedSqHead:	10448
+CqMask:	0x7f
+CqHead:	10443
+CqTail:	10443
+CachedCqTail:	10443
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+== backend 205696 pinned to CPU 0, 142 io_uring fds open
+  sub ms  took us opcode       user_data result path           tid cpu posted by
+   0.000   3588.4 READV       ..fa9118a0 131072 async       205696 0>0 postgres
+   1.299   3355.1 READ        ..fa911810 131072 async       205696 0>0 postgres
+   1.455   4368.8 READ        ..fa911780 131072 async       205696 0>0 postgres
+   2.645   3192.1 READ        ..fa911930 131072 async       205696 0>0 postgres
+   3.643   3392.9 READ        ..fa9119c0 131072 async       205696 0>0 postgres
+   3.786   4629.4 READ        ..fa9118a0 131072 async       205696 0>0 postgres
+   4.733   3742.7 READV       ..fa911810 131072 async       205696 0>0 postgres
+   5.926   4040.0 READ        ..fa911930 131072 async       205696 0>0 postgres
+   6.045   3934.0 READ        ..fa911780 131072 async       205696 0>0 postgres
+   7.163   4096.6 READ        ..fa9119c0 131072 async       205696 0>0 postgres
+   8.616   3777.7 READ        ..fa911810 131072 async       205696 0>0 postgres
+   8.749   3717.6 READ        ..fa9118a0 131072 async       205696 0>0 postgres
+  10.180   3492.6 READV       ..fa911780 131072 async       205696 0>0 postgres
+  10.301   4691.9 READ        ..fa911930 131072 async       205696 0>0 postgres
+
+opcode       path           CQEs    p50 us    p99 us     max us
+READ         async          4090    3834.1    5027.0    11196.7
+READ         io-wq             2    2016.3    5635.4     5635.4
+READV        async           811    3832.2    4979.3     8056.9
+CQEs 4903; by CPU 0/1: submitted 4903/0, completed 4903/0
+-- /proc/205696/fdinfo/104 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	2763775
+SqMask:	0x3f
+SqHead:	1
+SqTail:	1
+CachedSqHead:	1
+CqMask:	0x7f
+CqHead:	1
+CqTail:	1
+CachedCqTail:	1
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+-- /proc/205696/fdinfo/4 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	2763675
+SqMask:	0x3f
+SqHead:	10353
+SqTail:	10353
+CachedSqHead:	10353
+CqMask:	0x7f
+CqHead:	10348
+CqTail:	10348
+CachedCqTail:	10348
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+== dragonfly 205931: threads and rings
+        1 Proactor0
+        1 Proactor1
+        1 dragonfly
+-- /proc/205931/fdinfo/5
+  SqMask: 0x3ff SqHead: 28 SqTail: 28 CqMask: 0x7ff CqHead: 25 CqTail: 25 SqThread: -1 SqThreadCpu: -1 UserFiles: 0 UserBufs: 0 
+-- /proc/205931/fdinfo/6
+  SqMask: 0x3ff SqHead: 25 SqTail: 25 CqMask: 0x7ff CqHead: 26 CqTail: 26 SqThread: -1 SqThreadCpu: -1 UserFiles: 0 UserBufs: 0 
+== redis-benchmark, no tracing (3 runs)
+  SET: 32528.26 requests per second, p50=1.031 msec
+  GET: 28964.52 requests per second, p50=1.063 msec
+  SET: 27434.84 requests per second, p50=1.095 msec
+  GET: 28465.70 requests per second, p50=1.063 msec
+  SET: 27907.62 requests per second, p50=1.079 msec
+  GET: 27508.42 requests per second, p50=1.087 msec
+== redis-benchmark with uringtl.bt attached
+  SET: 24381.32 requests per second, p50=1.279 msec
+  GET: 24397.68 requests per second, p50=1.271 msec
+  sub ms  took us opcode       user_data result path           tid cpu posted by
+   0.000     11.6 SEND             0x425      5 inline      205944 1>1 Proactor1
+   0.023      4.4 MSG_RING    ..00000000      0 inline      205944 1>1 Proactor1
+   0.078     14.5 SEND             0x438      5 inline      205943 0>0 Proactor0
+   0.155     13.4 SEND             0x425      5 inline      205944 1>1 Proactor1
+   0.187     17.2 MSG_RING    ..00000000      0 inline      205944 1>1 Proactor1
+   0.193     14.0 SEND             0x425      5 inline      205944 1>1 Proactor1
+   0.242     14.5 SEND             0x438      5 inline      205943 0>0 Proactor0
+   0.286     11.4 SEND             0x438      5 inline      205943 0>0 Proactor0
+   0.306      6.1 MSG_RING    ..00000000      0 inline      205943 0>0 Proactor0
+   0.325     25.1 SEND             0x425      5 inline      205944 1>1 Proactor1
+   0.350     13.3 SEND             0x438      5 inline      205943 0>0 Proactor0
+   0.408      6.2 MSG_RING    ..00000000      0 inline      205944 1>1 Proactor1
+   0.497     24.7 MSG_RING    ..00000000      0 inline      205943 0>0 Proactor0
+   0.501     20.5 SEND             0x425      5 inline      205944 1>1 Proactor1
+   0.501     22.1 SEND             0x438      5 inline      205943 0>0 Proactor0
+   0.513     16.9 SEND             0x42d      5 inline      205944 1>1 Proactor1
+
+opcode       path           CQEs    p50 us    p99 us     max us
+MSG_RING     inline        94391       9.7     141.7      472.3
+POLL_ADD     async           208 16394003.3 16407768.3 16408033.5
+POLL_ADD     inline            6       7.8      41.1       41.1
+POLL_REMOVE  inline          101      30.4      37.2       38.3
+RECV         async           101     172.1     300.0      303.3
+SEND         inline       800001      32.4     194.6     2089.1
+CQEs 894808; by CPU 0/1: submitted 406050/488758, completed 406050/488758
+
+######## verifier reruns: the ucp part of strace-sees.sh three more times
+== strace-sees run 1
+== strace -f -c ../target/release/ucp -q 8 -b 64 /home/user/ch14tmp/ch14.dat /home/user/ch14tmp/ch14.copy
+  469 io_uring_enter
+  15 mmap
+  7 close
+  7 brk
+  6 openat
+  546 calls in all
+== strace-sees run 2
+== strace -f -c ../target/release/ucp -q 8 -b 64 /home/user/ch14tmp/ch14.dat /home/user/ch14tmp/ch14.copy
+  379 io_uring_enter
+  15 mmap
+  7 close
+  7 brk
+  6 openat
+  456 calls in all
+== strace-sees run 3
+== strace -f -c ../target/release/ucp -q 8 -b 64 /home/user/ch14tmp/ch14.dat /home/user/ch14tmp/ch14.copy
+  324 io_uring_enter
+  15 mmap
+  7 close
+  7 brk
+  6 openat
+  401 calls in all

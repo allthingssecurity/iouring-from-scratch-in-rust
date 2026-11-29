@@ -1,0 +1,35 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+== io_method = sync, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+pgbench -S run 1: latency average = 0.137 ms tps = 14580.552880 (without initial connection time)  pause Max: 969 us, stalled on I/O 29 ms
+pgbench -S run 2: latency average = 0.138 ms tps = 14509.251312 (without initial connection time)  pause Max: 895 us, stalled on I/O 1 ms
+pgbench -S run 3: latency average = 0.144 ms tps = 13936.260427 (without initial connection time)  pause Max: 1707 us, stalled on I/O 0 ms
+pgbench -S run 4: latency average = 0.138 ms tps = 14485.171075 (without initial connection time)  pause Max: 884 us, stalled on I/O 1 ms
+pgbench -S run 5: latency average = 0.139 ms tps = 14375.433914 (without initial connection time)  pause Max: 695 us, stalled on I/O 0 ms
+count(*) run 1: Time: 680.384 ms pause Max: 156 us
+count(*) run 2: Time: 600.291 ms pause Max: 135 us
+count(*) run 3: Time: 610.044 ms pause Max: 258 us
+count(*) run 4: Time: 611.955 ms pause Max: 296 us
+count(*) run 5: Time: 601.171 ms pause Max: 245 us
+== io_method = worker, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+pgbench -S run 1: latency average = 0.140 ms tps = 14262.613404 (without initial connection time)  pause Max: 440 us, stalled on I/O 0 ms
+pgbench -S run 2: latency average = 0.144 ms tps = 13923.911813 (without initial connection time)  pause Max: 743 us, stalled on I/O 0 ms
+pgbench -S run 3: latency average = 0.144 ms tps = 13859.976521 (without initial connection time)  pause Max: 649 us, stalled on I/O 1 ms
+pgbench -S run 4: latency average = 0.141 ms tps = 14182.992384 (without initial connection time)  pause Max: 357 us, stalled on I/O 0 ms
+pgbench -S run 5: latency average = 0.139 ms tps = 14420.755845 (without initial connection time)  pause Max: 398 us, stalled on I/O 0 ms
+count(*) run 1: Time: 652.715 ms pause Max: 283 us
+count(*) run 2: Time: 638.744 ms pause Max: 151 us
+count(*) run 3: Time: 609.738 ms pause Max: 414 us
+count(*) run 4: Time: 611.733 ms pause Max: 250 us
+count(*) run 5: Time: 626.172 ms pause Max: 204 us
+== io_method = io_uring, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+pgbench -S run 1: latency average = 0.140 ms tps = 14270.638540 (without initial connection time)  pause Max: 846 us, stalled on I/O 0 ms
+pgbench -S run 2: latency average = 0.140 ms tps = 14280.701693 (without initial connection time)  pause Max: 191 us, stalled on I/O 0 ms
+pgbench -S run 3: latency average = 0.140 ms tps = 14327.049018 (without initial connection time)  pause Max: 233 us, stalled on I/O 0 ms
+pgbench -S run 4: latency average = 0.141 ms tps = 14232.281937 (without initial connection time)  pause Max: 1040 us, stalled on I/O 1 ms
+pgbench -S run 5: latency average = 0.138 ms tps = 14446.242541 (without initial connection time)  pause Max: 1623 us, stalled on I/O 1 ms
+count(*) run 1: Time: 654.979 ms pause Max: 148 us
+count(*) run 2: Time: 597.520 ms pause Max: 117 us
+count(*) run 3: Time: 609.855 ms pause Max: 307 us
+count(*) run 4: Time: 599.724 ms pause Max: 171 us
+count(*) run 5: Time: 597.030 ms pause Max: 122 us

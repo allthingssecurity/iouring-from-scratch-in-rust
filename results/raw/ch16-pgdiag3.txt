@@ -1,0 +1,14 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+plan for count(*): Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Index Only Scan using pgbench_accounts_pkey on pgbench_accounts 
+plan for sum(abalance): Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+run 1: tps = 14657.033412, io-wq threads now: 0
+  @submit[READV]: 11
+  @submit[READ]: 17
+  @to_io_wq: 0
+sum(abalance) run 1: Time: 742.005 ms, io-wq threads now: 0
+  @submit[READ]: 1806
+  @submit[READV]: 8304
+  @to_io_wq: 5274
+sum(abalance) under syscall count: Time: 689.430 ms
+  @calls[17]: 3
+  @calls[426]: 9148

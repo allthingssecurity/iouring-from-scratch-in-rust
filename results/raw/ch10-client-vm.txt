@@ -1,0 +1,5 @@
+$ ./client-vm.sh uclient   (from the Mac; tail of the output)
+* soft nofile 65536
+* hard nofile 65536
+redis-benchmark 7.0.15
+memtier_benchmark v=2.5.2 sha=f3ff1793:0 bits=64 libevent=2.1.12-stable openssl=OpenSSL 3.0.13 30 Jan 2024 prometheus=yes

@@ -1,0 +1,7 @@
+[package]
+name = "dropread-monoio"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+monoio = "=0.2.4"

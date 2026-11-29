@@ -1,0 +1,21 @@
+# ch09-copy/copy-bench.sh (session B), on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+# /mnt/fast/ch09/src.dat, 2048 MiB, to /mnt/fast/ch09/out (ext4)
+tool                        returned durable    MB/s  user   sys pause
+ucp -q 8                       12.22   18.69   114.9  0.01  2.23  5004
+ucp -q 8                       12.31   18.80   114.3  0.01  2.24   437
+ucp -q 8                       13.39   18.00   119.3  0.02  8.21  3028
+ucp -q 8 --direct              12.26   12.30   174.7  0.01  0.51   521
+ucp -q 8 --direct              12.27   12.31   174.4  0.01  0.45   183
+ucp -q 8 --direct              12.21   12.24   175.4  0.01  0.45   755
+ucp -q 8 --direct --fixed      12.21   12.27   175.0  0.01  0.36 21411
+ucp -q 8 --direct --fixed      12.28   12.31   174.4  0.01  0.34   291
+ucp -q 8 --direct --fixed      12.31   12.33   174.1  0.01  0.35   196
+ucp -q 32 --direct --fixed     12.43   12.47   172.2  0.01  0.37   144
+ucp -q 32 --direct --fixed     12.31   12.34   174.0  0.01  0.41   207
+ucp -q 32 --direct --fixed     12.27   12.32   174.3  0.02  0.35   287
+ucp -q 8 --nolink              12.23   18.72   114.7  0.01  2.82   195
+ucp -q 8 --nolink              12.26   18.74   114.6  0.01  2.32   269
+ucp -q 8 --nolink              12.23   18.68   115.0  0.01  2.30   181
+ucp -q 8 --splice              12.22   18.58   115.6  0.02  2.07  7971
+ucp -q 8 --splice              12.28   18.65   115.1  0.01  1.98   271
+ucp -q 8 --splice              12.25   18.67   115.0  0.02  2.32   307

@@ -1,0 +1,10 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kernel.io_uring_disabled=0
+kvring-uring-basic on 127.0.0.1:6403: io_uring
+sysctl 0: PING -> PONG
+== kernel.io_uring_disabled=2
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Operation not permitted (os error 1): kernel.io_uring_disabled, or a seccomp profile that answers EPERM (Docker)); one thread per client instead
+sysctl 2: PING -> PONG
+== rootless Podman, default seccomp profile
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Function not implemented (os error 38): kernel without io_uring, or a seccomp profile that answers ENOSYS (Podman)); one thread per client instead
+podman: PING -> PONG

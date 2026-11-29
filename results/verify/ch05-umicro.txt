@@ -1,0 +1,548 @@
+# Chapter 5 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+#
+# Summary
+#   build.sh (whereruns, wrkcount): 4.6 s wall, max RSS 160,964 KB, system
+#     peak 377 MiB, no OOM.
+#   run.sh + bug.sh: run (XFS loop file made by fs-setup.sh), system peak
+#     467 MiB, no OOM. Sections 1 and 2 match results/verify/ch05-uverify1
+#     line for line apart from times, worker TIDs and a few race-dependent
+#     counts (page_ready_callback 16/17 vs 18/16; buffered writes on XFS
+#     finishing inline 2 vs 3 and 16 vs 13; 256 buffered writes on ext4 used
+#     1 worker here, 8 there). Section 3 (fsync, limit 1..256) runs here
+#     (uverify1 had Permission denied there): peak workers follow the limit,
+#     1 2 4 8 16 64 for limits 1..64 and 117/110/132 for 256 (book: 116
+#     to 128), as in the chapter's table.
+#   One real difference: the unbounded io-wq limit is 2559 on the e2-micro
+#     (ulimit -u 2559, kernel.threads-max 5118) against 28082 on uring2.
+#     TEXT EDIT ch05-workers.md 5.5 bullet: adds the e2-micro value.
+#   bug.sh: aread 256 -> 8 bounded workers, limit 2 -> 2, "2 4" -> 2;
+#     changelog lines 110 and 145 as quoted in the chapter.
+#   dbs.sh (PostgreSQL 18.7 and MariaDB 10.11.14 on 1 GB): runs, 4 min
+#     31 s, system peak 572 MiB used, 74 MiB swap, no OOM.
+#     pg.sh warm: 99.9 tps, 9,638 reads, 2,843 to io-wq (29%), 28 workers
+#       in 6 backends. Book (e2-standard-2): 4,901 tps, 70% to io-wq.
+#     pg.sh cold: 176.8 tps, 43,698 reads, 7,869 to io-wq (18%), 24 workers.
+#     Diagnosis (ch05-diag, ch05-fincore): pg.sh warm again, 123.2 tps,
+#       17,068 reads, 3,032 to io-wq (18%), 46 workers in 6 backends, worst
+#       cyclictest pause 541 us (not throttled). After a warming scan 271 of
+#       the database's 322 MB were in the page cache (mincore): on 1 GB the
+#       "warm" case is partly cold.
+#     TEXT EDIT ch05-workers.md 5.8 (after the PostgreSQL table): one
+#       paragraph with these e2-micro numbers.
+#     maria.sh O_DIRECT: 2,133 WRITEVs, none to io-wq, 1 iou-wrk (matches
+#       the chapter's "six of seven runs" note); fsync: all 2,747 WRITEVs to
+#       io-wq, 7 iou-wrk, as in the chapter. Every to_iowq line "bounded".
+# Verdict: PASS (the 70% warm-cache figure needs the e2-standard-2; noted
+#   in the chapter)
+#
+################ ch05-build (~/umv/ch05-build.log on umicro)
+start 2026-11-28T14:01:06Z
+oom lines in kernel log before: 0
+-rwxrwxr-x 2 user user 535984 Nov 28 14:01 ../target/release/whereruns
+-rwxrwxr-x 2 user user 598128 Nov 28 14:01 ../target/release/wrkcount
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch05-workers && ./build.sh"
+	User time (seconds): 2.74
+	System time (seconds): 0.31
+	Percent of CPU this job got: 66%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.63
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 160964
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 177
+	Minor (reclaiming a frame) page faults: 50316
+	Voluntary context switches: 702
+	Involuntary context switches: 338
+	Swaps: 0
+	File system inputs: 90592
+	File system outputs: 3056
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:01:10Z
+system peak: 377 MiB used (MemTotal-MemAvailable), 36 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch05-run (~/umv/ch05-run.log on umicro)
+start 2026-11-28T14:01:31Z
+oom lines in kernel log before: 0
+## 1. Where each request ran (paths.bt), ext4 = /var/tmp
+=== cached
+cached: 16 SQEs, 16 CQEs ready when submit returned (108.816µs), all done after 110.998µs
+results (value x count): {4096: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+=== cold
+cold: 16 SQEs, 0 CQEs ready when submit returned (178.746µs), all done after 4.147731ms
+results (value x count): {4096: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 16
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+=== direct
+direct: 16 SQEs, 0 CQEs ready when submit returned (136.467µs), all done after 1.502437ms
+results (value x count): {4096: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+=== async
+async: 16 SQEs, 0 CQEs ready when submit returned (105.177µs), all done after 269.433µs
+results (value x count): {4096: 16}
+threads now: 1 x iou-wrk-20548, 1 x whereruns
+@completed_by[iou-wrk-20548]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[READ, normal, bounded]: 16
+=== write
+write: 16 SQEs, 0 CQEs ready when submit returned (84.231µs), all done after 1.05503ms
+results (value x count): {65536: 16}
+threads now: 1 x iou-wrk-20563, 1 x whereruns
+@completed_by[iou-wrk-20563]: 16
+@page_ready_callback: 0
+@submitted[WRITE]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[WRITE, hashed, bounded]: 16
+=== fsync
+fsync: 1 SQEs, 0 CQEs ready when submit returned (59.407µs), all done after 3.523822ms
+results (value x count): {0: 1}
+threads now: 1 x iou-wrk-20580, 1 x whereruns
+@completed_by[iou-wrk-20580]: 1
+@page_ready_callback: 0
+@submitted[FSYNC]: 1
+@task_work_items_run[whereruns]: 1
+@to_iowq[FSYNC, normal, bounded]: 1
+=== pipe
+after 5 ms: 1 x whereruns
+pipe: 1 SQEs, 0 CQEs ready when submit returned (16.921µs), all done after 5.40916ms
+results (value x count): {6: 1}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 1
+@page_ready_callback: 0
+@poll_armed[READ]: 1
+@submitted[READ]: 1
+@task_work[READ, whereruns]: 1
+@task_work_items_run[whereruns]: 1
+=== socket
+after 5 ms: 1 x whereruns
+socket: 1 SQEs, 0 CQEs ready when submit returned (19.147µs), all done after 5.355772ms
+results (value x count): {4: 1}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 1
+@page_ready_callback: 0
+@poll_armed[RECV]: 1
+@submitted[RECV]: 1
+@task_work[RECV, whereruns]: 1
+@task_work_items_run[whereruns]: 1
+=== sockasync
+after 5 ms: 1 x iou-wrk-20627, 1 x whereruns
+sockasync: 1 SQEs, 0 CQEs ready when submit returned (71.964µs), all done after 5.659424ms
+results (value x count): {4: 1}
+threads now: 1 x iou-wrk-20627, 1 x whereruns
+@completed_by[iou-wrk-20627]: 1
+@page_ready_callback: 0
+@poll_armed[RECV]: 1
+@submitted[RECV]: 1
+@task_work[RECV, whereruns]: 1
+@task_work_items_run[whereruns]: 2
+@to_iowq[RECV, normal, unbound]: 2
+=== cached in /dev/shm
+cached: 16 SQEs, 0 CQEs ready when submit returned (107.25µs), all done after 291.02µs
+results (value x count): {4096: 16}
+threads now: 1 x iou-wrk-20644, 1 x whereruns
+@completed_by[iou-wrk-20644]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[READ, normal, bounded]: 16
+=== cold in /dev/shm
+cold: 16 SQEs, 0 CQEs ready when submit returned (158.366µs), all done after 301.748µs
+results (value x count): {4096: 16}
+threads now: 1 x iou-wrk-20659, 1 x whereruns
+@completed_by[iou-wrk-20659]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[READ, normal, bounded]: 16
+=== write in /dev/shm
+write: 16 SQEs, 0 CQEs ready when submit returned (93.503µs), all done after 1.537169ms
+results (value x count): {65536: 16}
+threads now: 1 x iou-wrk-20676, 1 x whereruns
+@completed_by[iou-wrk-20676]: 16
+@page_ready_callback: 0
+@submitted[WRITE]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[WRITE, hashed, bounded]: 16
+=== write in /dev/shm
+write: 16 SQEs, 0 CQEs ready when submit returned (98.73µs), all done after 1.496142ms
+results (value x count): {65536: 16}
+threads now: 1 x iou-wrk-20693, 1 x whereruns
+@completed_by[iou-wrk-20693]: 16
+@page_ready_callback: 0
+@submitted[WRITE]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[WRITE, hashed, bounded]: 16
+=== cached in /mnt/ch05xfs
+cached: 16 SQEs, 16 CQEs ready when submit returned (123.069µs), all done after 125.363µs
+results (value x count): {4096: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+=== cold in /mnt/ch05xfs
+cold: 16 SQEs, 0 CQEs ready when submit returned (152.504µs), all done after 345.931µs
+results (value x count): {4096: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 17
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+=== write in /mnt/ch05xfs
+write: 16 SQEs, 2 CQEs ready when submit returned (360.563µs), all done after 1.262418ms
+results (value x count): {65536: 16}
+threads now: 1 x iou-wrk-20740, 1 x whereruns
+@completed_by[whereruns]: 2
+@completed_by[iou-wrk-20740]: 14
+@page_ready_callback: 0
+@submitted[WRITE]: 16
+@task_work_items_run[whereruns]: 14
+@to_iowq[WRITE, hashed, bounded]: 14
+=== write in /mnt/ch05xfs
+write: 16 SQEs, 16 CQEs ready when submit returned (699.505µs), all done after 702.096µs
+results (value x count): {65536: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 0
+@submitted[WRITE]: 16
+## 2. Workers for 256 requests in flight (wrkwhy.bt)
+=== wrkcount write 256 256 65536 /var/tmp
+write x256 over 256 files, 65536 B each; io-wq limits bounded 8, unbounded 2559
+  20.6 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+@queued[WRITE, bounded]: 256
+@worker_created: 1
+@worker_went_to_sleep: 1
+=== wrkcount write 256 256 65536 /mnt/ch05xfs
+write x256 over 256 files, 65536 B each; io-wq limits bounded 8, unbounded 2559
+  12.9 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+@queued[WRITE, bounded]: 256
+@worker_created: 1
+@worker_went_to_sleep: 1
+=== wrkcount write 256 256 65536 /dev/shm
+write x256 over 256 files, 65536 B each; io-wq limits bounded 8, unbounded 2559
+  51.1 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+@queued[WRITE, bounded]: 256
+@worker_created: 1
+@worker_went_to_sleep: 1
+=== wrkcount write 256 1 65536 /var/tmp
+write x256 over 1 files, 65536 B each; io-wq limits bounded 8, unbounded 2559
+  13.8 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+@queued[WRITE, bounded]: 256
+@worker_created: 1
+@worker_went_to_sleep: 1
+=== wrkcount write 256 1 65536 /mnt/ch05xfs
+write x256 over 1 files, 65536 B each; io-wq limits bounded 8, unbounded 2559
+  14.9 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+@queued[WRITE, bounded]: 256
+@worker_created: 1
+@worker_went_to_sleep: 1
+=== wrkcount fsync 256 256 4096 /var/tmp
+fsync x256 over 256 files, 4096 B each; io-wq limits bounded 8, unbounded 2559
+  123.3 ms, errors 0, iou-wrk threads: peak 8, distinct 8
+@queued[FSYNC, bounded]: 256
+@worker_created: 8
+@worker_went_to_sleep: 900
+=== wrkcount recv 256 1 64 /var/tmp
+recv x256 over 1 files, 64 B each; io-wq limits bounded 8, unbounded 2559
+  105.6 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+@queued[RECV, unbound]: 512
+@worker_created: 2
+@worker_went_to_sleep: 224
+## 3. Limit the bounded workers: 256 fsyncs on ext4, 3 runs each
+  633.6 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+  cyclictest max pause: 325 us
+  903.6 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+  cyclictest max pause: 159 us
+  715.7 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+  cyclictest max pause: 409 us
+  395.0 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+  cyclictest max pause: 250 us
+  356.2 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+  cyclictest max pause: 286 us
+  400.5 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+  cyclictest max pause: 231 us
+  193.5 ms, errors 0, iou-wrk threads: peak 4, distinct 4
+  cyclictest max pause: 192 us
+  202.3 ms, errors 0, iou-wrk threads: peak 4, distinct 4
+  cyclictest max pause: 248 us
+  212.8 ms, errors 0, iou-wrk threads: peak 4, distinct 4
+  cyclictest max pause: 182 us
+  112.8 ms, errors 0, iou-wrk threads: peak 8, distinct 8
+  cyclictest max pause: 650 us
+  117.9 ms, errors 0, iou-wrk threads: peak 8, distinct 8
+  cyclictest max pause: 135 us
+  116.2 ms, errors 0, iou-wrk threads: peak 8, distinct 8
+  cyclictest max pause: 131 us
+  71.0 ms, errors 0, iou-wrk threads: peak 16, distinct 16
+  cyclictest max pause: 139 us
+  66.5 ms, errors 0, iou-wrk threads: peak 16, distinct 16
+  cyclictest max pause: 170 us
+  72.4 ms, errors 0, iou-wrk threads: peak 16, distinct 16
+  cyclictest max pause: 329 us
+  26.8 ms, errors 0, iou-wrk threads: peak 64, distinct 64
+  cyclictest max pause: 341 us
+  29.0 ms, errors 0, iou-wrk threads: peak 64, distinct 64
+  cyclictest max pause: 138 us
+  24.9 ms, errors 0, iou-wrk threads: peak 64, distinct 64
+  cyclictest max pause: 157 us
+  24.3 ms, errors 0, iou-wrk threads: peak 117, distinct 117
+  cyclictest max pause: 254 us
+  28.6 ms, errors 0, iou-wrk threads: peak 110, distinct 110
+  cyclictest max pause: 218 us
+  22.4 ms, errors 0, iou-wrk threads: peak 132, distinct 132
+  cyclictest max pause: 331 us
+#### bug.sh
+=== wrkcount aread 256 1 4096 /var/tmp 
+aread x256 over 1 files, 4096 B each; io-wq limits bounded 8, unbounded 2559
+  183.4 ms, errors 0, iou-wrk threads: peak 8, distinct 8
+@queued[READ, bounded]: 256
+@worker_created: 8
+@worker_went_to_sleep: 264
+=== wrkcount aread 256 1 4096 /var/tmp 2
+aread x256 over 1 files, 4096 B each; io-wq limits bounded 8, unbounded 2559 (set to 2, 0; 0 = unchanged)
+  290.8 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+@queued[READ, bounded]: 256
+@worker_created: 2
+@worker_went_to_sleep: 258
+=== wrkcount aread 256 1 4096 /var/tmp 2 4
+aread x256 over 1 files, 4096 B each; io-wq limits bounded 8, unbounded 2559 (set to 2, 4; 0 = unchanged)
+  299.8 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+@queued[READ, bounded]: 256
+@worker_created: 2
+@worker_went_to_sleep: 258
+=== the same reads without IOSQE_ASYNC: whereruns cold, for comparison
+cold: 16 SQEs, 0 CQEs ready when submit returned (132.089µs), all done after 49.428896ms
+=== is the fix (98bc044d5a53 upstream) in this kernel's changelog?
+110:    - io_uring: look up the file before queueing to io-wq
+145:    - Upstream stable to v6.18.60, v7.2.14
+58056:    - io_uring: look up the file before queueing to io-wq
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch05-workers && ./run.sh; echo \#\#\#\# bug.sh; ./bug.sh"
+	User time (seconds): 20.96
+	System time (seconds): 39.80
+	Percent of CPU this job got: 53%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:54.02
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 131736
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 78
+	Minor (reclaiming a frame) page faults: 852875
+	Voluntary context switches: 87852
+	Involuntary context switches: 2875
+	Swaps: 0
+	File system inputs: 83910
+	File system outputs: 281440
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:03:25Z
+system peak: 467 MiB used (MemTotal-MemAvailable), 36 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch05-dbs (~/umv/ch05-dbs.log on umicro)
+start 2026-11-28T14:04:32Z
+oom lines in kernel log before: 0
+## PostgreSQL, warm page cache
+io_uring
+done in 10.27 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 5.14 s, vacuum 2.23 s, primary keys 2.89 s).
+307 MB
+latency average = 40.021 ms
+tps = 99.948028 (without initial connection time)
+seq scans finished by one client: 3
+seq scans finished by one client: 3
+most iou-wrk threads at once: 28 workers, owned by 6 backends
+@cqe_written_by[postgres, io-wq worker]: 2843
+@cqe_written_by[postgres, its own thread]: 6795
+@submitted[postgres, READ]: 4183
+@submitted[postgres, READV]: 5455
+@to_iowq[postgres, READ, bounded]: 1076
+@to_iowq[postgres, READV, bounded]: 1767
+Cluster is not running.
+## PostgreSQL, cold page cache
+io_uring
+307 MB
+latency average = 22.630 ms
+tps = 176.759750 (without initial connection time)
+seq scans finished by one client: 12
+seq scans finished by one client: 12
+most iou-wrk threads at once: 24 workers, owned by 6 backends
+@cqe_written_by[postgres, io-wq worker]: 8024
+@cqe_written_by[postgres, its own thread]: 36435
+@submitted[postgres, READ]: 18047
+@submitted[postgres, READV]: 25651
+@to_iowq[postgres, READ, bounded]: 2936
+@to_iowq[postgres, READV, bounded]: 4933
+Cluster is not running.
+## MariaDB, innodb_flush_method=O_DIRECT
+2026-11-28 14:05:57 0 [Note] InnoDB: Using io_uring
+10.11.14-MariaDB-0ubuntu0.24.04.1	O_DIRECT	1
+198 MiB
+threads of mariadbd: 24; most iou-wrk: 1
+    PID     TID COMMAND
+  24372   24476 iou-wrk-24428
+Innodb_data_reads	8000
+Innodb_data_writes	20797
+Questions	12478
+@cqe_written_by[mariadbd, its own thread]: 2129
+@submitted[mariadbd, WRITEV]: 2133
+## MariaDB, innodb_flush_method=fsync
+2026-11-28 14:07:46 0 [Note] InnoDB: Using io_uring
+10.11.14-MariaDB-0ubuntu0.24.04.1	fsync	1
+238 MiB
+threads of mariadbd: 29; most iou-wrk: 7
+    PID     TID COMMAND
+  26140   26213 iou-wrk-26148
+  26140   26214 iou-wrk-26154
+  26140   26223 iou-wrk-26153
+Innodb_data_reads	33840
+Innodb_data_writes	17351
+Questions	14816
+@cqe_written_by[mariadbd, io-wq worker]: 2747
+@submitted[mariadbd, WRITEV]: 2747
+@to_iowq[mariadbd, WRITEV, bounded]: 2747
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch05-workers && ./dbs.sh"
+	User time (seconds): 35.55
+	System time (seconds): 62.51
+	Percent of CPU this job got: 36%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:30.83
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 131968
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 976
+	Minor (reclaiming a frame) page faults: 459483
+	Voluntary context switches: 35799
+	Involuntary context switches: 20871
+	Swaps: 0
+	File system inputs: 474136
+	File system outputs: 168
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:09:03Z
+system peak: 572 MiB used (MemTotal-MemAvailable), 74 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch05-diag (~/umv/ch05-diag.log on umicro)
+start 2026-11-28T14:10:12Z
+oom lines in kernel log before: 0
+page cache after one warming scan: 0 of 0 MB
+               total        used        free      shared  buff/cache   available
+Mem:             953         367         143           0         556         586
+io_uring
+307 MB
+latency average = 32.456 ms
+tps = 123.243550 (without initial connection time)
+seq scans finished by one client: 5
+seq scans finished by one client: 5
+most iou-wrk threads at once: 46 workers, owned by 6 backends
+@cqe_written_by[postgres, io-wq worker]: 3032
+@cqe_written_by[postgres, its own thread]: 14036
+@submitted[postgres, READ]: 7320
+@submitted[postgres, READV]: 9748
+@to_iowq[postgres, READ, bounded]: 1140
+@to_iowq[postgres, READV, bounded]: 1892
+Cluster is not running.
+cyclictest worst pause during pg.sh warm: Max:     541
+cpu  28487 742 21956 321677 42705 0 3475 119 0 0
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/c05diag.sh"
+	User time (seconds): 3.48
+	System time (seconds): 4.21
+	Percent of CPU this job got: 18%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:42.23
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 131216
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 379
+	Minor (reclaiming a frame) page faults: 167054
+	Voluntary context switches: 42893
+	Involuntary context switches: 5700
+	Swaps: 0
+	File system inputs: 178744
+	File system outputs: 40
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:10:54Z
+system peak: 586 MiB used (MemTotal-MemAvailable), 68 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch05-fincore (~/umv/ch05-fincore.log on umicro)
+start 2026-11-28T14:13:19Z
+oom lines in kernel log before: 0
+before: 133 of 322 MB in the page cache
+after warming scan 1: 271 of 322 MB in the page cache
+after warming scan 2: 271 of 322 MB in the page cache
+after restart: 271 of 322 MB in the page cache
+               total        used        free      shared  buff/cache   available
+Mem:             953         369         191          16         518         584
+128MB
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/c05fc.sh"
+	User time (seconds): 0.46
+	System time (seconds): 0.28
+	Percent of CPU this job got: 9%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.01
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 11488
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 27313
+	Voluntary context switches: 264
+	Involuntary context switches: 63
+	Swaps: 0
+	File system inputs: 544
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:13:27Z
+system peak: 370 MiB used (MemTotal-MemAvailable), 68 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

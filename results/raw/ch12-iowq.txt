@@ -1,0 +1,11 @@
+# code/ch12-commit/iowq.sh $HOME on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28; $HOME = 30 GB pd-standard boot disk, /mnt/fast = 50 GB pd-balanced, both ext4
+SET: 6633.50 requests per second, p50=4.695 msec
+commits 1249 records 20000
+Attaching 2 probes...
+
+
+@submitted[3]: 1249
+@submitted[23]: 1249
+@to_iowq[23]: 1249
+Terminated
+exit 0

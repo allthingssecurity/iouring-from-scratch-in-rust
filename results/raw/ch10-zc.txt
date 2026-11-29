@@ -1,0 +1,109 @@
+== zc on uring4.us-central1-a.c.my-project.internal, 7.0.0-1018-gcp, 2026-11-28T08:41:58Z
+plain d=64 run=1 SET rps=72687.62 p50=0.391
+plain d=64 run=1 GET rps=72687.62 p50=0.391
+plain d=64 run=1 server_cpu_us_per_req=16.64 cyclictest_max_us=377 zc_notifs=0 zc_copied=0 client_cpu_busy 98% c0=98% c1=98%
+plain d=64 run=2 SET rps=72674.41 p50=0.391
+plain d=64 run=2 GET rps=72674.41 p50=0.391
+plain d=64 run=2 server_cpu_us_per_req=16.31 cyclictest_max_us=224 zc_notifs=0 zc_copied=0 client_cpu_busy 98% c0=98% c1=98%
+plain d=64 run=3 SET rps=72674.41 p50=0.391
+plain d=64 run=3 GET rps=72687.62 p50=0.391
+plain d=64 run=3 server_cpu_us_per_req=16.85 cyclictest_max_us=236 zc_notifs=0 zc_copied=0 client_cpu_busy 98% c0=97% c1=99%
+plain d=4096 run=1 SET rps=47014.57 p50=0.839
+plain d=4096 run=1 GET rps=57077.62 p50=0.487
+plain d=4096 run=1 server_cpu_us_per_req=27.85 cyclictest_max_us=462 zc_notifs=0 zc_copied=0 client_cpu_busy 87% c0=88% c1=86%
+plain d=4096 run=2 SET rps=49975.02 p50=0.679
+plain d=4096 run=2 GET rps=57093.92 p50=0.487
+plain d=4096 run=2 server_cpu_us_per_req=26.18 cyclictest_max_us=717 zc_notifs=0 zc_copied=0 client_cpu_busy 92% c0=89% c1=95%
+plain d=4096 run=3 SET rps=53290.70 p50=0.671
+plain d=4096 run=3 GET rps=57110.22 p50=0.479
+plain d=4096 run=3 server_cpu_us_per_req=26.48 cyclictest_max_us=928 zc_notifs=0 zc_copied=0 client_cpu_busy 93% c0=93% c1=92%
+plain d=16384 run=1 SET rps=19960.08 p50=2.167
+plain d=16384 run=1 GET rps=44404.97 p50=0.647
+plain d=16384 run=1 server_cpu_us_per_req=48.85 cyclictest_max_us=825 zc_notifs=0 zc_copied=0 client_cpu_busy 61% c0=61% c1=62%
+plain d=16384 run=2 SET rps=26631.16 p50=1.567
+plain d=16384 run=2 GET rps=44404.97 p50=0.727
+plain d=16384 run=2 server_cpu_us_per_req=42.55 cyclictest_max_us=514 zc_notifs=0 zc_copied=0 client_cpu_busy 73% c0=75% c1=71%
+plain d=16384 run=3 SET rps=26624.07 p50=1.607
+plain d=16384 run=3 GET rps=44424.70 p50=0.719
+plain d=16384 run=3 server_cpu_us_per_req=42.15 cyclictest_max_us=517 zc_notifs=0 zc_copied=0 client_cpu_busy 72% c0=70% c1=75%
+plain d=65536 run=1 SET rps=5912.79 p50=8.055
+plain d=65536 run=1 GET rps=22844.09 p50=1.535
+plain d=65536 run=1 server_cpu_us_per_req=130.12 cyclictest_max_us=1671 zc_notifs=0 zc_copied=0 client_cpu_busy 36% c0=37% c1=36%
+plain d=65536 run=2 SET rps=7259.53 p50=6.335
+plain d=65536 run=2 GET rps=22831.05 p50=1.479
+plain d=65536 run=2 server_cpu_us_per_req=108.38 cyclictest_max_us=1314 zc_notifs=0 zc_copied=0 client_cpu_busy 44% c0=45% c1=42%
+plain d=65536 run=3 SET rps=7256.89 p50=6.335
+plain d=65536 run=3 GET rps=22844.09 p50=1.495
+plain d=65536 run=3 server_cpu_us_per_req=109.25 cyclictest_max_us=1046 zc_notifs=0 zc_copied=0 client_cpu_busy 44% c0=45% c1=43%
+--zc d=64 run=1 SET rps=72674.41 p50=0.383
+--zc d=64 run=1 GET rps=72674.41 p50=0.391
+--zc d=64 run=1 server_cpu_us_per_req=17.30 cyclictest_max_us=374 zc_notifs=800001 zc_copied=0 client_cpu_busy 98% c0=100% c1=96%
+--zc d=64 run=2 SET rps=72687.62 p50=0.391
+--zc d=64 run=2 GET rps=72687.62 p50=0.391
+--zc d=64 run=2 server_cpu_us_per_req=17.21 cyclictest_max_us=329 zc_notifs=800001 zc_copied=0 client_cpu_busy 98% c0=96% c1=100%
+--zc d=64 run=3 SET rps=72674.41 p50=0.391
+--zc d=64 run=3 GET rps=72687.62 p50=0.391
+--zc d=64 run=3 server_cpu_us_per_req=17.31 cyclictest_max_us=308 zc_notifs=800001 zc_copied=0 client_cpu_busy 98% c0=98% c1=98%
+--zc d=4096 run=1 SET rps=53290.70 p50=0.687
+--zc d=4096 run=1 GET rps=57110.22 p50=0.487
+--zc d=4096 run=1 server_cpu_us_per_req=27.52 cyclictest_max_us=1450 zc_notifs=400001 zc_copied=0 client_cpu_busy 93% c0=92% c1=94%
+--zc d=4096 run=2 SET rps=53290.70 p50=0.679
+--zc d=4096 run=2 GET rps=57093.92 p50=0.487
+--zc d=4096 run=2 server_cpu_us_per_req=27.45 cyclictest_max_us=526 zc_notifs=400001 zc_copied=0 client_cpu_busy 93% c0=94% c1=91%
+--zc d=4096 run=3 SET rps=53290.70 p50=0.679
+--zc d=4096 run=3 GET rps=57093.92 p50=0.487
+--zc d=4096 run=3 server_cpu_us_per_req=27.57 cyclictest_max_us=563 zc_notifs=400001 zc_copied=0 client_cpu_busy 93% c0=92% c1=94%
+--zc d=16384 run=1 SET rps=26624.07 p50=1.607
+--zc d=16384 run=1 GET rps=44404.97 p50=0.727
+--zc d=16384 run=1 server_cpu_us_per_req=43.15 cyclictest_max_us=328 zc_notifs=200001 zc_copied=0 client_cpu_busy 74% c0=75% c1=72%
+--zc d=16384 run=2 SET rps=26638.25 p50=1.615
+--zc d=16384 run=2 GET rps=44424.70 p50=0.663
+--zc d=16384 run=2 server_cpu_us_per_req=42.90 cyclictest_max_us=413 zc_notifs=200001 zc_copied=0 client_cpu_busy 73% c0=70% c1=75%
+--zc d=16384 run=3 SET rps=26624.07 p50=1.599
+--zc d=16384 run=3 GET rps=44404.97 p50=0.583
+--zc d=16384 run=3 server_cpu_us_per_req=42.90 cyclictest_max_us=551 zc_notifs=200001 zc_copied=0 client_cpu_busy 73% c0=71% c1=76%
+--zc d=65536 run=1 SET rps=7260.85 p50=6.375
+--zc d=65536 run=1 GET rps=22844.09 p50=1.551
+--zc d=65536 run=1 server_cpu_us_per_req=110.00 cyclictest_max_us=857 zc_notifs=80001 zc_copied=0 client_cpu_busy 46% c0=43% c1=49%
+--zc d=65536 run=2 SET rps=5913.66 p50=6.703
+--zc d=65536 run=2 GET rps=19980.02 p50=1.343
+--zc d=65536 run=2 server_cpu_us_per_req=136.50 cyclictest_max_us=2398 zc_notifs=80001 zc_copied=0 client_cpu_busy 38% c0=38% c1=38%
+--zc d=65536 run=3 SET rps=3893.70 p50=10.263
+--zc d=65536 run=3 GET rps=22831.05 p50=1.543
+--zc d=65536 run=3 server_cpu_us_per_req=172.12 cyclictest_max_us=3600 zc_notifs=80001 zc_copied=0 client_cpu_busy 27% c0=27% c1=26%
+--zc-fixed d=64 run=1 SET rps=72661.22 p50=0.391
+--zc-fixed d=64 run=1 GET rps=72674.41 p50=0.399
+--zc-fixed d=64 run=1 server_cpu_us_per_req=17.06 cyclictest_max_us=208 zc_notifs=800001 zc_copied=0 client_cpu_busy 99% c0=99% c1=98%
+--zc-fixed d=64 run=2 SET rps=69516.86 p50=0.399
+--zc-fixed d=64 run=2 GET rps=72687.62 p50=0.399
+--zc-fixed d=64 run=2 server_cpu_us_per_req=17.10 cyclictest_max_us=208 zc_notifs=800001 zc_copied=0 client_cpu_busy 98% c0=97% c1=100%
+--zc-fixed d=64 run=3 SET rps=72674.41 p50=0.399
+--zc-fixed d=64 run=3 GET rps=72674.41 p50=0.399
+--zc-fixed d=64 run=3 server_cpu_us_per_req=16.84 cyclictest_max_us=688 zc_notifs=800001 zc_copied=0 client_cpu_busy 99% c0=99% c1=99%
+--zc-fixed d=4096 run=1 SET rps=49962.53 p50=0.671
+--zc-fixed d=4096 run=1 GET rps=57077.62 p50=0.503
+--zc-fixed d=4096 run=1 server_cpu_us_per_req=27.48 cyclictest_max_us=603 zc_notifs=400001 zc_copied=0 client_cpu_busy 94% c0=92% c1=95%
+--zc-fixed d=4096 run=2 SET rps=53290.70 p50=0.663
+--zc-fixed d=4096 run=2 GET rps=57093.92 p50=0.503
+--zc-fixed d=4096 run=2 server_cpu_us_per_req=27.23 cyclictest_max_us=581 zc_notifs=400001 zc_copied=0 client_cpu_busy 95% c0=95% c1=95%
+--zc-fixed d=4096 run=3 SET rps=49950.05 p50=0.679
+--zc-fixed d=4096 run=3 GET rps=57110.22 p50=0.503
+--zc-fixed d=4096 run=3 server_cpu_us_per_req=27.43 cyclictest_max_us=5211 zc_notifs=400001 zc_copied=0 client_cpu_busy 94% c0=93% c1=95%
+--zc-fixed d=16384 run=1 SET rps=22192.63 p50=1.807
+--zc-fixed d=16384 run=1 GET rps=44404.97 p50=0.551
+--zc-fixed d=16384 run=1 server_cpu_us_per_req=48.40 cyclictest_max_us=718 zc_notifs=200001 zc_copied=0 client_cpu_busy 69% c0=66% c1=71%
+--zc-fixed d=16384 run=2 SET rps=26645.35 p50=1.543
+--zc-fixed d=16384 run=2 GET rps=44404.97 p50=0.551
+--zc-fixed d=16384 run=2 server_cpu_us_per_req=41.90 cyclictest_max_us=198 zc_notifs=200001 zc_copied=0 client_cpu_busy 78% c0=78% c1=78%
+--zc-fixed d=16384 run=3 SET rps=26624.07 p50=1.543
+--zc-fixed d=16384 run=3 GET rps=44385.27 p50=0.575
+--zc-fixed d=16384 run=3 server_cpu_us_per_req=40.90 cyclictest_max_us=367 zc_notifs=200001 zc_copied=0 client_cpu_busy 78% c0=80% c1=77%
+--zc-fixed d=65536 run=1 SET rps=7256.89 p50=6.407
+--zc-fixed d=65536 run=1 GET rps=22844.09 p50=1.559
+--zc-fixed d=65536 run=1 server_cpu_us_per_req=114.62 cyclictest_max_us=606 zc_notifs=80001 zc_copied=0 client_cpu_busy 46% c0=46% c1=46%
+--zc-fixed d=65536 run=2 SET rps=7262.16 p50=6.375
+--zc-fixed d=65536 run=2 GET rps=22844.09 p50=1.479
+--zc-fixed d=65536 run=2 server_cpu_us_per_req=108.12 cyclictest_max_us=686 zc_notifs=80001 zc_copied=0 client_cpu_busy 49% c0=46% c1=51%
+--zc-fixed d=65536 run=3 SET rps=7262.16 p50=6.399
+--zc-fixed d=65536 run=3 GET rps=22831.05 p50=1.575
+--zc-fixed d=65536 run=3 server_cpu_us_per_req=108.38 cyclictest_max_us=1041 zc_notifs=80001 zc_copied=0 client_cpu_busy 48% c0=46% c1=50%

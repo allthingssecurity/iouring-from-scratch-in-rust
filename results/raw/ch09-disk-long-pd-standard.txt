@@ -1,0 +1,7 @@
+# ch09-copy/disk-long.sh on uring4 (e2-standard-2), fio 3.36 io_uring engine, O_DIRECT, 2026-11-28
+# /home/user/ch09data, 120 s per test, values per 10 s interval
+seqread      MB/s  127 126 126 125 126 126 125 126 125 126 125 126  (max pause 470 us)
+randread1    IOPS  53 42 39 39 36 37 38 39 37 39 39 40  (max pause 1325 us)
+randread32   IOPS  163 149 152 151 150 149 148 151 151 151 151 151  (max pause 384 us)
+randwrite32  IOPS  319 304 301 301 302 302 303 302 304 302 302 302  (max pause 806 us)
+seqwrite     MB/s  128 126 126 126 126 126 126 126 126 126 125 126  (max pause 789 us)

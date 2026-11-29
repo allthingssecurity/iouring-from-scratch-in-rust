@@ -1,0 +1,24 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== smallio read /var/tmp/ch16-256m.bin 20000
+read 4096 B x 20000 on /var/tmp/ch16-256m.bin
+  plain                 2045 ns/op   io-wq threads: 0
+  io_uring QD1          2450 ns/op   io-wq threads: 0
+  io_uring 32/enter     1395 ns/op   io-wq threads: 0
+@submitted: 40000
+@to_io_wq: 0
+== smallio write /var/tmp/ch16-small.out 20000
+write 64 B x 20000 on /var/tmp/ch16-small.out
+  plain                 1383 ns/op   io-wq threads: 0
+  io_uring QD1         22220 ns/op   io-wq threads: 1
+  io_uring 32/enter     2419 ns/op   io-wq threads: 1
+@submitted: 40000
+@to_io_wq: 40000
+== smallio write /dev/shm/ch16-small.out 20000
+write 64 B x 20000 on /dev/shm/ch16-small.out
+  plain                 1223 ns/op   io-wq threads: 0
+  io_uring QD1         22855 ns/op   io-wq threads: 1
+  io_uring 32/enter     1638 ns/op   io-wq threads: 1
+@submitted: 40000
+@to_io_wq: 40000
+rm: cannot remove '/var/tmp/ch16-small.out': Operation not permitted
+rm: cannot remove '/dev/shm/ch16-small.out': Operation not permitted

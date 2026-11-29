@@ -1,0 +1,23 @@
+# ch09-copy/pg-scan.sh on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), PostgreSQL 18.7, PGDATA on /mnt/fast (100 GB pd-balanced, ext4), one session, 2026-11-28
+# 2 vCPUs, 7 GB RAM, big = 3907 MB
+io_method=sync                           run 1: 7500000 rows  26.75 s  153.2 MB/s, max pause 2848 us
+io_method=sync                           run 2: 7500000 rows  24.46 s  167.5 MB/s, max pause 816 us
+io_method=sync                           run 3: 7500000 rows  24.35 s  168.2 MB/s, max pause 6457 us
+io_method=worker                         run 1: 7500000 rows  24.39 s  167.9 MB/s, max pause 201 us
+io_method=worker                         run 2: 7500000 rows  24.33 s  168.4 MB/s, max pause 7137 us
+io_method=worker                         run 3: 7500000 rows  24.28 s  168.7 MB/s, max pause 238 us
+io_method=io_uring                       run 1: 7500000 rows  24.29 s  168.7 MB/s, max pause 7031 us
+io_method=io_uring                       run 2: 7500000 rows  24.28 s  168.7 MB/s, max pause 815 us
+io_method=io_uring                       run 3: 7500000 rows  24.31 s  168.5 MB/s, max pause 186 us
+io_method=sync,debug_io_direct=data      run 1: 7500000 rows  32.39 s  126.5 MB/s, max pause 6018 us
+io_method=sync,debug_io_direct=data      run 2: 7500000 rows  32.04 s  127.8 MB/s, max pause 292 us
+io_method=sync,debug_io_direct=data      run 3: 7500000 rows  32.24 s  127.1 MB/s, max pause 208 us
+io_method=worker,debug_io_direct=data    run 1: 7500000 rows  24.36 s  168.1 MB/s, max pause 255 us
+io_method=worker,debug_io_direct=data    run 2: 7500000 rows  24.32 s  168.4 MB/s, max pause 8590 us
+io_method=worker,debug_io_direct=data    run 3: 7500000 rows  24.39 s  167.9 MB/s, max pause 472 us
+io_method=io_uring,debug_io_direct=data  run 1: 7500000 rows  24.31 s  168.5 MB/s, max pause 223 us
+io_method=io_uring,debug_io_direct=data  run 2: 7500000 rows  24.51 s  167.1 MB/s, max pause 1023 us
+io_method=io_uring,debug_io_direct=data  run 3: 7500000 rows  24.31 s  168.5 MB/s, max pause 1014 us
+io_method=io_uring,debug_io_direct=data,effective_io_concurrency=1 run 1: 7500000 rows  32.17 s  127.3 MB/s, max pause 163 us
+io_method=io_uring,debug_io_direct=data,effective_io_concurrency=1 run 2: 7500000 rows  31.58 s  129.7 MB/s, max pause 3531 us
+io_method=io_uring,debug_io_direct=data,effective_io_concurrency=1 run 3: 7500000 rows  32.05 s  127.8 MB/s, max pause 214 us

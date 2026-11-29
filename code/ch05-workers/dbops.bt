@@ -1,0 +1,33 @@
+// What a server's io_uring requests do, by process name and opcode, for
+// $1 seconds: issued, sent to io-wq, parked on a poll, and which kind of
+// thread wrote the CQE. Usage: sudo bpftrace dbops.bt SECONDS
+tracepoint:io_uring:io_uring_submit_req
+{ @submitted[curtask->group_leader->comm, str(args.op_str)] = count(); }
+
+// IO_WQ_WORK_UNBOUND (4 in io_uring/io-wq.h) picks the worker pool.
+tracepoint:io_uring:io_uring_queue_async_work
+{
+  $unbound = ((struct io_wq_work *)args.work)->flags.counter & 4;
+  @to_iowq[curtask->group_leader->comm, str(args.op_str),
+           $unbound ? "unbound" : "bounded"] = count();
+}
+
+tracepoint:io_uring:io_uring_poll_arm
+{ @poll_armed[curtask->group_leader->comm, str(args.op_str)] = count(); }
+
+tracepoint:io_uring:io_uring_complete
+{
+  @cqe_written_by[curtask->group_leader->comm,
+    strncmp(comm, "iou-wrk", 7) == 0 ? "io-wq worker" : "its own thread"]
+    = count();
+}
+
+// An O_DIRECT write that ext4 cannot start without waiting: -EAGAIN.
+kretprobe:ext4_dio_write_iter /(int64)retval == -11/
+{
+  @ext4_dio_write_eagain[curtask->group_leader->comm,
+    strncmp(comm, "iou-wrk", 7) == 0 ? "io-wq worker" : "its own thread"]
+    = count();
+}
+
+interval:s:$1 { exit(); }

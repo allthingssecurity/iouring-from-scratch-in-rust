@@ -1,0 +1,240 @@
+# ch05-workers/run.sh on uring2 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp, 30 GB pd-standard ext4), 2026-11-28
+## 1. Where each request ran (paths.bt), ext4 = /var/tmp
+=== cached
+cached: 16 SQEs, 16 CQEs ready when submit returned (104.951µs), all done after 106.544µs
+results (value x count): {4096: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+=== cold
+cold: 16 SQEs, 0 CQEs ready when submit returned (139.346µs), all done after 34.241516ms
+results (value x count): {4096: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 17
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+=== direct
+direct: 16 SQEs, 0 CQEs ready when submit returned (134.493µs), all done after 4.300783ms
+results (value x count): {4096: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+=== async
+async: 16 SQEs, 0 CQEs ready when submit returned (98.118µs), all done after 282.238µs
+results (value x count): {4096: 16}
+threads now: 1 x iou-wrk-27541, 1 x whereruns
+@completed_by[iou-wrk-27541]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[READ, normal, bounded]: 16
+=== write
+write: 16 SQEs, 0 CQEs ready when submit returned (131.573µs), all done after 1.300212ms
+results (value x count): {65536: 16}
+threads now: 1 x iou-wrk-27554, 1 x whereruns
+@completed_by[iou-wrk-27554]: 16
+@page_ready_callback: 0
+@submitted[WRITE]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[WRITE, hashed, bounded]: 16
+=== fsync
+fsync: 1 SQEs, 0 CQEs ready when submit returned (68.674µs), all done after 3.086493ms
+results (value x count): {0: 1}
+threads now: 1 x iou-wrk-27567, 1 x whereruns
+@completed_by[iou-wrk-27567]: 1
+@page_ready_callback: 0
+@submitted[FSYNC]: 1
+@task_work_items_run[whereruns]: 1
+@to_iowq[FSYNC, normal, bounded]: 1
+=== pipe
+after 5 ms: 1 x whereruns
+pipe: 1 SQEs, 0 CQEs ready when submit returned (18.992µs), all done after 5.37912ms
+results (value x count): {6: 1}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 1
+@page_ready_callback: 0
+@poll_armed[READ]: 1
+@submitted[READ]: 1
+@task_work[READ, whereruns]: 1
+@task_work_items_run[whereruns]: 1
+=== socket
+after 5 ms: 1 x whereruns
+socket: 1 SQEs, 0 CQEs ready when submit returned (19.821µs), all done after 5.31956ms
+results (value x count): {4: 1}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 1
+@page_ready_callback: 0
+@poll_armed[RECV]: 1
+@submitted[RECV]: 1
+@task_work[RECV, whereruns]: 1
+@task_work_items_run[whereruns]: 1
+=== sockasync
+after 5 ms: 1 x iou-wrk-27604, 1 x whereruns
+sockasync: 1 SQEs, 0 CQEs ready when submit returned (60.141µs), all done after 5.471982ms
+results (value x count): {4: 1}
+threads now: 1 x iou-wrk-27604, 1 x whereruns
+@completed_by[iou-wrk-27604]: 1
+@page_ready_callback: 0
+@poll_armed[RECV]: 1
+@submitted[RECV]: 1
+@task_work[RECV, whereruns]: 1
+@task_work_items_run[whereruns]: 2
+@to_iowq[RECV, normal, unbound]: 2
+=== cached in /dev/shm
+cached: 16 SQEs, 0 CQEs ready when submit returned (100.574µs), all done after 235.327µs
+results (value x count): {4096: 16}
+threads now: 1 x iou-wrk-27617, 1 x whereruns
+@completed_by[iou-wrk-27617]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[READ, normal, bounded]: 16
+=== cold in /dev/shm
+cold: 16 SQEs, 0 CQEs ready when submit returned (136.999µs), all done after 218.492µs
+results (value x count): {4096: 16}
+threads now: 1 x iou-wrk-27630, 1 x whereruns
+@completed_by[iou-wrk-27630]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[READ, normal, bounded]: 16
+=== write in /dev/shm
+write: 16 SQEs, 0 CQEs ready when submit returned (93.991µs), all done after 1.434871ms
+results (value x count): {65536: 16}
+threads now: 1 x iou-wrk-27643, 1 x whereruns
+@completed_by[iou-wrk-27643]: 16
+@page_ready_callback: 0
+@submitted[WRITE]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[WRITE, hashed, bounded]: 16
+=== write in /dev/shm
+write: 16 SQEs, 0 CQEs ready when submit returned (84.185µs), all done after 1.503873ms
+results (value x count): {65536: 16}
+threads now: 1 x iou-wrk-27658, 1 x whereruns
+@completed_by[iou-wrk-27658]: 16
+@page_ready_callback: 0
+@submitted[WRITE]: 16
+@task_work_items_run[whereruns]: 16
+@to_iowq[WRITE, hashed, bounded]: 16
+=== cached in /mnt/ch05xfs
+cached: 16 SQEs, 16 CQEs ready when submit returned (122.709µs), all done after 125.492µs
+results (value x count): {4096: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 0
+@submitted[READ]: 16
+=== cold in /mnt/ch05xfs
+cold: 16 SQEs, 0 CQEs ready when submit returned (122.439µs), all done after 276.972µs
+results (value x count): {4096: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 18
+@submitted[READ]: 16
+@task_work_items_run[whereruns]: 16
+=== write in /mnt/ch05xfs
+write: 16 SQEs, 9 CQEs ready when submit returned (417.152µs), all done after 709.216µs
+results (value x count): {65536: 16}
+threads now: 1 x iou-wrk-27753, 1 x whereruns
+@completed_by[iou-wrk-27753]: 7
+@completed_by[whereruns]: 9
+@page_ready_callback: 0
+@submitted[WRITE]: 16
+@task_work_items_run[whereruns]: 7
+@to_iowq[WRITE, hashed, bounded]: 7
+=== write in /mnt/ch05xfs
+write: 16 SQEs, 16 CQEs ready when submit returned (505.781µs), all done after 507.827µs
+results (value x count): {65536: 16}
+threads now: 1 x whereruns
+@completed_by[whereruns]: 16
+@page_ready_callback: 0
+@submitted[WRITE]: 16
+## 2. Workers for 256 requests in flight (wrkwhy.bt)
+=== wrkcount write 256 256 65536 /var/tmp
+write x256 over 256 files, 65536 B each; io-wq limits bounded 8, unbounded 28082
+  10.6 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+@queued[WRITE, bounded]: 256
+@worker_created: 1
+@worker_went_to_sleep: 1
+=== wrkcount write 256 256 65536 /mnt/ch05xfs
+write x256 over 256 files, 65536 B each; io-wq limits bounded 8, unbounded 28082
+  8.4 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+@queued[WRITE, bounded]: 256
+@worker_created: 1
+@worker_went_to_sleep: 1
+=== wrkcount write 256 256 65536 /dev/shm
+write x256 over 256 files, 65536 B each; io-wq limits bounded 8, unbounded 28082
+  11.0 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+@queued[WRITE, bounded]: 256
+@worker_created: 1
+@worker_went_to_sleep: 1
+=== wrkcount write 256 1 65536 /var/tmp
+write x256 over 1 files, 65536 B each; io-wq limits bounded 8, unbounded 28082
+  10.3 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+@queued[WRITE, bounded]: 256
+@worker_created: 1
+@worker_went_to_sleep: 1
+=== wrkcount write 256 1 65536 /mnt/ch05xfs
+write x256 over 1 files, 65536 B each; io-wq limits bounded 8, unbounded 28082
+  32.3 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+@queued[WRITE, bounded]: 256
+@worker_created: 1
+@worker_went_to_sleep: 1
+=== wrkcount fsync 256 256 4096 /var/tmp
+fsync x256 over 256 files, 4096 B each; io-wq limits bounded 8, unbounded 28082
+  106.1 ms, errors 0, iou-wrk threads: peak 8, distinct 8
+@queued[FSYNC, bounded]: 256
+@worker_created: 8
+@worker_went_to_sleep: 919
+=== wrkcount recv 256 1 64 /var/tmp
+recv x256 over 1 files, 64 B each; io-wq limits bounded 8, unbounded 28082
+  105.4 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+@queued[RECV, unbound]: 512
+@worker_created: 2
+@worker_went_to_sleep: 223
+## 3. Limit the bounded workers: 256 fsyncs on ext4, 3 runs each
+  528.7 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+  cyclictest max pause: 155 us
+  510.3 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+  cyclictest max pause: 136 us
+  512.9 ms, errors 0, iou-wrk threads: peak 1, distinct 1
+  cyclictest max pause: 159 us
+  330.6 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+  cyclictest max pause: 180 us
+  325.1 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+  cyclictest max pause: 129 us
+  304.3 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+  cyclictest max pause: 207 us
+  180.3 ms, errors 0, iou-wrk threads: peak 4, distinct 4
+  cyclictest max pause: 244 us
+  198.4 ms, errors 0, iou-wrk threads: peak 4, distinct 4
+  cyclictest max pause: 136 us
+  185.4 ms, errors 0, iou-wrk threads: peak 4, distinct 4
+  cyclictest max pause: 133 us
+  109.9 ms, errors 0, iou-wrk threads: peak 8, distinct 8
+  cyclictest max pause: 128 us
+  104.3 ms, errors 0, iou-wrk threads: peak 8, distinct 8
+  cyclictest max pause: 195 us
+  105.7 ms, errors 0, iou-wrk threads: peak 8, distinct 8
+  cyclictest max pause: 123 us
+  56.4 ms, errors 0, iou-wrk threads: peak 16, distinct 16
+  cyclictest max pause: 170 us
+  57.2 ms, errors 0, iou-wrk threads: peak 16, distinct 16
+  cyclictest max pause: 180 us
+  57.6 ms, errors 0, iou-wrk threads: peak 16, distinct 16
+  cyclictest max pause: 128 us
+  23.7 ms, errors 0, iou-wrk threads: peak 64, distinct 64
+  cyclictest max pause: 149 us
+  23.0 ms, errors 0, iou-wrk threads: peak 64, distinct 64
+  cyclictest max pause: 150 us
+  23.8 ms, errors 0, iou-wrk threads: peak 64, distinct 64
+  cyclictest max pause: 116 us
+  23.0 ms, errors 0, iou-wrk threads: peak 116, distinct 116
+  cyclictest max pause: 129 us
+  19.9 ms, errors 0, iou-wrk threads: peak 118, distinct 118
+  cyclictest max pause: 147 us
+  20.8 ms, errors 0, iou-wrk threads: peak 128, distinct 128
+  cyclictest max pause: 198 us

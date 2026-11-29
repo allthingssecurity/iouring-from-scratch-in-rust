@@ -1,0 +1,8 @@
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+done in 15.18 s (drop tables 0.00 s, create tables 0.03 s, client-side generate 11.07 s, vacuum 0.44 s, primary keys 3.64 s).
+   big   | bench  | io_method 
+---------+--------+-----------
+ 3907 MB | 755 MB | worker
+(1 row)
+
+5.6G	/mnt/fast/ch09/pg

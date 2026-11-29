@@ -1,0 +1,25 @@
+# ch05-workers/bug.sh on uring2 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp, 30 GB pd-standard ext4), 2026-11-28
+=== wrkcount aread 256 1 4096 /var/tmp 
+aread x256 over 1 files, 4096 B each; io-wq limits bounded 8, unbounded 28082
+  243.4 ms, errors 0, iou-wrk threads: peak 8, distinct 8
+@queued[READ, bounded]: 256
+@worker_created: 8
+@worker_went_to_sleep: 264
+=== wrkcount aread 256 1 4096 /var/tmp 2
+aread x256 over 1 files, 4096 B each; io-wq limits bounded 8, unbounded 28082 (set to 2, 0; 0 = unchanged)
+  75.9 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+@queued[READ, bounded]: 256
+@worker_created: 2
+@worker_went_to_sleep: 258
+=== wrkcount aread 256 1 4096 /var/tmp 2 4
+aread x256 over 1 files, 4096 B each; io-wq limits bounded 8, unbounded 28082 (set to 2, 4; 0 = unchanged)
+  75.4 ms, errors 0, iou-wrk threads: peak 2, distinct 2
+@queued[READ, bounded]: 256
+@worker_created: 2
+@worker_went_to_sleep: 258
+=== the same reads without IOSQE_ASYNC: whereruns cold, for comparison
+cold: 16 SQEs, 0 CQEs ready when submit returned (153.104µs), all done after 166.890386ms
+=== is the fix (98bc044d5a53 upstream) in this kernel's changelog?
+110:    - io_uring: look up the file before queueing to io-wq
+145:    - Upstream stable to v6.18.60, v7.2.14
+58056:    - io_uring: look up the file before queueing to io-wq

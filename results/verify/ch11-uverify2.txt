@@ -1,0 +1,995 @@
+# Chapter 11 on uverify2 with client uvclient, 2026-11-28
+# CLIENT=10.128.0.24 nohup ./run.sh (full default), then ./run2.sh, then ./oneses.sh 1 4 and ./oneses.sh 5 8 (all 8 rounds)
+# bench-rt.txt below is from run.sh; bench-rt-run2.txt from run2.sh (which overwrites the same file on the VM)
+
+######## progress.txt
+done demo
+done rt-1acc 12:55:39
+done rt-1acc
+done epoll 13:00:16
+done epoll
+done uring 13:04:51
+done uring
+done rt 13:09:07
+done rt
+done rt-nopin 13:13:25
+done rt-nopin
+done mem
+done rt 15:23:56
+done-run2
+done round 1 epoll 15:26:30
+done round 1 uring 15:28:01
+done round 1 rt 15:29:28
+done round 2 epoll 15:31:02
+done round 2 uring 15:32:36
+done round 2 rt 15:34:05
+done round 3 epoll 15:35:40
+done round 3 uring 15:37:16
+done round 3 rt 15:38:44
+done round 4 epoll 15:40:20
+done round 4 uring 15:41:52
+done round 4 rt 15:43:19
+done round 5 epoll 15:44:53
+done round 5 uring 15:46:24
+done round 5 rt 15:47:50
+done round 6 epoll 15:49:23
+done round 6 uring 15:50:56
+done round 6 rt 15:52:24
+done round 7 epoll 15:53:58
+done round 7 uring 15:55:30
+done round 7 rt 15:56:56
+done round 8 epoll 15:58:29
+done round 8 uring 16:00:00
+done round 8 rt 16:01:28
+
+######## build.txt
+626552 ../target/release/kvring-rt
+603616 ../target/release/rtdemo
+559920 ../target/release/kvring-epoll
+540392 ../target/release/kvring-threads
+569648 ../target/release/kvring-uring
+
+######## demo.txt
+== rtdemo timers
+task b: slept 10 ms, woke at 10.163109ms
+task c: slept 20 ms, woke at 20.161166ms
+task a: slept 30 ms, woke at 30.163825ms
+Counters { enters: 4, cqes: 4, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 0 }
+== rtdemo naive
+t=100 ms  recv gave up: Elapsed
+t=100 ms  buf = "our own data, written at 100 ms!"
+t=600 ms  buf = "LATE BYTES FROM THE PEER 100 ms!"
+Counters { enters: 3, cqes: 3, dropped: 1, cancels: 0, orphans_done: 1, orphan_bytes: 0, nobufs: 0 }
+== rtdemo owned-nocancel
+t=100 ms  first recv gave up: Elapsed
+second recv: 24 bytes "LATE BYTES FROM THE PEER"
+third recv: nothing within 1 s
+Counters { enters: 6, cqes: 6, dropped: 3, cancels: 0, orphans_done: 2, orphan_bytes: 14, nobufs: 0 }
+== rtdemo owned
+t=100 ms  first recv gave up: Elapsed
+second recv: 24 bytes "LATE BYTES FROM THE PEER"
+third recv: 14 bytes "SECOND MESSAGE"
+Counters { enters: 6, cqes: 8, dropped: 3, cancels: 3, orphans_done: 2, orphan_bytes: 0, nobufs: 0 }
+
+######## bench-rt-1acc.txt
+== rt-1acc port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T12:51:19Z
+c=50 P=1 run=1 SET rps=72674.41 p50=0.383 p99=0.575 max=7.855
+c=50 P=1 run=1 GET rps=72687.62 p50=0.383 p99=0.567 max=5.543
+c=50 P=1 run=1 server_cpu_us_per_req=17.64 cyclictest_max_us=1939 rss_peak_kib=28608 client_cpu_busy 98% c0=98% c1=98% server cpu0=69%(si 22%) cpu1=64%(si 23%) 
+c=50 P=1 run=2 SET rps=72634.83 p50=0.383 p99=0.575 max=5.527
+c=50 P=1 run=2 GET rps=72687.62 p50=0.383 p99=0.575 max=6.119
+c=50 P=1 run=2 server_cpu_us_per_req=17.44 cyclictest_max_us=392 rss_peak_kib=28812 client_cpu_busy 98% c0=98% c1=98% server cpu0=68%(si 23%) cpu1=72%(si 20%) 
+c=50 P=1 run=3 SET rps=72687.62 p50=0.375 p99=2.247 max=4.551
+c=50 P=1 run=3 GET rps=76146.97 p50=0.383 p99=0.535 max=2.711
+c=50 P=1 run=3 server_cpu_us_per_req=16.76 cyclictest_max_us=220 rss_peak_kib=28812 client_cpu_busy 98% c0=99% c1=98% server cpu0=73%(si 20%) cpu1=76%(si 24%) 
+c=50 P=16 run=1 SET rps=705384.50 p50=0.951 p99=1.439 max=2.639
+c=50 P=16 run=1 GET rps=749437.94 p50=0.879 p99=1.439 max=2.559
+c=50 P=16 run=1 server_cpu_us_per_req=2.40 cyclictest_max_us=340 rss_peak_kib=28936 client_cpu_busy 76% c0=75% c1=76% server cpu0=88%(si 15%) cpu1=87%(si 16%) 
+c=50 P=16 run=2 SET rps=705218.56 p50=0.943 p99=1.423 max=2.831
+c=50 P=16 run=2 GET rps=749437.94 p50=0.887 p99=1.415 max=8.887
+c=50 P=16 run=2 server_cpu_us_per_req=2.42 cyclictest_max_us=960 rss_peak_kib=28964 client_cpu_busy 76% c0=76% c1=75% server cpu0=88%(si 15%) cpu1=88%(si 16%) 
+c=50 P=16 run=3 SET rps=705218.56 p50=0.935 p99=1.415 max=3.647
+c=50 P=16 run=3 GET rps=799573.56 p50=0.855 p99=1.335 max=2.543
+c=50 P=16 run=3 server_cpu_us_per_req=2.37 cyclictest_max_us=156 rss_peak_kib=28964 client_cpu_busy 77% c0=79% c1=76% server cpu0=89%(si 15%) cpu1=88%(si 16%) 
+c=500 P=1 run=1 SET rps=66093.85 p50=3.791 p99=4.407 max=7.615
+c=500 P=1 run=1 GET rps=66061.11 p50=3.847 p99=4.455 max=6.399
+c=500 P=1 run=1 server_cpu_us_per_req=19.05 cyclictest_max_us=769 rss_peak_kib=29116 client_cpu_busy 94% c0=94% c1=94% server cpu0=65%(si 24%) cpu1=64%(si 24%) 
+c=500 P=1 run=2 SET rps=63522.31 p50=3.919 p99=4.751 max=7.199
+c=500 P=1 run=2 GET rps=63411.54 p50=3.943 p99=4.871 max=6.591
+c=500 P=1 run=2 server_cpu_us_per_req=19.01 cyclictest_max_us=235 rss_peak_kib=29124 client_cpu_busy 94% c0=95% c1=93% server cpu0=64%(si 25%) cpu1=65%(si 24%) 
+c=500 P=1 run=3 SET rps=66093.85 p50=3.823 p99=4.567 max=6.903
+c=500 P=1 run=3 GET rps=63522.31 p50=3.887 p99=4.535 max=6.583
+c=500 P=1 run=3 server_cpu_us_per_req=19.10 cyclictest_max_us=731 rss_peak_kib=29132 client_cpu_busy 94% c0=93% c1=94% server cpu0=66%(si 25%) cpu1=65%(si 24%) 
+c=500 P=16 run=1 SET rps=597728.62 p50=10.151 p99=28.287 max=44.895
+c=500 P=16 run=1 GET rps=747570.38 p50=9.231 p99=11.271 max=29.295
+c=500 P=16 run=1 server_cpu_us_per_req=2.55 cyclictest_max_us=251 rss_peak_kib=30152 client_cpu_busy 76% c0=75% c1=77% server cpu0=84%(si 15%) cpu1=84%(si 14%) 
+c=500 P=16 run=2 SET rps=664304.75 p50=10.047 p99=12.759 max=29.439
+c=500 P=16 run=2 GET rps=703070.06 p50=9.359 p99=11.007 max=26.287
+c=500 P=16 run=2 server_cpu_us_per_req=2.60 cyclictest_max_us=494 rss_peak_kib=30160 client_cpu_busy 76% c0=76% c1=75% server cpu0=85%(si 16%) cpu1=82%(si 14%) 
+c=500 P=16 run=3 SET rps=664304.75 p50=10.399 p99=17.215 max=32.639
+c=500 P=16 run=3 GET rps=747012.00 p50=9.375 p99=12.351 max=30.095
+c=500 P=16 run=3 server_cpu_us_per_req=2.60 cyclictest_max_us=403 rss_peak_kib=30216 client_cpu_busy 76% c0=76% c1=76% server cpu0=83%(si 15%) cpu1=81%(si 15%) 
+c=5000 P=1 run=1 SET rps=55944.05 p50=44.671 p99=54.239 max=66.559
+c=5000 P=1 run=1 GET rps=56195.56 p50=43.999 p99=52.959 max=63.871
+c=5000 P=1 run=1 server_cpu_us_per_req=20.96 cyclictest_max_us=774 rss_peak_kib=31292 client_cpu_busy 65% c0=66% c1=64% server cpu0=49%(si 21%) cpu1=47%(si 21%) 
+c=5000 P=1 run=2 SET rps=55951.88 p50=44.671 p99=54.111 max=64.959
+c=5000 P=1 run=2 GET rps=56314.23 p50=43.647 p99=53.119 max=64.511
+c=5000 P=1 run=2 server_cpu_us_per_req=20.66 cyclictest_max_us=735 rss_peak_kib=31352 client_cpu_busy 65% c0=65% c1=64% server cpu0=48%(si 22%) cpu1=47%(si 21%) 
+c=5000 P=1 run=3 SET rps=55826.94 p50=44.415 p99=53.983 max=65.119
+c=5000 P=1 run=3 GET rps=55975.37 p50=44.287 p99=53.087 max=64.319
+c=5000 P=1 run=3 server_cpu_us_per_req=20.62 cyclictest_max_us=964 rss_peak_kib=31352 client_cpu_busy 65% c0=65% c1=65% server cpu0=49%(si 21%) cpu1=46%(si 21%) 
+c=5000 P=16 run=1 SET rps=554118.94 p50=90.815 p99=942.591 max=3000.319
+c=5000 P=16 run=1 GET rps=646830.50 p50=86.463 p99=1009.663 max=3000.319
+c=5000 P=16 run=1 server_cpu_us_per_req=2.93 cyclictest_max_us=4780 rss_peak_kib=41416 client_cpu_busy 47% c0=49% c1=45% server cpu0=53%(si 12%) cpu1=51%(si 12%) 
+c=5000 P=16 run=2 SET rps=616396.12 p50=85.631 p99=830.975 max=3000.319
+c=5000 P=16 run=2 GET rps=648368.31 p50=82.047 p99=837.631 max=3000.319
+c=5000 P=16 run=2 server_cpu_us_per_req=2.87 cyclictest_max_us=1782 rss_peak_kib=41416 client_cpu_busy 50% c0=50% c1=51% server cpu0=51%(si 12%) cpu1=50%(si 12%) 
+c=5000 P=16 run=3 SET rps=648088.12 p50=82.879 p99=846.335 max=3000.319
+c=5000 P=16 run=3 GET rps=652173.94 p50=83.839 p99=840.191 max=3000.319
+c=5000 P=16 run=3 server_cpu_us_per_req=2.88 cyclictest_max_us=435 rss_peak_kib=41416 client_cpu_busy 50% c0=50% c1=50% server cpu0=52%(si 12%) cpu1=51%(si 12%) 
+
+######## bench-epoll.txt
+== epoll port 6396 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T12:55:39Z
+c=50 P=1 run=1 SET rps=72661.22 p50=0.399 p99=0.895 max=14.975
+c=50 P=1 run=1 GET rps=72674.41 p50=0.399 p99=0.775 max=3.471
+c=50 P=1 run=1 server_cpu_us_per_req=18.20 cyclictest_max_us=990 rss_peak_kib=19360 client_cpu_busy 98% c0=98% c1=98% server cpu0=70%(si 23%) cpu1=75%(si 26%) 
+c=50 P=1 run=2 SET rps=72674.41 p50=0.399 p99=0.759 max=2.599
+c=50 P=1 run=2 GET rps=72674.41 p50=0.399 p99=0.687 max=1.543
+c=50 P=1 run=2 server_cpu_us_per_req=18.14 cyclictest_max_us=1504 rss_peak_kib=19560 client_cpu_busy 99% c0=99% c1=99% server cpu0=70%(si 22%) cpu1=70%(si 24%) 
+c=50 P=1 run=3 SET rps=72687.62 p50=0.391 p99=0.719 max=2.223
+c=50 P=1 run=3 GET rps=72687.62 p50=0.391 p99=0.591 max=5.591
+c=50 P=1 run=3 server_cpu_us_per_req=17.85 cyclictest_max_us=654 rss_peak_kib=19568 client_cpu_busy 98% c0=98% c1=98% server cpu0=67%(si 23%) cpu1=76%(si 28%) 
+c=50 P=16 run=1 SET rps=570993.50 p50=1.279 p99=1.871 max=10.223
+c=50 P=16 run=1 GET rps=599760.12 p50=1.247 p99=1.887 max=3.655
+c=50 P=16 run=1 server_cpu_us_per_req=2.96 cyclictest_max_us=6472 rss_peak_kib=19680 client_cpu_busy 77% c0=78% c1=75% server cpu0=89%(si 17%) cpu1=87%(si 15%) 
+c=50 P=16 run=2 SET rps=545157.19 p50=1.303 p99=3.063 max=9.127
+c=50 P=16 run=2 GET rps=599880.06 p50=1.239 p99=2.087 max=5.831
+c=50 P=16 run=2 server_cpu_us_per_req=2.93 cyclictest_max_us=217 rss_peak_kib=19684 client_cpu_busy 75% c0=77% c1=72% server cpu0=91%(si 13%) cpu1=89%(si 15%) 
+c=50 P=16 run=3 SET rps=599760.12 p50=1.271 p99=1.807 max=4.599
+c=50 P=16 run=3 GET rps=631313.12 p50=1.207 p99=1.583 max=3.695
+c=50 P=16 run=3 server_cpu_us_per_req=2.93 cyclictest_max_us=348 rss_peak_kib=19692 client_cpu_busy 78% c0=78% c1=79% server cpu0=91%(si 18%) cpu1=91%(si 16%) 
+c=500 P=1 run=1 SET rps=66093.85 p50=3.775 p99=4.327 max=6.415
+c=500 P=1 run=1 GET rps=66137.57 p50=3.791 p99=4.511 max=6.759
+c=500 P=1 run=1 server_cpu_us_per_req=19.09 cyclictest_max_us=1044 rss_peak_kib=19716 client_cpu_busy 94% c0=94% c1=93% server cpu0=67%(si 25%) cpu1=68%(si 26%) 
+c=500 P=1 run=2 SET rps=66236.13 p50=3.799 p99=4.399 max=9.111
+c=500 P=1 run=2 GET rps=66236.13 p50=3.823 p99=4.415 max=7.799
+c=500 P=1 run=2 server_cpu_us_per_req=19.06 cyclictest_max_us=1231 rss_peak_kib=19740 client_cpu_busy 94% c0=94% c1=94% server cpu0=65%(si 25%) cpu1=66%(si 26%) 
+c=500 P=1 run=3 SET rps=66006.60 p50=3.775 p99=4.415 max=16.847
+c=500 P=1 run=3 GET rps=66126.63 p50=3.807 p99=4.375 max=6.567
+c=500 P=1 run=3 server_cpu_us_per_req=19.21 cyclictest_max_us=479 rss_peak_kib=19740 client_cpu_busy 94% c0=94% c1=93% server cpu0=66%(si 25%) cpu1=68%(si 28%) 
+c=500 P=16 run=1 SET rps=570559.19 p50=13.743 p99=16.295 max=18.431
+c=500 P=16 run=1 GET rps=570667.69 p50=13.495 p99=15.831 max=21.215
+c=500 P=16 run=1 server_cpu_us_per_req=3.14 cyclictest_max_us=317 rss_peak_kib=20764 client_cpu_busy 75% c0=75% c1=75% server cpu0=86%(si 16%) cpu1=84%(si 16%) 
+c=500 P=16 run=2 SET rps=544563.44 p50=14.047 p99=17.087 max=19.295
+c=500 P=16 run=2 GET rps=570559.19 p50=13.519 p99=15.695 max=17.535
+c=500 P=16 run=2 server_cpu_us_per_req=3.17 cyclictest_max_us=367 rss_peak_kib=20792 client_cpu_busy 72% c0=71% c1=74% server cpu0=85%(si 15%) cpu1=83%(si 15%) 
+c=500 P=16 run=3 SET rps=570559.19 p50=13.759 p99=16.207 max=19.503
+c=500 P=16 run=3 GET rps=570667.69 p50=13.647 p99=15.903 max=18.287
+c=500 P=16 run=3 server_cpu_us_per_req=3.17 cyclictest_max_us=298 rss_peak_kib=20792 client_cpu_busy 74% c0=74% c1=74% server cpu0=87%(si 16%) cpu1=85%(si 15%) 
+c=5000 P=1 run=1 SET rps=52308.10 p50=47.103 p99=57.599 max=70.847
+c=5000 P=1 run=1 GET rps=54303.55 p50=46.015 p99=55.487 max=67.007
+c=5000 P=1 run=1 server_cpu_us_per_req=20.75 cyclictest_max_us=895 rss_peak_kib=20924 client_cpu_busy 66% c0=64% c1=67% server cpu0=48%(si 21%) cpu1=48%(si 21%) 
+c=5000 P=1 run=2 SET rps=54960.16 p50=45.695 p99=55.679 max=67.647
+c=5000 P=1 run=2 GET rps=55050.92 p50=44.991 p99=54.207 max=65.471
+c=5000 P=1 run=2 server_cpu_us_per_req=21.43 cyclictest_max_us=852 rss_peak_kib=20924 client_cpu_busy 65% c0=64% c1=66% server cpu0=48%(si 21%) cpu1=48%(si 21%) 
+c=5000 P=1 run=3 SET rps=55294.44 p50=45.215 p99=56.223 max=68.223
+c=5000 P=1 run=3 GET rps=55005.50 p50=45.215 p99=53.887 max=64.959
+c=5000 P=1 run=3 server_cpu_us_per_req=21.19 cyclictest_max_us=544 rss_peak_kib=20924 client_cpu_busy 65% c0=65% c1=66% server cpu0=48%(si 21%) cpu1=47%(si 21%) 
+c=5000 P=16 run=1 SET rps=564652.69 p50=139.647 p99=152.191 max=158.719
+c=5000 P=16 run=1 GET rps=539762.50 p50=141.567 p99=191.359 max=207.999
+c=5000 P=16 run=1 server_cpu_us_per_req=3.30 cyclictest_max_us=279 rss_peak_kib=31016 client_cpu_busy 48% c0=49% c1=48% server cpu0=53%(si 12%) cpu1=52%(si 11%) 
+c=5000 P=16 run=2 SET rps=539180.44 p50=140.287 p99=158.847 max=161.279
+c=5000 P=16 run=2 GET rps=539568.38 p50=142.207 p99=158.719 max=166.399
+c=5000 P=16 run=2 server_cpu_us_per_req=3.30 cyclictest_max_us=378 rss_peak_kib=31060 client_cpu_busy 47% c0=48% c1=47% server cpu0=57%(si 12%) cpu1=53%(si 12%) 
+c=5000 P=16 run=3 SET rps=539083.56 p50=142.463 p99=154.751 max=157.055
+c=5000 P=16 run=3 GET rps=495049.50 p50=153.215 p99=208.511 max=222.207
+c=5000 P=16 run=3 server_cpu_us_per_req=3.45 cyclictest_max_us=567 rss_peak_kib=31060 client_cpu_busy 48% c0=47% c1=48% server cpu0=55%(si 13%) cpu1=53%(si 13%) 
+
+######## bench-uring.txt
+== uring port 6397 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T13:00:16Z
+c=50 P=1 run=1 SET rps=69516.86 p50=0.399 p99=1.023 max=14.823
+c=50 P=1 run=1 GET rps=72661.22 p50=0.399 p99=1.015 max=6.855
+c=50 P=1 run=1 server_cpu_us_per_req=16.35 cyclictest_max_us=5684 rss_peak_kib=28552 client_cpu_busy 96% c0=95% c1=96% server cpu0=69%(si 25%) cpu1=62%(si 21%) 
+c=50 P=1 run=2 SET rps=72674.41 p50=0.391 p99=0.807 max=2.839
+c=50 P=1 run=2 GET rps=72687.62 p50=0.391 p99=0.775 max=2.351
+c=50 P=1 run=2 server_cpu_us_per_req=15.90 cyclictest_max_us=1260 rss_peak_kib=28752 client_cpu_busy 98% c0=99% c1=96% server cpu0=64%(si 23%) cpu1=67%(si 25%) 
+c=50 P=1 run=3 SET rps=72674.41 p50=0.391 p99=0.919 max=3.591
+c=50 P=1 run=3 GET rps=72674.41 p50=0.399 p99=0.951 max=3.903
+c=50 P=1 run=3 server_cpu_us_per_req=16.16 cyclictest_max_us=1288 rss_peak_kib=28756 client_cpu_busy 97% c0=97% c1=97% server cpu0=69%(si 24%) cpu1=67%(si 24%) 
+c=50 P=16 run=1 SET rps=479463.00 p50=1.343 p99=4.199 max=12.759
+c=50 P=16 run=1 GET rps=521285.81 p50=1.263 p99=2.935 max=5.023
+c=50 P=16 run=1 server_cpu_us_per_req=3.28 cyclictest_max_us=2646 rss_peak_kib=28976 client_cpu_busy 55% c0=56% c1=55% server cpu0=86%(si 16%) cpu1=84%(si 13%) 
+c=50 P=16 run=2 SET rps=499417.34 p50=1.279 p99=3.911 max=7.887
+c=50 P=16 run=2 GET rps=545058.12 p50=1.223 p99=2.735 max=6.743
+c=50 P=16 run=2 server_cpu_us_per_req=3.18 cyclictest_max_us=2128 rss_peak_kib=28984 client_cpu_busy 56% c0=56% c1=57% server cpu0=87%(si 14%) cpu1=85%(si 15%) 
+c=50 P=16 run=3 SET rps=599400.56 p50=1.127 p99=2.367 max=4.695
+c=50 P=16 run=3 GET rps=570993.50 p50=1.207 p99=2.727 max=7.151
+c=50 P=16 run=3 server_cpu_us_per_req=2.82 cyclictest_max_us=2105 rss_peak_kib=29004 client_cpu_busy 61% c0=60% c1=61% server cpu0=86%(si 14%) cpu1=86%(si 13%) 
+c=500 P=1 run=1 SET rps=66236.13 p50=3.751 p99=5.399 max=12.327
+c=500 P=1 run=1 GET rps=66126.63 p50=3.751 p99=4.767 max=7.143
+c=500 P=1 run=1 server_cpu_us_per_req=17.59 cyclictest_max_us=1060 rss_peak_kib=29004 client_cpu_busy 93% c0=91% c1=94% server cpu0=65%(si 27%) cpu1=62%(si 27%) 
+c=500 P=1 run=2 SET rps=66093.85 p50=3.767 p99=5.559 max=8.927
+c=500 P=1 run=2 GET rps=66082.94 p50=3.727 p99=4.407 max=6.783
+c=500 P=1 run=2 server_cpu_us_per_req=17.86 cyclictest_max_us=1914 rss_peak_kib=29024 client_cpu_busy 93% c0=94% c1=92% server cpu0=63%(si 27%) cpu1=64%(si 27%) 
+c=500 P=1 run=3 SET rps=66104.77 p50=3.727 p99=4.687 max=9.583
+c=500 P=1 run=3 GET rps=66170.39 p50=3.719 p99=4.407 max=8.919
+c=500 P=1 run=3 server_cpu_us_per_req=17.59 cyclictest_max_us=1674 rss_peak_kib=29028 client_cpu_busy 93% c0=93% c1=93% server cpu0=64%(si 28%) cpu1=62%(si 25%) 
+c=500 P=16 run=1 SET rps=629855.12 p50=12.023 p99=15.359 max=19.023
+c=500 P=16 run=1 GET rps=569908.81 p50=12.959 p99=17.279 max=24.463
+c=500 P=16 run=1 server_cpu_us_per_req=2.94 cyclictest_max_us=356 rss_peak_kib=31048 client_cpu_busy 63% c0=62% c1=63% server cpu0=84%(si 14%) cpu1=84%(si 14%) 
+c=500 P=16 run=2 SET rps=629590.81 p50=11.839 p99=15.103 max=19.807
+c=500 P=16 run=2 GET rps=569692.38 p50=13.151 p99=17.503 max=24.223
+c=500 P=16 run=2 server_cpu_us_per_req=2.93 cyclictest_max_us=1228 rss_peak_kib=31148 client_cpu_busy 65% c0=64% c1=65% server cpu0=82%(si 15%) cpu1=79%(si 13%) 
+c=500 P=16 run=3 SET rps=629855.12 p50=11.879 p99=15.687 max=21.791
+c=500 P=16 run=3 GET rps=598205.38 p50=12.615 p99=16.463 max=18.815
+c=500 P=16 run=3 server_cpu_us_per_req=2.88 cyclictest_max_us=2105 rss_peak_kib=31148 client_cpu_busy 65% c0=65% c1=65% server cpu0=85%(si 15%) cpu1=84%(si 15%) 
+c=5000 P=1 run=1 SET rps=56417.49 p50=43.647 p99=54.399 max=66.943
+c=5000 P=1 run=1 GET rps=55119.20 p50=45.343 p99=53.631 max=63.519
+c=5000 P=1 run=1 server_cpu_us_per_req=18.82 cyclictest_max_us=1071 rss_peak_kib=31260 client_cpu_busy 65% c0=65% c1=65% server cpu0=44%(si 19%) cpu1=45%(si 20%) 
+c=5000 P=1 run=2 SET rps=55325.04 p50=45.247 p99=55.263 max=65.727
+c=5000 P=1 run=2 GET rps=56553.09 p50=44.223 p99=54.367 max=63.967
+c=5000 P=1 run=2 server_cpu_us_per_req=18.20 cyclictest_max_us=1430 rss_peak_kib=31284 client_cpu_busy 65% c0=64% c1=65% server cpu0=45%(si 24%) cpu1=47%(si 23%) 
+c=5000 P=1 run=3 SET rps=56441.37 p50=43.167 p99=53.055 max=66.239
+c=5000 P=1 run=3 GET rps=56425.45 p50=43.199 p99=53.055 max=63.455
+c=5000 P=1 run=3 server_cpu_us_per_req=18.85 cyclictest_max_us=866 rss_peak_kib=31284 client_cpu_busy 64% c0=64% c1=65% server cpu0=44%(si 20%) cpu1=44%(si 20%) 
+c=5000 P=16 run=1 SET rps=591599.25 p50=127.487 p99=142.463 max=148.479
+c=5000 P=16 run=1 GET rps=538793.12 p50=141.951 p99=233.087 max=241.791
+c=5000 P=16 run=1 server_cpu_us_per_req=3.10 cyclictest_max_us=687 rss_peak_kib=51360 client_cpu_busy 42% c0=42% c1=43% server cpu0=53%(si 12%) cpu1=51%(si 12%) 
+c=5000 P=16 run=2 SET rps=591832.75 p50=126.911 p99=141.823 max=147.455
+c=5000 P=16 run=2 GET rps=538986.69 p50=139.775 p99=203.263 max=220.031
+c=5000 P=16 run=2 server_cpu_us_per_req=3.07 cyclictest_max_us=312 rss_peak_kib=51360 client_cpu_busy 43% c0=45% c1=40% server cpu0=51%(si 12%) cpu1=51%(si 12%) 
+c=5000 P=16 run=3 SET rps=592066.31 p50=129.919 p99=146.431 max=150.527
+c=5000 P=16 run=3 GET rps=539277.38 p50=140.543 p99=192.767 max=199.039
+c=5000 P=16 run=3 server_cpu_us_per_req=2.81 cyclictest_max_us=620 rss_peak_kib=51360 client_cpu_busy 42% c0=42% c1=42% server cpu0=48%(si 15%) cpu1=51%(si 11%) 
+thread 1: Stats { enters: 5425, cqes: 192668, recvs: 93889, sends: 93889, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2445 }
+thread 0: Stats { enters: 5337, cqes: 192332, recvs: 93611, sends: 93611, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2555 }
+thread 0: Stats { enters: 5346, cqes: 192580, recvs: 93732, sends: 93732, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2558 }
+thread 1: Stats { enters: 5212, cqes: 192420, recvs: 93768, sends: 93768, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2442 }
+
+######## bench-rt.txt
+== rt port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:19:37Z
+c=50 P=1 run=1 SET rps=76117.98 p50=0.383 p99=0.623 max=9.423
+c=50 P=1 run=1 GET rps=76146.97 p50=0.383 p99=0.575 max=2.479
+c=50 P=1 run=1 server_cpu_us_per_req=17.21 cyclictest_max_us=1094 rss_peak_kib=28624 client_cpu_busy 99% c0=99% c1=99% server cpu0=68%(si 27%) cpu1=67%(si 22%) 
+c=50 P=1 run=2 SET rps=76132.47 p50=0.383 p99=0.583 max=2.407
+c=50 P=1 run=2 GET rps=76132.47 p50=0.383 p99=0.575 max=1.279
+c=50 P=1 run=2 server_cpu_us_per_req=17.48 cyclictest_max_us=546 rss_peak_kib=28828 client_cpu_busy 99% c0=99% c1=100% server cpu0=77%(si 27%) cpu1=74%(si 28%) 
+c=50 P=1 run=3 SET rps=76132.47 p50=0.383 p99=0.575 max=3.191
+c=50 P=1 run=3 GET rps=76132.47 p50=0.391 p99=0.663 max=3.239
+c=50 P=1 run=3 server_cpu_us_per_req=17.43 cyclictest_max_us=2442 rss_peak_kib=28836 client_cpu_busy 99% c0=99% c1=99% server cpu0=76%(si 25%) cpu1=72%(si 28%) 
+c=50 P=16 run=1 SET rps=666222.56 p50=1.023 p99=1.687 max=4.303
+c=50 P=16 run=1 GET rps=749625.19 p50=0.903 p99=1.511 max=2.391
+c=50 P=16 run=1 server_cpu_us_per_req=2.45 cyclictest_max_us=361 rss_peak_kib=28956 client_cpu_busy 76% c0=78% c1=74% server cpu0=87%(si 16%) cpu1=87%(si 15%) 
+c=50 P=16 run=2 SET rps=705384.50 p50=0.959 p99=1.487 max=3.279
+c=50 P=16 run=2 GET rps=749625.19 p50=0.887 p99=1.311 max=2.759
+c=50 P=16 run=2 server_cpu_us_per_req=2.44 cyclictest_max_us=726 rss_peak_kib=28976 client_cpu_busy 76% c0=78% c1=73% server cpu0=89%(si 13%) cpu1=89%(si 17%) 
+c=50 P=16 run=3 SET rps=705384.50 p50=0.943 p99=1.407 max=3.423
+c=50 P=16 run=3 GET rps=749437.94 p50=0.887 p99=1.391 max=2.863
+c=50 P=16 run=3 server_cpu_us_per_req=2.42 cyclictest_max_us=275 rss_peak_kib=28980 client_cpu_busy 78% c0=77% c1=78% server cpu0=89%(si 18%) cpu1=87%(si 13%) 
+c=500 P=1 run=1 SET rps=63361.32 p50=3.887 p99=4.751 max=13.791
+c=500 P=1 run=1 GET rps=63461.84 p50=3.879 p99=4.591 max=7.095
+c=500 P=1 run=1 server_cpu_us_per_req=18.73 cyclictest_max_us=706 rss_peak_kib=29136 client_cpu_busy 93% c0=93% c1=93% server cpu0=65%(si 26%) cpu1=59%(si 25%) 
+c=500 P=1 run=2 SET rps=66148.51 p50=3.903 p99=8.615 max=14.871
+c=500 P=1 run=2 GET rps=63522.31 p50=3.879 p99=4.631 max=6.863
+c=500 P=1 run=2 server_cpu_us_per_req=18.40 cyclictest_max_us=438 rss_peak_kib=29148 client_cpu_busy 94% c0=94% c1=93% server cpu0=73%(si 28%) cpu1=67%(si 26%) 
+c=500 P=1 run=3 SET rps=63492.06 p50=3.887 p99=4.735 max=7.223
+c=500 P=1 run=3 GET rps=63512.23 p50=3.887 p99=4.703 max=10.295
+c=500 P=1 run=3 server_cpu_us_per_req=18.91 cyclictest_max_us=315 rss_peak_kib=29156 client_cpu_busy 93% c0=92% c1=94% server cpu0=67%(si 27%) cpu1=62%(si 25%) 
+c=500 P=16 run=1 SET rps=664010.62 p50=9.951 p99=12.591 max=16.351
+c=500 P=16 run=1 GET rps=747198.06 p50=9.319 p99=11.039 max=16.687
+c=500 P=16 run=1 server_cpu_us_per_req=2.57 cyclictest_max_us=696 rss_peak_kib=30172 client_cpu_busy 79% c0=77% c1=80% server cpu0=84%(si 16%) cpu1=83%(si 14%) 
+c=500 P=16 run=2 SET rps=703070.06 p50=9.927 p99=12.319 max=14.727
+c=500 P=16 run=2 GET rps=747384.19 p50=9.279 p99=10.911 max=12.999
+c=500 P=16 run=2 server_cpu_us_per_req=2.55 cyclictest_max_us=325 rss_peak_kib=30172 client_cpu_busy 79% c0=79% c1=79% server cpu0=85%(si 15%) cpu1=85%(si 16%) 
+c=500 P=16 run=3 SET rps=663570.00 p50=10.015 p99=12.079 max=15.375
+c=500 P=16 run=3 GET rps=747012.00 p50=9.391 p99=11.775 max=13.855
+c=500 P=16 run=3 server_cpu_us_per_req=2.58 cyclictest_max_us=1291 rss_peak_kib=30236 client_cpu_busy 76% c0=77% c1=75% server cpu0=80%(si 15%) cpu1=80%(si 15%) 
+c=5000 P=1 run=1 SET rps=55788.00 p50=44.767 p99=54.527 max=88.383
+c=5000 P=1 run=1 GET rps=55432.37 p50=45.087 p99=52.607 max=64.031
+c=5000 P=1 run=1 server_cpu_us_per_req=21.11 cyclictest_max_us=457 rss_peak_kib=31344 client_cpu_busy 65% c0=65% c1=65% server cpu0=54%(si 35%) cpu1=50%(si 34%) 
+c=5000 P=1 run=2 SET rps=54982.82 p50=45.503 p99=54.399 max=66.303
+c=5000 P=1 run=2 GET rps=55470.81 p50=45.183 p99=52.511 max=65.055
+c=5000 P=1 run=2 server_cpu_us_per_req=21.23 cyclictest_max_us=848 rss_peak_kib=31368 client_cpu_busy 65% c0=64% c1=66% server cpu0=52%(si 34%) cpu1=50%(si 33%) 
+c=5000 P=1 run=3 SET rps=55386.32 p50=45.055 p99=54.655 max=67.455
+c=5000 P=1 run=3 GET rps=55873.73 p50=44.479 p99=52.703 max=65.151
+c=5000 P=1 run=3 server_cpu_us_per_req=21.49 cyclictest_max_us=780 rss_peak_kib=31376 client_cpu_busy 65% c0=64% c1=66% server cpu0=52%(si 35%) cpu1=50%(si 35%) 
+c=5000 P=16 run=1 SET rps=648648.62 p50=85.247 p99=128.255 max=3000.319
+c=5000 P=16 run=1 GET rps=649772.56 p50=82.047 p99=846.847 max=2371.583
+c=5000 P=16 run=1 server_cpu_us_per_req=2.85 cyclictest_max_us=772 rss_peak_kib=41392 client_cpu_busy 50% c0=50% c1=51% server cpu0=54%(si 13%) cpu1=49%(si 13%) 
+c=5000 P=16 run=2 SET rps=641848.56 p50=84.095 p99=125.119 max=3000.319
+c=5000 P=16 run=2 GET rps=645300.06 p50=82.751 p99=854.527 max=2582.527
+c=5000 P=16 run=2 server_cpu_us_per_req=2.88 cyclictest_max_us=1761 rss_peak_kib=41392 client_cpu_busy 51% c0=50% c1=52% server cpu0=52%(si 14%) cpu1=50%(si 13%) 
+c=5000 P=16 run=3 SET rps=615890.00 p50=87.039 p99=118.015 max=3000.319
+c=5000 P=16 run=3 GET rps=646691.12 p50=84.991 p99=193.919 max=3000.319
+c=5000 P=16 run=3 server_cpu_us_per_req=2.90 cyclictest_max_us=2197 rss_peak_kib=41392 client_cpu_busy 50% c0=50% c1=50% server cpu0=52%(si 13%) cpu1=50%(si 13%) 
+
+######## bench-rt-nopin.txt
+== rt-nopin port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T13:09:07Z
+c=50 P=1 run=1 SET rps=72661.22 p50=0.383 p99=0.567 max=7.863
+c=50 P=1 run=1 GET rps=76146.97 p50=0.383 p99=0.543 max=4.671
+c=50 P=1 run=1 server_cpu_us_per_req=17.27 cyclictest_max_us=318 rss_peak_kib=28616 client_cpu_busy 99% c0=100% c1=98% server cpu0=68%(si 24%) cpu1=71%(si 21%) 
+c=50 P=1 run=2 SET rps=72674.41 p50=0.383 p99=0.567 max=1.983
+c=50 P=1 run=2 GET rps=76146.97 p50=0.383 p99=0.551 max=2.503
+c=50 P=1 run=2 server_cpu_us_per_req=17.56 cyclictest_max_us=669 rss_peak_kib=28808 client_cpu_busy 99% c0=98% c1=100% server cpu0=72%(si 26%) cpu1=73%(si 24%) 
+c=50 P=1 run=3 SET rps=76146.97 p50=0.383 p99=0.543 max=9.559
+c=50 P=1 run=3 GET rps=76146.97 p50=0.383 p99=0.583 max=14.807
+c=50 P=1 run=3 server_cpu_us_per_req=17.27 cyclictest_max_us=189 rss_peak_kib=28816 client_cpu_busy 100% c0=100% c1=99% server cpu0=74%(si 22%) cpu1=76%(si 27%) 
+c=50 P=16 run=1 SET rps=705218.56 p50=0.935 p99=1.503 max=6.615
+c=50 P=16 run=1 GET rps=749625.19 p50=0.863 p99=1.727 max=4.623
+c=50 P=16 run=1 server_cpu_us_per_req=2.36 cyclictest_max_us=185 rss_peak_kib=28932 client_cpu_busy 76% c0=77% c1=76% server cpu0=89%(si 15%) cpu1=87%(si 16%) 
+c=50 P=16 run=2 SET rps=705384.50 p50=0.943 p99=1.767 max=4.447
+c=50 P=16 run=2 GET rps=749437.94 p50=0.863 p99=1.423 max=3.335
+c=50 P=16 run=2 server_cpu_us_per_req=2.36 cyclictest_max_us=214 rss_peak_kib=28940 client_cpu_busy 76% c0=74% c1=77% server cpu0=87%(si 16%) cpu1=85%(si 21%) 
+c=50 P=16 run=3 SET rps=705218.56 p50=0.951 p99=1.551 max=4.063
+c=50 P=16 run=3 GET rps=749437.94 p50=0.863 p99=1.375 max=4.255
+c=50 P=16 run=3 server_cpu_us_per_req=2.38 cyclictest_max_us=195 rss_peak_kib=28948 client_cpu_busy 76% c0=74% c1=79% server cpu0=87%(si 17%) cpu1=86%(si 14%) 
+c=500 P=1 run=1 SET rps=63471.91 p50=3.871 p99=4.583 max=10.919
+c=500 P=1 run=1 GET rps=63542.49 p50=3.903 p99=4.703 max=6.519
+c=500 P=1 run=1 server_cpu_us_per_req=19.16 cyclictest_max_us=315 rss_peak_kib=29104 client_cpu_busy 93% c0=92% c1=94% server cpu0=65%(si 23%) cpu1=63%(si 23%) 
+c=500 P=1 run=2 SET rps=63532.40 p50=3.943 p99=4.735 max=6.863
+c=500 P=1 run=2 GET rps=63552.59 p50=3.935 p99=4.671 max=15.799
+c=500 P=1 run=2 server_cpu_us_per_req=19.27 cyclictest_max_us=187 rss_peak_kib=29120 client_cpu_busy 94% c0=94% c1=94% server cpu0=65%(si 25%) cpu1=67%(si 25%) 
+c=500 P=1 run=3 SET rps=63471.91 p50=3.895 p99=4.647 max=10.799
+c=500 P=1 run=3 GET rps=63603.12 p50=3.887 p99=4.559 max=6.567
+c=500 P=1 run=3 server_cpu_us_per_req=19.23 cyclictest_max_us=458 rss_peak_kib=29124 client_cpu_busy 93% c0=95% c1=92% server cpu0=67%(si 25%) cpu1=65%(si 25%) 
+c=500 P=16 run=1 SET rps=702411.62 p50=9.847 p99=12.647 max=28.527
+c=500 P=16 run=1 GET rps=747198.06 p50=9.183 p99=11.591 max=31.647
+c=500 P=16 run=1 server_cpu_us_per_req=2.54 cyclictest_max_us=260 rss_peak_kib=30148 client_cpu_busy 79% c0=80% c1=78% server cpu0=86%(si 15%) cpu1=84%(si 15%) 
+c=500 P=16 run=2 SET rps=702905.31 p50=10.015 p99=11.655 max=27.151
+c=500 P=16 run=2 GET rps=747570.38 p50=9.143 p99=10.927 max=28.431
+c=500 P=16 run=2 server_cpu_us_per_req=2.54 cyclictest_max_us=394 rss_peak_kib=30200 client_cpu_busy 78% c0=77% c1=78% server cpu0=86%(si 15%) cpu1=84%(si 15%) 
+c=500 P=16 run=3 SET rps=663863.69 p50=9.751 p99=11.903 max=27.247
+c=500 P=16 run=3 GET rps=747198.06 p50=9.319 p99=11.431 max=28.095
+c=500 P=16 run=3 server_cpu_us_per_req=2.55 cyclictest_max_us=238 rss_peak_kib=30200 client_cpu_busy 76% c0=75% c1=76% server cpu0=79%(si 14%) cpu1=80%(si 14%) 
+c=5000 P=1 run=1 SET rps=55671.54 p50=44.575 p99=49.567 max=64.607
+c=5000 P=1 run=1 GET rps=55180.02 p50=44.383 p99=52.703 max=63.807
+c=5000 P=1 run=1 server_cpu_us_per_req=21.09 cyclictest_max_us=591 rss_peak_kib=31300 client_cpu_busy 65% c0=66% c1=64% server cpu0=49%(si 24%) cpu1=51%(si 23%) 
+c=5000 P=1 run=2 SET rps=56235.06 p50=44.159 p99=53.535 max=65.983
+c=5000 P=1 run=2 GET rps=55687.04 p50=44.447 p99=52.383 max=63.455
+c=5000 P=1 run=2 server_cpu_us_per_req=20.59 cyclictest_max_us=730 rss_peak_kib=31328 client_cpu_busy 65% c0=65% c1=64% server cpu0=49%(si 27%) cpu1=48%(si 25%) 
+c=5000 P=1 run=3 SET rps=56282.54 p50=44.031 p99=54.303 max=65.535
+c=5000 P=1 run=3 GET rps=55332.69 p50=45.087 p99=52.863 max=64.479
+c=5000 P=1 run=3 server_cpu_us_per_req=20.95 cyclictest_max_us=1146 rss_peak_kib=31344 client_cpu_busy 65% c0=65% c1=65% server cpu0=50%(si 25%) cpu1=48%(si 24%) 
+c=5000 P=16 run=1 SET rps=614124.81 p50=78.783 p99=1379.327 max=2566.143
+c=5000 P=16 run=1 GET rps=649772.56 p50=77.631 p99=1320.959 max=2584.575
+c=5000 P=16 run=1 server_cpu_us_per_req=2.87 cyclictest_max_us=490 rss_peak_kib=41324 client_cpu_busy 50% c0=50% c1=50% server cpu0=50%(si 13%) cpu1=49%(si 12%) 
+c=5000 P=16 run=2 SET rps=653167.88 p50=84.479 p99=858.111 max=3000.319
+c=5000 P=16 run=2 GET rps=683060.06 p50=80.319 p99=803.839 max=3000.319
+c=5000 P=16 run=2 server_cpu_us_per_req=2.83 cyclictest_max_us=856 rss_peak_kib=41324 client_cpu_busy 51% c0=51% c1=52% server cpu0=53%(si 13%) cpu1=54%(si 13%) 
+c=5000 P=16 run=3 SET rps=650336.00 p50=84.543 p99=849.407 max=3000.319
+c=5000 P=16 run=3 GET rps=646551.75 p50=79.551 p99=818.175 max=3000.319
+c=5000 P=16 run=3 server_cpu_us_per_req=2.83 cyclictest_max_us=933 rss_peak_kib=41324 client_cpu_busy 50% c0=51% c1=50% server cpu0=51%(si 13%) cpu1=50%(si 12%) 
+
+######## mem.txt
+rt               5000 of 5000 connections answered PONG; holding 12 s
+rt               rss 3432 -> 13236 KiB (2.0 KiB per connection), threads 3 -> 3, tcp sockets 7 -> 5008, tcp buffers 0.00 KiB and kernel 3.2 KiB per connection
+epoll            5000 of 5000 connections answered PONG; holding 12 s
+epoll            rss 2316 -> 2964 KiB (0.1 KiB per connection), threads 3 -> 3, tcp sockets 7 -> 5008, tcp buffers 0.00 KiB and kernel 3.0 KiB per connection
+uring            5000 of 5000 connections answered PONG; holding 12 s
+uring            rss 3328 -> 12300 KiB (1.8 KiB per connection), threads 3 -> 3, tcp sockets 7 -> 5008, tcp buffers 0.00 KiB and kernel 3.5 KiB per connection
+
+######## bench-rt-run2.txt
+== rt port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:19:37Z
+c=50 P=1 run=1 SET rps=76117.98 p50=0.383 p99=0.623 max=9.423
+c=50 P=1 run=1 GET rps=76146.97 p50=0.383 p99=0.575 max=2.479
+c=50 P=1 run=1 server_cpu_us_per_req=17.21 cyclictest_max_us=1094 rss_peak_kib=28624 client_cpu_busy 99% c0=99% c1=99% server cpu0=68%(si 27%) cpu1=67%(si 22%) 
+c=50 P=1 run=2 SET rps=76132.47 p50=0.383 p99=0.583 max=2.407
+c=50 P=1 run=2 GET rps=76132.47 p50=0.383 p99=0.575 max=1.279
+c=50 P=1 run=2 server_cpu_us_per_req=17.48 cyclictest_max_us=546 rss_peak_kib=28828 client_cpu_busy 99% c0=99% c1=100% server cpu0=77%(si 27%) cpu1=74%(si 28%) 
+c=50 P=1 run=3 SET rps=76132.47 p50=0.383 p99=0.575 max=3.191
+c=50 P=1 run=3 GET rps=76132.47 p50=0.391 p99=0.663 max=3.239
+c=50 P=1 run=3 server_cpu_us_per_req=17.43 cyclictest_max_us=2442 rss_peak_kib=28836 client_cpu_busy 99% c0=99% c1=99% server cpu0=76%(si 25%) cpu1=72%(si 28%) 
+c=50 P=16 run=1 SET rps=666222.56 p50=1.023 p99=1.687 max=4.303
+c=50 P=16 run=1 GET rps=749625.19 p50=0.903 p99=1.511 max=2.391
+c=50 P=16 run=1 server_cpu_us_per_req=2.45 cyclictest_max_us=361 rss_peak_kib=28956 client_cpu_busy 76% c0=78% c1=74% server cpu0=87%(si 16%) cpu1=87%(si 15%) 
+c=50 P=16 run=2 SET rps=705384.50 p50=0.959 p99=1.487 max=3.279
+c=50 P=16 run=2 GET rps=749625.19 p50=0.887 p99=1.311 max=2.759
+c=50 P=16 run=2 server_cpu_us_per_req=2.44 cyclictest_max_us=726 rss_peak_kib=28976 client_cpu_busy 76% c0=78% c1=73% server cpu0=89%(si 13%) cpu1=89%(si 17%) 
+c=50 P=16 run=3 SET rps=705384.50 p50=0.943 p99=1.407 max=3.423
+c=50 P=16 run=3 GET rps=749437.94 p50=0.887 p99=1.391 max=2.863
+c=50 P=16 run=3 server_cpu_us_per_req=2.42 cyclictest_max_us=275 rss_peak_kib=28980 client_cpu_busy 78% c0=77% c1=78% server cpu0=89%(si 18%) cpu1=87%(si 13%) 
+c=500 P=1 run=1 SET rps=63361.32 p50=3.887 p99=4.751 max=13.791
+c=500 P=1 run=1 GET rps=63461.84 p50=3.879 p99=4.591 max=7.095
+c=500 P=1 run=1 server_cpu_us_per_req=18.73 cyclictest_max_us=706 rss_peak_kib=29136 client_cpu_busy 93% c0=93% c1=93% server cpu0=65%(si 26%) cpu1=59%(si 25%) 
+c=500 P=1 run=2 SET rps=66148.51 p50=3.903 p99=8.615 max=14.871
+c=500 P=1 run=2 GET rps=63522.31 p50=3.879 p99=4.631 max=6.863
+c=500 P=1 run=2 server_cpu_us_per_req=18.40 cyclictest_max_us=438 rss_peak_kib=29148 client_cpu_busy 94% c0=94% c1=93% server cpu0=73%(si 28%) cpu1=67%(si 26%) 
+c=500 P=1 run=3 SET rps=63492.06 p50=3.887 p99=4.735 max=7.223
+c=500 P=1 run=3 GET rps=63512.23 p50=3.887 p99=4.703 max=10.295
+c=500 P=1 run=3 server_cpu_us_per_req=18.91 cyclictest_max_us=315 rss_peak_kib=29156 client_cpu_busy 93% c0=92% c1=94% server cpu0=67%(si 27%) cpu1=62%(si 25%) 
+c=500 P=16 run=1 SET rps=664010.62 p50=9.951 p99=12.591 max=16.351
+c=500 P=16 run=1 GET rps=747198.06 p50=9.319 p99=11.039 max=16.687
+c=500 P=16 run=1 server_cpu_us_per_req=2.57 cyclictest_max_us=696 rss_peak_kib=30172 client_cpu_busy 79% c0=77% c1=80% server cpu0=84%(si 16%) cpu1=83%(si 14%) 
+c=500 P=16 run=2 SET rps=703070.06 p50=9.927 p99=12.319 max=14.727
+c=500 P=16 run=2 GET rps=747384.19 p50=9.279 p99=10.911 max=12.999
+c=500 P=16 run=2 server_cpu_us_per_req=2.55 cyclictest_max_us=325 rss_peak_kib=30172 client_cpu_busy 79% c0=79% c1=79% server cpu0=85%(si 15%) cpu1=85%(si 16%) 
+c=500 P=16 run=3 SET rps=663570.00 p50=10.015 p99=12.079 max=15.375
+c=500 P=16 run=3 GET rps=747012.00 p50=9.391 p99=11.775 max=13.855
+c=500 P=16 run=3 server_cpu_us_per_req=2.58 cyclictest_max_us=1291 rss_peak_kib=30236 client_cpu_busy 76% c0=77% c1=75% server cpu0=80%(si 15%) cpu1=80%(si 15%) 
+c=5000 P=1 run=1 SET rps=55788.00 p50=44.767 p99=54.527 max=88.383
+c=5000 P=1 run=1 GET rps=55432.37 p50=45.087 p99=52.607 max=64.031
+c=5000 P=1 run=1 server_cpu_us_per_req=21.11 cyclictest_max_us=457 rss_peak_kib=31344 client_cpu_busy 65% c0=65% c1=65% server cpu0=54%(si 35%) cpu1=50%(si 34%) 
+c=5000 P=1 run=2 SET rps=54982.82 p50=45.503 p99=54.399 max=66.303
+c=5000 P=1 run=2 GET rps=55470.81 p50=45.183 p99=52.511 max=65.055
+c=5000 P=1 run=2 server_cpu_us_per_req=21.23 cyclictest_max_us=848 rss_peak_kib=31368 client_cpu_busy 65% c0=64% c1=66% server cpu0=52%(si 34%) cpu1=50%(si 33%) 
+c=5000 P=1 run=3 SET rps=55386.32 p50=45.055 p99=54.655 max=67.455
+c=5000 P=1 run=3 GET rps=55873.73 p50=44.479 p99=52.703 max=65.151
+c=5000 P=1 run=3 server_cpu_us_per_req=21.49 cyclictest_max_us=780 rss_peak_kib=31376 client_cpu_busy 65% c0=64% c1=66% server cpu0=52%(si 35%) cpu1=50%(si 35%) 
+c=5000 P=16 run=1 SET rps=648648.62 p50=85.247 p99=128.255 max=3000.319
+c=5000 P=16 run=1 GET rps=649772.56 p50=82.047 p99=846.847 max=2371.583
+c=5000 P=16 run=1 server_cpu_us_per_req=2.85 cyclictest_max_us=772 rss_peak_kib=41392 client_cpu_busy 50% c0=50% c1=51% server cpu0=54%(si 13%) cpu1=49%(si 13%) 
+c=5000 P=16 run=2 SET rps=641848.56 p50=84.095 p99=125.119 max=3000.319
+c=5000 P=16 run=2 GET rps=645300.06 p50=82.751 p99=854.527 max=2582.527
+c=5000 P=16 run=2 server_cpu_us_per_req=2.88 cyclictest_max_us=1761 rss_peak_kib=41392 client_cpu_busy 51% c0=50% c1=52% server cpu0=52%(si 14%) cpu1=50%(si 13%) 
+c=5000 P=16 run=3 SET rps=615890.00 p50=87.039 p99=118.015 max=3000.319
+c=5000 P=16 run=3 GET rps=646691.12 p50=84.991 p99=193.919 max=3000.319
+c=5000 P=16 run=3 server_cpu_us_per_req=2.90 cyclictest_max_us=2197 rss_peak_kib=41392 client_cpu_busy 50% c0=50% c1=50% server cpu0=52%(si 13%) cpu1=50%(si 13%) 
+
+######## mem2.txt
+rt               5000 of 5000 connections answered PONG; holding 12 s
+rt               rss 3444 -> 13248 KiB (2.0 KiB per connection), threads 3 -> 3, tcp sockets 7 -> 5008, tcp buffers 0.00 KiB and kernel 3.2 KiB per connection
+epoll            5000 of 5000 connections answered PONG; holding 12 s
+epoll            rss 2332 -> 2980 KiB (0.1 KiB per connection), threads 3 -> 3, tcp sockets 7 -> 5008, tcp buffers 0.00 KiB and kernel 3.1 KiB per connection
+uring            5000 of 5000 connections answered PONG; holding 12 s
+uring            rss 3324 -> 12296 KiB (1.8 KiB per connection), threads 3 -> 3, tcp sockets 7 -> 5008, tcp buffers 0.00 KiB and kernel 3.6 KiB per connection
+dragonfly-epoll  5000 of 5000 connections answered PONG; holding 12 s
+dragonfly-epoll  rss 31336 -> 260744 KiB (45.9 KiB per connection), threads 5 -> 5, tcp sockets 6 -> 5007, tcp buffers 0.00 KiB and kernel 3.1 KiB per connection
+
+######## oneses-epoll.txt
+== epoll port 6396 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:24:55Z
+c=50 P=1 run=1 SET rps=72661.22 p50=0.399 p99=0.895 max=16.527
+c=50 P=1 run=1 GET rps=72687.62 p50=0.399 p99=0.879 max=3.255
+c=50 P=1 run=1 server_cpu_us_per_req=18.74 cyclictest_max_us=825 rss_peak_kib=19356 client_cpu_busy 98% c0=99% c1=97% server cpu0=74%(si 26%) cpu1=77%(si 31%) 
+c=50 P=16 run=1 SET rps=545157.19 p50=1.367 p99=2.215 max=5.607
+c=50 P=16 run=1 GET rps=571211.00 p50=1.311 p99=2.127 max=6.511
+c=50 P=16 run=1 server_cpu_us_per_req=3.13 cyclictest_max_us=430 rss_peak_kib=19692 client_cpu_busy 73% c0=73% c1=74% server cpu0=89%(si 16%) cpu1=90%(si 18%) 
+c=500 P=1 run=1 SET rps=63643.60 p50=4.007 p99=10.831 max=15.287
+c=500 P=1 run=1 GET rps=66126.63 p50=3.847 p99=4.871 max=7.847
+c=500 P=1 run=1 server_cpu_us_per_req=19.80 cyclictest_max_us=1976 rss_peak_kib=19716 client_cpu_busy 93% c0=93% c1=93% server cpu0=72%(si 27%) cpu1=70%(si 26%) 
+c=500 P=16 run=1 SET rps=520923.78 p50=14.871 p99=24.655 max=34.111
+c=500 P=16 run=1 GET rps=544761.19 p50=14.279 p99=19.519 max=27.823
+c=500 P=16 run=1 server_cpu_us_per_req=3.31 cyclictest_max_us=2569 rss_peak_kib=20760 client_cpu_busy 71% c0=71% c1=71% server cpu0=86%(si 17%) cpu1=86%(si 18%) 
+c=5000 P=1 run=1 SET rps=54119.88 p50=46.431 p99=54.815 max=68.287
+c=5000 P=1 run=1 GET rps=53705.69 p50=46.399 p99=54.303 max=63.903
+c=5000 P=1 run=1 server_cpu_us_per_req=22.68 cyclictest_max_us=2960 rss_peak_kib=20916 client_cpu_busy 66% c0=66% c1=66% server cpu0=57%(si 35%) cpu1=52%(si 36%) 
+c=5000 P=16 run=1 SET rps=515818.44 p50=150.015 p99=194.559 max=212.223
+c=5000 P=16 run=1 GET rps=475661.94 p50=159.871 p99=264.959 max=286.207
+c=5000 P=16 run=1 server_cpu_us_per_req=3.61 cyclictest_max_us=1158 rss_peak_kib=31028 client_cpu_busy 46% c0=47% c1=46% server cpu0=56%(si 14%) cpu1=55%(si 13%) 
+== epoll port 6396 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:29:28Z
+c=50 P=1 run=2 SET rps=72661.22 p50=0.391 p99=0.599 max=15.271
+c=50 P=1 run=2 GET rps=72674.41 p50=0.391 p99=0.647 max=2.783
+c=50 P=1 run=2 server_cpu_us_per_req=17.99 cyclictest_max_us=678 rss_peak_kib=19356 client_cpu_busy 98% c0=99% c1=98% server cpu0=75%(si 28%) cpu1=72%(si 27%) 
+c=50 P=16 run=2 SET rps=571211.00 p50=1.311 p99=1.831 max=3.519
+c=50 P=16 run=2 GET rps=599760.12 p50=1.255 p99=1.991 max=3.047
+c=50 P=16 run=2 server_cpu_us_per_req=3.02 cyclictest_max_us=227 rss_peak_kib=19688 client_cpu_busy 77% c0=77% c1=77% server cpu0=90%(si 15%) cpu1=89%(si 18%) 
+c=500 P=1 run=2 SET rps=63542.49 p50=3.887 p99=7.231 max=11.103
+c=500 P=1 run=2 GET rps=63441.71 p50=3.887 p99=4.479 max=7.303
+c=500 P=1 run=2 server_cpu_us_per_req=18.96 cyclictest_max_us=659 rss_peak_kib=19732 client_cpu_busy 93% c0=93% c1=93% server cpu0=68%(si 26%) cpu1=66%(si 27%) 
+c=500 P=16 run=2 SET rps=544464.56 p50=14.167 p99=17.311 max=20.831
+c=500 P=16 run=2 GET rps=544761.19 p50=13.919 p99=17.087 max=32.799
+c=500 P=16 run=2 server_cpu_us_per_req=3.21 cyclictest_max_us=277 rss_peak_kib=20740 client_cpu_busy 74% c0=76% c1=71% server cpu0=83%(si 16%) cpu1=83%(si 18%) 
+c=5000 P=1 run=2 SET rps=54503.34 p50=46.111 p99=56.159 max=67.839
+c=5000 P=1 run=2 GET rps=54369.99 p50=45.855 p99=52.959 max=62.655
+c=5000 P=1 run=2 server_cpu_us_per_req=21.21 cyclictest_max_us=953 rss_peak_kib=20912 client_cpu_busy 65% c0=66% c1=65% server cpu0=52%(si 35%) cpu1=51%(si 34%) 
+c=5000 P=16 run=2 SET rps=515818.44 p50=147.839 p99=164.095 max=169.599
+c=5000 P=16 run=2 GET rps=475511.19 p50=153.471 p99=342.015 max=353.279
+c=5000 P=16 run=2 server_cpu_us_per_req=3.47 cyclictest_max_us=3290 rss_peak_kib=31012 client_cpu_busy 47% c0=48% c1=46% server cpu0=57%(si 14%) cpu1=55%(si 13%) 
+== epoll port 6396 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:34:05Z
+c=50 P=1 run=3 SET rps=72674.41 p50=0.399 p99=0.775 max=14.743
+c=50 P=1 run=3 GET rps=72687.62 p50=0.399 p99=0.775 max=6.391
+c=50 P=1 run=3 server_cpu_us_per_req=18.52 cyclictest_max_us=733 rss_peak_kib=19340 client_cpu_busy 98% c0=98% c1=98% server cpu0=74%(si 28%) cpu1=75%(si 27%) 
+c=50 P=16 run=3 SET rps=545256.31 p50=1.391 p99=2.351 max=4.367
+c=50 P=16 run=3 GET rps=545256.31 p50=1.311 p99=2.983 max=7.271
+c=50 P=16 run=3 server_cpu_us_per_req=3.05 cyclictest_max_us=553 rss_peak_kib=19672 client_cpu_busy 72% c0=74% c1=70% server cpu0=89%(si 18%) cpu1=89%(si 19%) 
+c=500 P=1 run=3 SET rps=63532.40 p50=3.879 p99=4.527 max=6.511
+c=500 P=1 run=3 GET rps=66203.24 p50=3.831 p99=4.495 max=6.311
+c=500 P=1 run=3 server_cpu_us_per_req=19.69 cyclictest_max_us=676 rss_peak_kib=19692 client_cpu_busy 94% c0=93% c1=94% server cpu0=66%(si 28%) cpu1=66%(si 27%) 
+c=500 P=16 run=3 SET rps=520923.78 p50=14.743 p99=18.943 max=22.255
+c=500 P=16 run=3 GET rps=521014.25 p50=14.639 p99=22.911 max=28.655
+c=500 P=16 run=3 server_cpu_us_per_req=3.37 cyclictest_max_us=400 rss_peak_kib=20732 client_cpu_busy 70% c0=70% c1=70% server cpu0=85%(si 17%) cpu1=83%(si 17%) 
+c=5000 P=1 run=3 SET rps=54443.99 p50=45.631 p99=57.023 max=66.431
+c=5000 P=1 run=3 GET rps=54207.89 p50=45.759 p99=53.663 max=81.151
+c=5000 P=1 run=3 server_cpu_us_per_req=22.54 cyclictest_max_us=7082 rss_peak_kib=20888 client_cpu_busy 66% c0=66% c1=66% server cpu0=53%(si 37%) cpu1=51%(si 35%) 
+c=5000 P=16 run=3 SET rps=474984.16 p50=163.967 p99=190.207 max=194.687
+c=5000 P=16 run=3 GET rps=495212.94 p50=154.751 p99=215.423 max=238.847
+c=5000 P=16 run=3 server_cpu_us_per_req=3.65 cyclictest_max_us=744 rss_peak_kib=30996 client_cpu_busy 46% c0=45% c1=46% server cpu0=58%(si 14%) cpu1=57%(si 14%) 
+== epoll port 6396 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:38:44Z
+c=50 P=1 run=4 SET rps=72661.22 p50=0.399 p99=0.799 max=15.495
+c=50 P=1 run=4 GET rps=72674.41 p50=0.399 p99=0.831 max=4.271
+c=50 P=1 run=4 server_cpu_us_per_req=18.45 cyclictest_max_us=817 rss_peak_kib=19368 client_cpu_busy 98% c0=99% c1=98% server cpu0=75%(si 28%) cpu1=73%(si 25%) 
+c=50 P=16 run=4 SET rps=499833.41 p50=1.383 p99=3.095 max=7.351
+c=50 P=16 run=4 GET rps=545355.38 p50=1.351 p99=2.335 max=10.455
+c=50 P=16 run=4 server_cpu_us_per_req=3.15 cyclictest_max_us=541 rss_peak_kib=19708 client_cpu_busy 70% c0=67% c1=73% server cpu0=88%(si 16%) cpu1=88%(si 15%) 
+c=500 P=1 run=4 SET rps=66181.34 p50=3.831 p99=4.967 max=8.311
+c=500 P=1 run=4 GET rps=63461.84 p50=3.863 p99=5.519 max=10.919
+c=500 P=1 run=4 server_cpu_us_per_req=20.12 cyclictest_max_us=1504 rss_peak_kib=19740 client_cpu_busy 93% c0=92% c1=94% server cpu0=67%(si 28%) cpu1=66%(si 27%) 
+c=500 P=16 run=4 SET rps=499417.34 p50=15.399 p99=22.895 max=28.511
+c=500 P=16 run=4 GET rps=544761.19 p50=14.167 p99=17.359 max=24.271
+c=500 P=16 run=4 server_cpu_us_per_req=3.40 cyclictest_max_us=1007 rss_peak_kib=20764 client_cpu_busy 69% c0=70% c1=68% server cpu0=85%(si 16%) cpu1=85%(si 17%) 
+c=5000 P=1 run=4 SET rps=54421.77 p50=45.599 p99=51.903 max=63.487
+c=5000 P=1 run=4 GET rps=55210.49 p50=45.023 p99=51.583 max=60.511
+c=5000 P=1 run=4 server_cpu_us_per_req=22.65 cyclictest_max_us=1964 rss_peak_kib=20932 client_cpu_busy 65% c0=65% c1=66% server cpu0=52%(si 34%) cpu1=51%(si 33%) 
+c=5000 P=16 run=4 SET rps=475209.88 p50=157.951 p99=212.479 max=217.343
+c=5000 P=16 run=4 GET rps=516440.00 p50=151.679 p99=209.151 max=228.351
+c=5000 P=16 run=4 server_cpu_us_per_req=3.48 cyclictest_max_us=1171 rss_peak_kib=31040 client_cpu_busy 46% c0=47% c1=45% server cpu0=57%(si 14%) cpu1=55%(si 13%) 
+== epoll port 6396 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:43:19Z
+c=50 P=1 run=5 SET rps=72674.41 p50=0.399 p99=0.791 max=16.103
+c=50 P=1 run=5 GET rps=72687.62 p50=0.399 p99=1.095 max=3.887
+c=50 P=1 run=5 server_cpu_us_per_req=17.65 cyclictest_max_us=591 rss_peak_kib=19332 client_cpu_busy 99% c0=99% c1=98% server cpu0=78%(si 25%) cpu1=78%(si 24%) 
+c=50 P=16 run=5 SET rps=571102.25 p50=1.335 p99=2.031 max=3.615
+c=50 P=16 run=5 GET rps=571211.00 p50=1.271 p99=2.215 max=4.591
+c=50 P=16 run=5 server_cpu_us_per_req=3.09 cyclictest_max_us=711 rss_peak_kib=19660 client_cpu_busy 75% c0=74% c1=76% server cpu0=90%(si 19%) cpu1=90%(si 18%) 
+c=500 P=1 run=5 SET rps=63532.40 p50=3.991 p99=4.927 max=7.991
+c=500 P=1 run=5 GET rps=63542.49 p50=3.943 p99=4.631 max=7.423
+c=500 P=1 run=5 server_cpu_us_per_req=19.71 cyclictest_max_us=2706 rss_peak_kib=19688 client_cpu_busy 94% c0=94% c1=94% server cpu0=67%(si 26%) cpu1=66%(si 27%) 
+c=500 P=16 run=5 SET rps=544761.19 p50=14.135 p99=16.655 max=19.951
+c=500 P=16 run=5 GET rps=544860.12 p50=14.151 p99=17.647 max=22.303
+c=500 P=16 run=5 server_cpu_us_per_req=3.25 cyclictest_max_us=445 rss_peak_kib=20728 client_cpu_busy 73% c0=72% c1=73% server cpu0=85%(si 18%) cpu1=84%(si 17%) 
+c=5000 P=1 run=5 SET rps=54884.74 p50=45.663 p99=55.231 max=66.879
+c=5000 P=1 run=5 GET rps=54525.63 p50=45.599 p99=53.055 max=63.103
+c=5000 P=1 run=5 server_cpu_us_per_req=21.02 cyclictest_max_us=7799 rss_peak_kib=20888 client_cpu_busy 65% c0=65% c1=66% server cpu0=51%(si 31%) cpu1=51%(si 29%) 
+c=5000 P=16 run=5 SET rps=539180.44 p50=147.199 p99=159.359 max=162.431
+c=5000 P=16 run=5 GET rps=516351.12 p50=147.455 p99=211.839 max=231.935
+c=5000 P=16 run=5 server_cpu_us_per_req=3.43 cyclictest_max_us=403 rss_peak_kib=30988 client_cpu_busy 47% c0=47% c1=48% server cpu0=55%(si 14%) cpu1=57%(si 13%) 
+== epoll port 6396 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:47:50Z
+c=50 P=1 run=6 SET rps=72687.62 p50=0.399 p99=0.671 max=14.847
+c=50 P=1 run=6 GET rps=72687.62 p50=0.399 p99=1.031 max=3.351
+c=50 P=1 run=6 server_cpu_us_per_req=17.38 cyclictest_max_us=849 rss_peak_kib=19336 client_cpu_busy 98% c0=99% c1=98% server cpu0=76%(si 29%) cpu1=77%(si 23%) 
+c=50 P=16 run=6 SET rps=571211.00 p50=1.359 p99=2.111 max=2.895
+c=50 P=16 run=6 GET rps=599640.25 p50=1.271 p99=1.807 max=4.839
+c=50 P=16 run=6 server_cpu_us_per_req=3.04 cyclictest_max_us=373 rss_peak_kib=19664 client_cpu_busy 74% c0=73% c1=75% server cpu0=90%(si 17%) cpu1=90%(si 16%) 
+c=500 P=1 run=6 SET rps=66072.02 p50=3.823 p99=4.415 max=11.951
+c=500 P=1 run=6 GET rps=66148.51 p50=3.799 p99=4.383 max=6.367
+c=500 P=1 run=6 server_cpu_us_per_req=19.35 cyclictest_max_us=1998 rss_peak_kib=19676 client_cpu_busy 94% c0=93% c1=94% server cpu0=66%(si 26%) cpu1=66%(si 26%) 
+c=500 P=16 run=6 SET rps=544267.06 p50=13.999 p99=16.239 max=18.047
+c=500 P=16 run=6 GET rps=570776.25 p50=13.807 p99=16.135 max=21.215
+c=500 P=16 run=6 server_cpu_us_per_req=3.19 cyclictest_max_us=276 rss_peak_kib=20712 client_cpu_busy 73% c0=74% c1=73% server cpu0=84%(si 17%) cpu1=84%(si 15%) 
+c=5000 P=1 run=6 SET rps=54764.51 p50=45.823 p99=57.087 max=69.183
+c=5000 P=1 run=6 GET rps=54854.64 p50=45.439 p99=53.471 max=64.031
+c=5000 P=1 run=6 server_cpu_us_per_req=21.73 cyclictest_max_us=3490 rss_peak_kib=20884 client_cpu_busy 65% c0=65% c1=66% server cpu0=51%(si 28%) cpu1=49%(si 27%) 
+c=5000 P=16 run=6 SET rps=539277.38 p50=144.895 p99=161.407 max=164.223
+c=5000 P=16 run=6 GET rps=516262.28 p50=146.687 p99=192.895 max=208.255
+c=5000 P=16 run=6 server_cpu_us_per_req=3.40 cyclictest_max_us=385 rss_peak_kib=30980 client_cpu_busy 48% c0=48% c1=48% server cpu0=55%(si 13%) cpu1=56%(si 13%) 
+== epoll port 6396 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:52:24Z
+c=50 P=1 run=7 SET rps=69504.77 p50=0.407 p99=0.927 max=16.031
+c=50 P=1 run=7 GET rps=72674.41 p50=0.399 p99=0.647 max=2.543
+c=50 P=1 run=7 server_cpu_us_per_req=18.27 cyclictest_max_us=1246 rss_peak_kib=19364 client_cpu_busy 98% c0=99% c1=96% server cpu0=75%(si 30%) cpu1=71%(si 23%) 
+c=50 P=16 run=7 SET rps=545256.31 p50=1.143 p99=3.631 max=5.919
+c=50 P=16 run=7 GET rps=571211.00 p50=1.135 p99=3.455 max=5.847
+c=50 P=16 run=7 server_cpu_us_per_req=2.74 cyclictest_max_us=236 rss_peak_kib=19692 client_cpu_busy 74% c0=74% c1=74% server cpu0=69%(si 25%) cpu1=89%(si 18%) 
+c=500 P=1 run=7 SET rps=66017.49 p50=3.855 p99=4.807 max=7.671
+c=500 P=1 run=7 GET rps=63481.98 p50=3.887 p99=4.599 max=6.935
+c=500 P=1 run=7 server_cpu_us_per_req=19.76 cyclictest_max_us=928 rss_peak_kib=19724 client_cpu_busy 94% c0=93% c1=95% server cpu0=65%(si 26%) cpu1=66%(si 25%) 
+c=500 P=16 run=7 SET rps=544662.31 p50=14.039 p99=25.903 max=36.447
+c=500 P=16 run=7 GET rps=544860.12 p50=13.823 p99=17.023 max=28.351
+c=500 P=16 run=7 server_cpu_us_per_req=3.24 cyclictest_max_us=378 rss_peak_kib=20752 client_cpu_busy 73% c0=74% c1=72% server cpu0=84%(si 17%) cpu1=84%(si 16%) 
+c=5000 P=1 run=7 SET rps=54817.05 p50=45.951 p99=57.151 max=67.455
+c=5000 P=1 run=7 GET rps=54809.54 p50=45.407 p99=53.759 max=64.799
+c=5000 P=1 run=7 server_cpu_us_per_req=21.86 cyclictest_max_us=1315 rss_peak_kib=20912 client_cpu_busy 65% c0=66% c1=65% server cpu0=51%(si 27%) cpu1=49%(si 26%) 
+c=5000 P=16 run=7 SET rps=539083.56 p50=145.279 p99=163.583 max=176.511
+c=5000 P=16 run=7 GET rps=516351.12 p50=147.583 p99=197.887 max=216.575
+c=5000 P=16 run=7 server_cpu_us_per_req=3.40 cyclictest_max_us=600 rss_peak_kib=31016 client_cpu_busy 47% c0=47% c1=48% server cpu0=55%(si 13%) cpu1=54%(si 12%) 
+== epoll port 6396 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:56:57Z
+c=50 P=1 run=8 SET rps=72674.41 p50=0.399 p99=0.615 max=15.775
+c=50 P=1 run=8 GET rps=72674.41 p50=0.399 p99=0.615 max=4.519
+c=50 P=1 run=8 server_cpu_us_per_req=18.04 cyclictest_max_us=395 rss_peak_kib=19336 client_cpu_busy 99% c0=100% c1=99% server cpu0=74%(si 26%) cpu1=72%(si 24%) 
+c=50 P=16 run=8 SET rps=571211.00 p50=1.319 p99=2.367 max=11.183
+c=50 P=16 run=8 GET rps=599880.06 p50=1.175 p99=1.959 max=3.263
+c=50 P=16 run=8 server_cpu_us_per_req=3.04 cyclictest_max_us=278 rss_peak_kib=19660 client_cpu_busy 76% c0=77% c1=76% server cpu0=91%(si 17%) cpu1=89%(si 17%) 
+c=500 P=1 run=8 SET rps=63431.65 p50=3.999 p99=4.759 max=7.039
+c=500 P=1 run=8 GET rps=63401.49 p50=4.039 p99=4.847 max=9.943
+c=500 P=1 run=8 server_cpu_us_per_req=19.60 cyclictest_max_us=1276 rss_peak_kib=19700 client_cpu_busy 95% c0=95% c1=94% server cpu0=64%(si 26%) cpu1=65%(si 27%) 
+c=500 P=16 run=8 SET rps=570233.75 p50=13.831 p99=16.167 max=18.255
+c=500 P=16 run=8 GET rps=570667.69 p50=13.879 p99=15.951 max=22.255
+c=500 P=16 run=8 server_cpu_us_per_req=3.18 cyclictest_max_us=460 rss_peak_kib=20720 client_cpu_busy 74% c0=74% c1=73% server cpu0=87%(si 16%) cpu1=85%(si 16%) 
+c=5000 P=1 run=8 SET rps=54510.77 p50=45.663 p99=54.815 max=68.287
+c=5000 P=1 run=8 GET rps=54333.06 p50=45.343 p99=54.079 max=76.095
+c=5000 P=1 run=8 server_cpu_us_per_req=21.76 cyclictest_max_us=1553 rss_peak_kib=20884 client_cpu_busy 65% c0=66% c1=65% server cpu0=50%(si 26%) cpu1=49%(si 25%) 
+c=5000 P=16 run=8 SET rps=539180.44 p50=145.663 p99=161.279 max=165.503
+c=5000 P=16 run=8 GET rps=516528.91 p50=148.479 p99=207.103 max=224.383
+c=5000 P=16 run=8 server_cpu_us_per_req=3.40 cyclictest_max_us=944 rss_peak_kib=30984 client_cpu_busy 47% c0=46% c1=48% server cpu0=61%(si 13%) cpu1=52%(si 15%) 
+
+######## oneses-uring.txt
+== uring port 6397 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:26:30Z
+c=50 P=1 run=1 SET rps=72687.62 p50=0.391 p99=0.847 max=15.415
+c=50 P=1 run=1 GET rps=76132.47 p50=0.391 p99=0.687 max=1.759
+c=50 P=1 run=1 server_cpu_us_per_req=15.22 cyclictest_max_us=520 rss_peak_kib=28528 client_cpu_busy 98% c0=99% c1=96% server cpu0=68%(si 25%) cpu1=69%(si 26%) 
+c=50 P=16 run=1 SET rps=599520.38 p50=1.111 p99=2.015 max=4.031
+c=50 P=16 run=1 GET rps=599400.56 p50=1.143 p99=2.087 max=8.431
+c=50 P=16 run=1 server_cpu_us_per_req=2.78 cyclictest_max_us=504 rss_peak_kib=28956 client_cpu_busy 64% c0=65% c1=63% server cpu0=85%(si 14%) cpu1=86%(si 13%) 
+c=500 P=1 run=1 SET rps=66050.20 p50=3.783 p99=5.247 max=9.055
+c=500 P=1 run=1 GET rps=66137.57 p50=3.775 p99=5.015 max=8.799
+c=500 P=1 run=1 server_cpu_us_per_req=17.88 cyclictest_max_us=2380 rss_peak_kib=28976 client_cpu_busy 93% c0=93% c1=93% server cpu0=63%(si 28%) cpu1=63%(si 29%) 
+c=500 P=16 run=1 SET rps=598563.44 p50=12.375 p99=16.183 max=19.855
+c=500 P=16 run=1 GET rps=569692.38 p50=13.367 p99=18.239 max=22.319
+c=500 P=16 run=1 server_cpu_us_per_req=3.02 cyclictest_max_us=1200 rss_peak_kib=30976 client_cpu_busy 63% c0=63% c1=62% server cpu0=84%(si 15%) cpu1=84%(si 14%) 
+c=5000 P=1 run=1 SET rps=56022.41 p50=44.575 p99=54.175 max=66.047
+c=5000 P=1 run=1 GET rps=56219.26 p50=44.191 p99=52.767 max=64.191
+c=5000 P=1 run=1 server_cpu_us_per_req=18.24 cyclictest_max_us=1046 rss_peak_kib=31196 client_cpu_busy 65% c0=65% c1=65% server cpu0=49%(si 34%) cpu1=47%(si 32%) 
+c=5000 P=16 run=1 SET rps=591832.75 p50=129.599 p99=146.559 max=154.111
+c=5000 P=16 run=1 GET rps=515641.12 p50=144.255 p99=226.047 max=235.903
+c=5000 P=16 run=1 server_cpu_us_per_req=3.15 cyclictest_max_us=647 rss_peak_kib=51208 client_cpu_busy 43% c0=41% c1=44% server cpu0=51%(si 12%) cpu1=51%(si 12%) 
+thread 1: Stats { enters: 5181, cqes: 192750, recvs: 93853, sends: 93853, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2522 }
+thread 0: Stats { enters: 5302, cqes: 192250, recvs: 93647, sends: 93647, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2478 }
+thread 0: Stats { enters: 4933, cqes: 191684, recvs: 93338, sends: 93338, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2504 }
+thread 1: Stats { enters: 4947, cqes: 193316, recvs: 94162, sends: 94162, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2496 }
+== uring port 6397 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:31:02Z
+c=50 P=1 run=2 SET rps=72687.62 p50=0.399 p99=0.895 max=15.679
+c=50 P=1 run=2 GET rps=72674.41 p50=0.391 p99=0.711 max=1.927
+c=50 P=1 run=2 server_cpu_us_per_req=16.00 cyclictest_max_us=727 rss_peak_kib=28544 client_cpu_busy 97% c0=98% c1=97% server cpu0=64%(si 23%) cpu1=66%(si 26%) 
+c=50 P=16 run=2 SET rps=570776.25 p50=1.151 p99=1.975 max=3.327
+c=50 P=16 run=2 GET rps=570884.88 p50=1.175 p99=2.047 max=7.431
+c=50 P=16 run=2 server_cpu_us_per_req=2.86 cyclictest_max_us=509 rss_peak_kib=28972 client_cpu_busy 62% c0=61% c1=64% server cpu0=85%(si 11%) cpu1=83%(si 15%) 
+c=500 P=1 run=2 SET rps=66104.77 p50=3.807 p99=4.487 max=7.007
+c=500 P=1 run=2 GET rps=66225.16 p50=3.775 p99=4.399 max=6.423
+c=500 P=1 run=2 server_cpu_us_per_req=17.51 cyclictest_max_us=768 rss_peak_kib=29000 client_cpu_busy 94% c0=93% c1=94% server cpu0=63%(si 28%) cpu1=64%(si 28%) 
+c=500 P=16 run=2 SET rps=569692.38 p50=13.255 p99=18.399 max=22.815
+c=500 P=16 run=2 GET rps=570017.12 p50=13.319 p99=17.823 max=27.247
+c=500 P=16 run=2 server_cpu_us_per_req=3.09 cyclictest_max_us=553 rss_peak_kib=31028 client_cpu_busy 60% c0=61% c1=60% server cpu0=86%(si 14%) cpu1=84%(si 14%) 
+c=5000 P=1 run=2 SET rps=55625.09 p50=44.511 p99=54.271 max=66.047
+c=5000 P=1 run=2 GET rps=54854.64 p50=45.471 p99=54.143 max=65.727
+c=5000 P=1 run=2 server_cpu_us_per_req=18.24 cyclictest_max_us=8624 rss_peak_kib=31224 client_cpu_busy 65% c0=64% c1=66% server cpu0=49%(si 35%) cpu1=48%(si 33%) 
+c=5000 P=16 run=2 SET rps=538599.62 p50=142.079 p99=182.399 max=187.135
+c=5000 P=16 run=2 GET rps=494641.38 p50=153.087 p99=242.303 max=253.951
+c=5000 P=16 run=2 server_cpu_us_per_req=3.37 cyclictest_max_us=1723 rss_peak_kib=51208 client_cpu_busy 41% c0=42% c1=39% server cpu0=54%(si 13%) cpu1=51%(si 12%) 
+thread 0: Stats { enters: 4480, cqes: 193101, recvs: 94052, sends: 94052, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2486 }
+thread 1: Stats { enters: 4496, cqes: 191956, recvs: 93448, sends: 93448, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2514 }
+thread 0: Stats { enters: 4859, cqes: 195861, recvs: 95476, sends: 95476, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2467 }
+thread 1: Stats { enters: 4809, cqes: 189082, recvs: 92024, sends: 92024, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2533 }
+== uring port 6397 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:35:40Z
+c=50 P=1 run=3 SET rps=72674.41 p50=0.399 p99=0.895 max=15.247
+c=50 P=1 run=3 GET rps=72674.41 p50=0.391 p99=0.815 max=2.447
+c=50 P=1 run=3 server_cpu_us_per_req=16.09 cyclictest_max_us=723 rss_peak_kib=28556 client_cpu_busy 96% c0=95% c1=98% server cpu0=64%(si 24%) cpu1=66%(si 26%) 
+c=50 P=16 run=3 SET rps=479309.81 p50=1.359 p99=3.551 max=7.583
+c=50 P=16 run=3 GET rps=521104.75 p50=1.287 p99=3.023 max=13.503
+c=50 P=16 run=3 server_cpu_us_per_req=3.26 cyclictest_max_us=7261 rss_peak_kib=28988 client_cpu_busy 56% c0=55% c1=56% server cpu0=85%(si 13%) cpu1=85%(si 13%) 
+c=500 P=1 run=3 SET rps=66159.45 p50=3.839 p99=5.871 max=14.479
+c=500 P=1 run=3 GET rps=66126.63 p50=3.887 p99=6.599 max=11.159
+c=500 P=1 run=3 server_cpu_us_per_req=17.91 cyclictest_max_us=2189 rss_peak_kib=28988 client_cpu_busy 94% c0=94% c1=93% server cpu0=68%(si 35%) cpu1=63%(si 29%) 
+c=500 P=16 run=3 SET rps=520381.62 p50=14.135 p99=22.527 max=29.039
+c=500 P=16 run=3 GET rps=498753.12 p50=15.015 p99=22.703 max=29.503
+c=500 P=16 run=3 server_cpu_us_per_req=3.36 cyclictest_max_us=1368 rss_peak_kib=31044 client_cpu_busy 56% c0=56% c1=56% server cpu0=84%(si 15%) cpu1=84%(si 14%) 
+c=5000 P=1 run=3 SET rps=55432.37 p50=45.087 p99=55.039 max=66.111
+c=5000 P=1 run=3 GET rps=56553.09 p50=43.807 p99=52.831 max=64.223
+c=5000 P=1 run=3 server_cpu_us_per_req=18.66 cyclictest_max_us=1932 rss_peak_kib=31244 client_cpu_busy 65% c0=64% c1=65% server cpu0=51%(si 34%) cpu1=48%(si 32%) 
+c=5000 P=16 run=3 SET rps=515641.12 p50=146.559 p99=209.279 max=224.639
+c=5000 P=16 run=3 GET rps=475209.88 p50=157.951 p99=260.223 max=270.847
+c=5000 P=16 run=3 server_cpu_us_per_req=3.52 cyclictest_max_us=1914 rss_peak_kib=51404 client_cpu_busy 40% c0=40% c1=39% server cpu0=54%(si 13%) cpu1=53%(si 12%) 
+thread 1: Stats { enters: 4364, cqes: 193180, recvs: 94080, sends: 94080, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2510 }
+thread 0: Stats { enters: 4251, cqes: 191820, recvs: 93420, sends: 93420, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2490 }
+thread 1: Stats { enters: 4749, cqes: 192628, recvs: 93791, sends: 93791, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2523 }
+thread 0: Stats { enters: 4792, cqes: 192372, recvs: 93709, sends: 93709, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2477 }
+== uring port 6397 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:40:20Z
+c=50 P=1 run=4 SET rps=72674.41 p50=0.391 p99=0.783 max=14.959
+c=50 P=1 run=4 GET rps=72687.62 p50=0.391 p99=0.711 max=2.623
+c=50 P=1 run=4 server_cpu_us_per_req=15.84 cyclictest_max_us=645 rss_peak_kib=28552 client_cpu_busy 97% c0=99% c1=95% server cpu0=61%(si 26%) cpu1=67%(si 26%) 
+c=50 P=16 run=4 SET rps=599280.88 p50=1.119 p99=2.063 max=5.183
+c=50 P=16 run=4 GET rps=599520.38 p50=1.119 p99=2.151 max=7.831
+c=50 P=16 run=4 server_cpu_us_per_req=2.77 cyclictest_max_us=504 rss_peak_kib=28988 client_cpu_busy 65% c0=65% c1=64% server cpu0=86%(si 14%) cpu1=85%(si 15%) 
+c=500 P=1 run=4 SET rps=66093.85 p50=3.871 p99=4.775 max=7.175
+c=500 P=1 run=4 GET rps=63421.59 p50=3.879 p99=4.711 max=7.319
+c=500 P=1 run=4 server_cpu_us_per_req=17.70 cyclictest_max_us=925 rss_peak_kib=29040 client_cpu_busy 94% c0=93% c1=94% server cpu0=62%(si 27%) cpu1=62%(si 27%) 
+c=500 P=16 run=4 SET rps=569800.56 p50=12.679 p99=17.519 max=23.759
+c=500 P=16 run=4 GET rps=543872.38 p50=13.479 p99=21.279 max=31.007
+c=500 P=16 run=4 server_cpu_us_per_req=3.08 cyclictest_max_us=708 rss_peak_kib=31076 client_cpu_busy 61% c0=61% c1=61% server cpu0=84%(si 15%) cpu1=81%(si 14%) 
+c=5000 P=1 run=4 SET rps=56164.00 p50=44.447 p99=55.007 max=65.919
+c=5000 P=1 run=4 GET rps=55764.68 p50=44.511 p99=53.759 max=65.023
+c=5000 P=1 run=4 server_cpu_us_per_req=18.62 cyclictest_max_us=1181 rss_peak_kib=31248 client_cpu_busy 65% c0=65% c1=65% server cpu0=48%(si 32%) cpu1=50%(si 31%) 
+c=5000 P=16 run=4 SET rps=564227.94 p50=136.447 p99=155.647 max=161.535
+c=5000 P=16 run=4 GET rps=515729.75 p50=145.919 p99=243.583 max=250.879
+c=5000 P=16 run=4 server_cpu_us_per_req=3.25 cyclictest_max_us=682 rss_peak_kib=51300 client_cpu_busy 41% c0=42% c1=41% server cpu0=52%(si 13%) cpu1=51%(si 11%) 
+thread 0: Stats { enters: 5133, cqes: 195730, recvs: 95361, sends: 95361, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2504 }
+thread 1: Stats { enters: 5110, cqes: 189270, recvs: 92139, sends: 92139, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2496 }
+thread 1: Stats { enters: 4929, cqes: 193180, recvs: 94102, sends: 94102, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2488 }
+thread 0: Stats { enters: 4877, cqes: 191820, recvs: 93398, sends: 93398, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2512 }
+== uring port 6397 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:44:53Z
+c=50 P=1 run=5 SET rps=72674.41 p50=0.391 p99=0.719 max=14.871
+c=50 P=1 run=5 GET rps=72687.62 p50=0.391 p99=0.783 max=3.223
+c=50 P=1 run=5 server_cpu_us_per_req=16.14 cyclictest_max_us=672 rss_peak_kib=28548 client_cpu_busy 97% c0=97% c1=97% server cpu0=67%(si 28%) cpu1=63%(si 23%) 
+c=50 P=16 run=5 SET rps=599280.88 p50=1.103 p99=2.167 max=5.111
+c=50 P=16 run=5 GET rps=599280.88 p50=1.159 p99=1.991 max=5.831
+c=50 P=16 run=5 server_cpu_us_per_req=2.79 cyclictest_max_us=528 rss_peak_kib=28984 client_cpu_busy 63% c0=62% c1=65% server cpu0=86%(si 14%) cpu1=87%(si 16%) 
+c=500 P=1 run=5 SET rps=66225.16 p50=3.727 p99=4.439 max=10.023
+c=500 P=1 run=5 GET rps=66104.77 p50=3.767 p99=4.455 max=6.703
+c=500 P=1 run=5 server_cpu_us_per_req=17.57 cyclictest_max_us=1121 rss_peak_kib=28984 client_cpu_busy 93% c0=93% c1=93% server cpu0=64%(si 28%) cpu1=62%(si 26%) 
+c=500 P=16 run=5 SET rps=630119.69 p50=11.927 p99=15.175 max=17.695
+c=500 P=16 run=5 GET rps=570342.19 p50=13.071 p99=17.455 max=23.727
+c=500 P=16 run=5 server_cpu_us_per_req=2.95 cyclictest_max_us=536 rss_peak_kib=31068 client_cpu_busy 65% c0=64% c1=66% server cpu0=84%(si 16%) cpu1=84%(si 15%) 
+c=5000 P=1 run=5 SET rps=55066.08 p50=45.279 p99=57.695 max=79.295
+c=5000 P=1 run=5 GET rps=56108.85 p50=44.447 p99=53.311 max=64.479
+c=5000 P=1 run=5 server_cpu_us_per_req=18.29 cyclictest_max_us=1099 rss_peak_kib=31240 client_cpu_busy 65% c0=65% c1=65% server cpu0=51%(si 29%) cpu1=48%(si 29%) 
+c=5000 P=16 run=5 SET rps=592183.19 p50=132.479 p99=145.407 max=152.319
+c=5000 P=16 run=5 GET rps=515818.44 p50=145.279 p99=222.207 max=238.335
+c=5000 P=16 run=5 server_cpu_us_per_req=3.19 cyclictest_max_us=598 rss_peak_kib=51192 client_cpu_busy 42% c0=42% c1=43% server cpu0=52%(si 12%) cpu1=51%(si 12%) 
+thread 0: Stats { enters: 5147, cqes: 195428, recvs: 95168, sends: 95168, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2546 }
+thread 1: Stats { enters: 4963, cqes: 189572, recvs: 92332, sends: 92332, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2454 }
+thread 0: Stats { enters: 5094, cqes: 192430, recvs: 93753, sends: 93753, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2462 }
+thread 1: Stats { enters: 5093, cqes: 192570, recvs: 93747, sends: 93747, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2538 }
+== uring port 6397 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:49:23Z
+c=50 P=1 run=6 SET rps=72674.41 p50=0.391 p99=0.631 max=15.087
+c=50 P=1 run=6 GET rps=72674.41 p50=0.391 p99=0.623 max=1.959
+c=50 P=1 run=6 server_cpu_us_per_req=15.88 cyclictest_max_us=435 rss_peak_kib=28552 client_cpu_busy 98% c0=98% c1=98% server cpu0=66%(si 21%) cpu1=66%(si 26%) 
+c=50 P=16 run=6 SET rps=599520.38 p50=1.119 p99=1.999 max=3.487
+c=50 P=16 run=6 GET rps=570776.25 p50=1.167 p99=2.199 max=3.719
+c=50 P=16 run=6 server_cpu_us_per_req=2.83 cyclictest_max_us=646 rss_peak_kib=28980 client_cpu_busy 64% c0=65% c1=63% server cpu0=86%(si 15%) cpu1=84%(si 13%) 
+c=500 P=1 run=6 SET rps=63351.28 p50=3.879 p99=4.847 max=7.535
+c=500 P=1 run=6 GET rps=63522.31 p50=3.871 p99=4.815 max=15.135
+c=500 P=1 run=6 server_cpu_us_per_req=17.70 cyclictest_max_us=1182 rss_peak_kib=29028 client_cpu_busy 93% c0=94% c1=91% server cpu0=62%(si 27%) cpu1=60%(si 25%) 
+c=500 P=16 run=6 SET rps=597966.88 p50=12.559 p99=17.279 max=24.895
+c=500 P=16 run=6 GET rps=520562.22 p50=14.055 p99=20.127 max=25.343
+c=500 P=16 run=6 server_cpu_us_per_req=3.10 cyclictest_max_us=998 rss_peak_kib=31060 client_cpu_busy 59% c0=58% c1=61% server cpu0=83%(si 15%) cpu1=83%(si 14%) 
+c=5000 P=1 run=6 SET rps=56085.25 p50=44.447 p99=56.063 max=83.967
+c=5000 P=1 run=6 GET rps=55710.31 p50=44.735 p99=52.415 max=64.159
+c=5000 P=1 run=6 server_cpu_us_per_req=19.05 cyclictest_max_us=1466 rss_peak_kib=31232 client_cpu_busy 65% c0=64% c1=66% server cpu0=48%(si 28%) cpu1=47%(si 27%) 
+c=5000 P=16 run=6 SET rps=563909.75 p50=135.039 p99=155.519 max=159.359
+c=5000 P=16 run=6 GET rps=494559.84 p50=151.551 p99=244.223 max=265.727
+c=5000 P=16 run=6 server_cpu_us_per_req=3.19 cyclictest_max_us=760 rss_peak_kib=51164 client_cpu_busy 42% c0=41% c1=43% server cpu0=54%(si 12%) cpu1=52%(si 11%) 
+thread 0: Stats { enters: 5317, cqes: 195490, recvs: 95201, sends: 95201, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2544 }
+thread 1: Stats { enters: 5220, cqes: 189510, recvs: 92299, sends: 92299, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2456 }
+thread 1: Stats { enters: 4350, cqes: 189476, recvs: 92137, sends: 92137, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2601 }
+thread 0: Stats { enters: 4371, cqes: 195524, recvs: 95363, sends: 95363, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2399 }
+== uring port 6397 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:53:58Z
+c=50 P=1 run=7 SET rps=72674.41 p50=0.399 p99=0.727 max=15.255
+c=50 P=1 run=7 GET rps=72674.41 p50=0.399 p99=0.783 max=3.719
+c=50 P=1 run=7 server_cpu_us_per_req=15.93 cyclictest_max_us=2307 rss_peak_kib=28556 client_cpu_busy 98% c0=97% c1=99% server cpu0=63%(si 25%) cpu1=65%(si 24%) 
+c=50 P=16 run=7 SET rps=570993.50 p50=1.143 p99=2.063 max=3.415
+c=50 P=16 run=7 GET rps=599520.38 p50=1.143 p99=1.983 max=3.559
+c=50 P=16 run=7 server_cpu_us_per_req=2.81 cyclictest_max_us=405 rss_peak_kib=28976 client_cpu_busy 65% c0=66% c1=63% server cpu0=84%(si 15%) cpu1=85%(si 16%) 
+c=500 P=1 run=7 SET rps=63371.36 p50=3.967 p99=4.975 max=13.551
+c=500 P=1 run=7 GET rps=63421.59 p50=3.911 p99=4.983 max=10.783
+c=500 P=1 run=7 server_cpu_us_per_req=17.54 cyclictest_max_us=1148 rss_peak_kib=29000 client_cpu_busy 94% c0=93% c1=95% server cpu0=62%(si 28%) cpu1=60%(si 26%) 
+c=500 P=16 run=7 SET rps=598086.12 p50=12.079 p99=15.551 max=18.847
+c=500 P=16 run=7 GET rps=569692.38 p50=12.791 p99=18.111 max=27.071
+c=500 P=16 run=7 server_cpu_us_per_req=2.92 cyclictest_max_us=457 rss_peak_kib=31056 client_cpu_busy 65% c0=64% c1=65% server cpu0=82%(si 15%) cpu1=81%(si 15%) 
+c=5000 P=1 run=7 SET rps=56006.72 p50=44.831 p99=54.527 max=65.855
+c=5000 P=1 run=7 GET rps=56274.62 p50=44.351 p99=96.703 max=122.175
+c=5000 P=1 run=7 server_cpu_us_per_req=19.70 cyclictest_max_us=9342 rss_peak_kib=31228 client_cpu_busy 65% c0=65% c1=65% server cpu0=49%(si 29%) cpu1=47%(si 28%) 
+c=5000 P=16 run=7 SET rps=564227.94 p50=137.983 p99=159.999 max=166.527
+c=5000 P=16 run=7 GET rps=494804.53 p50=146.815 p99=280.575 max=290.559
+c=5000 P=16 run=7 server_cpu_us_per_req=3.24 cyclictest_max_us=1238 rss_peak_kib=51300 client_cpu_busy 41% c0=42% c1=41% server cpu0=55%(si 14%) cpu1=48%(si 13%) 
+thread 0: Stats { enters: 4559, cqes: 192273, recvs: 93618, sends: 93618, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2515 }
+thread 1: Stats { enters: 4607, cqes: 192766, recvs: 93882, sends: 93882, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2485 }
+thread 1: Stats { enters: 4757, cqes: 192296, recvs: 93669, sends: 93669, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2495 }
+thread 0: Stats { enters: 4789, cqes: 192665, recvs: 93831, sends: 93831, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2505 }
+== uring port 6397 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:58:29Z
+c=50 P=1 run=8 SET rps=72674.41 p50=0.391 p99=0.615 max=14.519
+c=50 P=1 run=8 GET rps=76146.97 p50=0.383 p99=0.599 max=2.903
+c=50 P=1 run=8 server_cpu_us_per_req=15.81 cyclictest_max_us=949 rss_peak_kib=28564 client_cpu_busy 98% c0=99% c1=98% server cpu0=64%(si 23%) cpu1=65%(si 23%) 
+c=50 P=16 run=8 SET rps=631047.50 p50=1.063 p99=1.759 max=3.271
+c=50 P=16 run=8 GET rps=599400.56 p50=1.135 p99=1.927 max=3.631
+c=50 P=16 run=8 server_cpu_us_per_req=2.72 cyclictest_max_us=309 rss_peak_kib=28980 client_cpu_busy 66% c0=65% c1=67% server cpu0=86%(si 15%) cpu1=86%(si 16%) 
+c=500 P=1 run=8 SET rps=66192.29 p50=3.815 p99=4.527 max=9.775
+c=500 P=1 run=8 GET rps=66159.45 p50=3.799 p99=4.431 max=9.399
+c=500 P=1 run=8 server_cpu_us_per_req=17.39 cyclictest_max_us=947 rss_peak_kib=29008 client_cpu_busy 94% c0=94% c1=94% server cpu0=64%(si 27%) cpu1=62%(si 27%) 
+c=500 P=16 run=8 SET rps=629722.94 p50=11.887 p99=15.087 max=19.423
+c=500 P=16 run=8 GET rps=598324.69 p50=12.511 p99=22.703 max=31.663
+c=500 P=16 run=8 server_cpu_us_per_req=2.91 cyclictest_max_us=412 rss_peak_kib=31032 client_cpu_busy 67% c0=67% c1=68% server cpu0=86%(si 16%) cpu1=84%(si 14%) 
+c=5000 P=1 run=8 SET rps=55417.01 p50=45.279 p99=54.943 max=66.111
+c=5000 P=1 run=8 GET rps=54637.34 p50=45.119 p99=53.823 max=67.327
+c=5000 P=1 run=8 server_cpu_us_per_req=18.44 cyclictest_max_us=798 rss_peak_kib=31236 client_cpu_busy 65% c0=65% c1=65% server cpu0=47%(si 28%) cpu1=46%(si 28%) 
+c=5000 P=16 run=8 SET rps=591249.50 p50=129.407 p99=143.999 max=148.351
+c=5000 P=16 run=8 GET rps=539083.56 p50=141.311 p99=228.351 max=235.007
+c=5000 P=16 run=8 server_cpu_us_per_req=3.13 cyclictest_max_us=522 rss_peak_kib=51156 client_cpu_busy 44% c0=45% c1=44% server cpu0=51%(si 12%) cpu1=51%(si 12%) 
+thread 0: Stats { enters: 5433, cqes: 193974, recvs: 94513, sends: 94513, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2474 }
+thread 1: Stats { enters: 5392, cqes: 191026, recvs: 92987, sends: 92987, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2526 }
+thread 0: Stats { enters: 5066, cqes: 191470, recvs: 93294, sends: 93294, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2441 }
+thread 1: Stats { enters: 5177, cqes: 193530, recvs: 94206, sends: 94206, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 2559 }
+
+######## oneses-rt.txt
+== rt port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:28:01Z
+c=50 P=1 run=1 SET rps=76132.47 p50=0.391 p99=0.671 max=8.271
+c=50 P=1 run=1 GET rps=72674.41 p50=0.391 p99=0.631 max=1.183
+c=50 P=1 run=1 server_cpu_us_per_req=17.43 cyclictest_max_us=339 rss_peak_kib=28676 client_cpu_busy 98% c0=99% c1=97% server cpu0=76%(si 27%) cpu1=66%(si 26%) 
+c=50 P=16 run=1 SET rps=666222.56 p50=0.983 p99=1.495 max=3.343
+c=50 P=16 run=1 GET rps=749437.94 p50=0.895 p99=1.399 max=2.959
+c=50 P=16 run=1 server_cpu_us_per_req=2.46 cyclictest_max_us=261 rss_peak_kib=29004 client_cpu_busy 76% c0=75% c1=78% server cpu0=89%(si 15%) cpu1=86%(si 16%) 
+c=500 P=1 run=1 SET rps=63471.91 p50=3.903 p99=4.751 max=6.999
+c=500 P=1 run=1 GET rps=63542.49 p50=3.871 p99=4.519 max=6.175
+c=500 P=1 run=1 server_cpu_us_per_req=19.15 cyclictest_max_us=1895 rss_peak_kib=29188 client_cpu_busy 93% c0=93% c1=93% server cpu0=64%(si 28%) cpu1=66%(si 25%) 
+c=500 P=16 run=1 SET rps=664010.62 p50=10.247 p99=13.271 max=17.727
+c=500 P=16 run=1 GET rps=703399.81 p50=9.399 p99=11.895 max=24.751
+c=500 P=16 run=1 server_cpu_us_per_req=2.63 cyclictest_max_us=1521 rss_peak_kib=30208 client_cpu_busy 78% c0=78% c1=79% server cpu0=84%(si 14%) cpu1=83%(si 15%) 
+c=5000 P=1 run=1 SET rps=54997.94 p50=45.855 p99=81.919 max=292.607
+c=5000 P=1 run=1 GET rps=55393.99 p50=45.247 p99=62.847 max=116.671
+c=5000 P=1 run=1 server_cpu_us_per_req=21.46 cyclictest_max_us=3108 rss_peak_kib=31460 client_cpu_busy 65% c0=66% c1=64% server cpu0=52%(si 33%) cpu1=50%(si 31%) 
+c=5000 P=16 run=1 SET rps=648648.62 p50=86.591 p99=125.055 max=3000.319
+c=5000 P=16 run=1 GET rps=649772.56 p50=84.031 p99=145.151 max=3000.319
+c=5000 P=16 run=1 server_cpu_us_per_req=2.87 cyclictest_max_us=1920 rss_peak_kib=41356 client_cpu_busy 50% c0=49% c1=51% server cpu0=52%(si 13%) cpu1=51%(si 12%) 
+== rt port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:32:36Z
+c=50 P=1 run=2 SET rps=72674.41 p50=0.391 p99=0.759 max=10.343
+c=50 P=1 run=2 GET rps=72674.41 p50=0.399 p99=0.847 max=2.775
+c=50 P=1 run=2 server_cpu_us_per_req=17.69 cyclictest_max_us=562 rss_peak_kib=28628 client_cpu_busy 96% c0=94% c1=98% server cpu0=71%(si 29%) cpu1=70%(si 23%) 
+c=50 P=16 run=2 SET rps=631180.31 p50=1.047 p99=1.831 max=3.095
+c=50 P=16 run=2 GET rps=599640.25 p50=1.087 p99=2.831 max=9.511
+c=50 P=16 run=2 server_cpu_us_per_req=2.81 cyclictest_max_us=1361 rss_peak_kib=28948 client_cpu_busy 66% c0=67% c1=66% server cpu0=89%(si 16%) cpu1=86%(si 14%) 
+c=500 P=1 run=2 SET rps=66028.39 p50=3.839 p99=6.911 max=9.623
+c=500 P=1 run=2 GET rps=66214.20 p50=3.839 p99=6.455 max=9.279
+c=500 P=1 run=2 server_cpu_us_per_req=20.86 cyclictest_max_us=3781 rss_peak_kib=29136 client_cpu_busy 93% c0=94% c1=91% server cpu0=71%(si 28%) cpu1=69%(si 26%) 
+c=500 P=16 run=2 SET rps=597728.62 p50=10.887 p99=26.335 max=33.599
+c=500 P=16 run=2 GET rps=663863.69 p50=10.279 p99=14.671 max=18.607
+c=500 P=16 run=2 server_cpu_us_per_req=2.81 cyclictest_max_us=1874 rss_peak_kib=30144 client_cpu_busy 71% c0=72% c1=71% server cpu0=88%(si 15%) cpu1=86%(si 15%) 
+c=5000 P=1 run=2 SET rps=54614.96 p50=45.727 p99=52.575 max=62.559
+c=5000 P=1 run=2 GET rps=54215.23 p50=45.599 p99=55.167 max=70.975
+c=5000 P=1 run=2 server_cpu_us_per_req=21.51 cyclictest_max_us=2190 rss_peak_kib=31340 client_cpu_busy 65% c0=66% c1=65% server cpu0=57%(si 32%) cpu1=49%(si 33%) 
+c=5000 P=16 run=2 SET rps=642260.75 p50=87.807 p99=154.879 max=3000.319
+c=5000 P=16 run=2 GET rps=613622.44 p50=86.847 p99=154.367 max=3000.319
+c=5000 P=16 run=2 server_cpu_us_per_req=2.94 cyclictest_max_us=5306 rss_peak_kib=41260 client_cpu_busy 50% c0=50% c1=49% server cpu0=56%(si 13%) cpu1=50%(si 13%) 
+== rt port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:37:16Z
+c=50 P=1 run=3 SET rps=72674.41 p50=0.399 p99=0.847 max=8.103
+c=50 P=1 run=3 GET rps=72674.41 p50=0.407 p99=1.135 max=3.415
+c=50 P=1 run=3 server_cpu_us_per_req=18.05 cyclictest_max_us=1445 rss_peak_kib=28668 client_cpu_busy 95% c0=96% c1=94% server cpu0=74%(si 30%) cpu1=70%(si 24%) 
+c=50 P=16 run=3 SET rps=631180.31 p50=1.039 p99=1.895 max=3.431
+c=50 P=16 run=3 GET rps=705550.38 p50=0.951 p99=1.735 max=4.111
+c=50 P=16 run=3 server_cpu_us_per_req=2.59 cyclictest_max_us=852 rss_peak_kib=28992 client_cpu_busy 71% c0=73% c1=69% server cpu0=87%(si 15%) cpu1=87%(si 14%) 
+c=500 P=1 run=3 SET rps=66050.20 p50=3.775 p99=4.887 max=8.215
+c=500 P=1 run=3 GET rps=66269.05 p50=3.735 p99=11.023 max=20.111
+c=500 P=1 run=3 server_cpu_us_per_req=19.06 cyclictest_max_us=879 rss_peak_kib=29176 client_cpu_busy 92% c0=94% c1=91% server cpu0=72%(si 27%) cpu1=68%(si 26%) 
+c=500 P=16 run=3 SET rps=628930.81 p50=10.751 p99=14.143 max=16.783
+c=500 P=16 run=3 GET rps=664746.31 p50=10.431 p99=15.031 max=17.775
+c=500 P=16 run=3 server_cpu_us_per_req=2.78 cyclictest_max_us=1701 rss_peak_kib=30200 client_cpu_busy 71% c0=70% c1=73% server cpu0=84%(si 15%) cpu1=84%(si 15%) 
+c=5000 P=1 run=3 SET rps=55547.84 p50=45.471 p99=55.295 max=65.983
+c=5000 P=1 run=3 GET rps=54585.15 p50=45.119 p99=52.799 max=63.935
+c=5000 P=1 run=3 server_cpu_us_per_req=23.61 cyclictest_max_us=3954 rss_peak_kib=31388 client_cpu_busy 65% c0=65% c1=66% server cpu0=52%(si 33%) cpu1=50%(si 33%) 
+c=5000 P=16 run=3 SET rps=610624.88 p50=88.639 p99=120.639 max=3000.319
+c=5000 P=16 run=3 GET rps=647388.88 p50=85.887 p99=161.535 max=3000.319
+c=5000 P=16 run=3 server_cpu_us_per_req=2.94 cyclictest_max_us=981 rss_peak_kib=41240 client_cpu_busy 50% c0=48% c1=51% server cpu0=52%(si 13%) cpu1=51%(si 12%) 
+== rt port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:41:52Z
+c=50 P=1 run=4 SET rps=72674.41 p50=0.399 p99=0.839 max=8.055
+c=50 P=1 run=4 GET rps=76132.47 p50=0.391 p99=0.719 max=2.599
+c=50 P=1 run=4 server_cpu_us_per_req=17.74 cyclictest_max_us=631 rss_peak_kib=28628 client_cpu_busy 97% c0=96% c1=98% server cpu0=75%(si 28%) cpu1=71%(si 26%) 
+c=50 P=16 run=4 SET rps=666222.56 p50=1.015 p99=1.823 max=3.615
+c=50 P=16 run=4 GET rps=705550.38 p50=0.919 p99=1.503 max=9.751
+c=50 P=16 run=4 server_cpu_us_per_req=2.54 cyclictest_max_us=1028 rss_peak_kib=28952 client_cpu_busy 72% c0=74% c1=71% server cpu0=87%(si 16%) cpu1=88%(si 14%) 
+c=500 P=1 run=4 SET rps=66236.13 p50=3.703 p99=10.215 max=16.559
+c=500 P=1 run=4 GET rps=66072.02 p50=3.791 p99=4.983 max=16.703
+c=500 P=1 run=4 server_cpu_us_per_req=19.01 cyclictest_max_us=857 rss_peak_kib=29140 client_cpu_busy 93% c0=94% c1=91% server cpu0=70%(si 26%) cpu1=70%(si 26%) 
+c=500 P=16 run=4 SET rps=664599.06 p50=10.415 p99=13.695 max=15.999
+c=500 P=16 run=4 GET rps=703894.88 p50=9.679 p99=12.143 max=18.719
+c=500 P=16 run=4 server_cpu_us_per_req=2.65 cyclictest_max_us=532 rss_peak_kib=30164 client_cpu_busy 75% c0=76% c1=74% server cpu0=85%(si 15%) cpu1=83%(si 15%) 
+c=5000 P=1 run=4 SET rps=55881.53 p50=44.319 p99=53.791 max=66.815
+c=5000 P=1 run=4 GET rps=55463.12 p50=44.831 p99=51.551 max=63.615
+c=5000 P=1 run=4 server_cpu_us_per_req=22.15 cyclictest_max_us=1707 rss_peak_kib=31336 client_cpu_busy 65% c0=65% c1=65% server cpu0=51%(si 30%) cpu1=49%(si 30%) 
+c=5000 P=16 run=4 SET rps=643500.62 p50=87.423 p99=123.455 max=3000.319
+c=5000 P=16 run=4 GET rps=647249.19 p50=83.135 p99=155.519 max=3000.319
+c=5000 P=16 run=4 server_cpu_us_per_req=2.89 cyclictest_max_us=1234 rss_peak_kib=41180 client_cpu_busy 50% c0=50% c1=49% server cpu0=52%(si 13%) cpu1=51%(si 13%) 
+== rt port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:46:24Z
+c=50 P=1 run=5 SET rps=72674.41 p50=0.391 p99=0.759 max=8.367
+c=50 P=1 run=5 GET rps=76132.47 p50=0.391 p99=0.631 max=1.799
+c=50 P=1 run=5 server_cpu_us_per_req=17.43 cyclictest_max_us=896 rss_peak_kib=28700 client_cpu_busy 98% c0=97% c1=99% server cpu0=73%(si 26%) cpu1=70%(si 26%) 
+c=50 P=16 run=5 SET rps=666222.56 p50=0.991 p99=1.503 max=2.415
+c=50 P=16 run=5 GET rps=749625.19 p50=0.895 p99=1.431 max=3.319
+c=50 P=16 run=5 server_cpu_us_per_req=2.47 cyclictest_max_us=317 rss_peak_kib=29008 client_cpu_busy 74% c0=75% c1=73% server cpu0=88%(si 17%) cpu1=87%(si 14%) 
+c=500 P=1 run=5 SET rps=66082.94 p50=3.871 p99=8.335 max=11.759
+c=500 P=1 run=5 GET rps=63603.12 p50=3.863 p99=4.559 max=7.159
+c=500 P=1 run=5 server_cpu_us_per_req=18.60 cyclictest_max_us=695 rss_peak_kib=29200 client_cpu_busy 93% c0=94% c1=92% server cpu0=72%(si 26%) cpu1=65%(si 25%) 
+c=500 P=16 run=5 SET rps=663570.00 p50=10.455 p99=13.639 max=16.447
+c=500 P=16 run=5 GET rps=703399.81 p50=9.791 p99=12.351 max=16.975
+c=500 P=16 run=5 server_cpu_us_per_req=2.68 cyclictest_max_us=661 rss_peak_kib=30224 client_cpu_busy 76% c0=77% c1=75% server cpu0=86%(si 15%) cpu1=84%(si 16%) 
+c=5000 P=1 run=5 SET rps=54854.64 p50=45.215 p99=55.263 max=68.287
+c=5000 P=1 run=5 GET rps=54922.42 p50=45.247 p99=52.895 max=65.119
+c=5000 P=1 run=5 server_cpu_us_per_req=21.61 cyclictest_max_us=1214 rss_peak_kib=31368 client_cpu_busy 65% c0=65% c1=65% server cpu0=50%(si 27%) cpu1=48%(si 26%) 
+c=5000 P=16 run=5 SET rps=647109.56 p50=87.871 p99=117.631 max=3000.319
+c=5000 P=16 run=5 GET rps=650195.06 p50=84.031 p99=146.687 max=3000.319
+c=5000 P=16 run=5 server_cpu_us_per_req=2.87 cyclictest_max_us=1175 rss_peak_kib=41256 client_cpu_busy 49% c0=50% c1=49% server cpu0=52%(si 13%) cpu1=50%(si 12%) 
+== rt port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:50:56Z
+c=50 P=1 run=6 SET rps=72674.41 p50=0.399 p99=0.871 max=8.071
+c=50 P=1 run=6 GET rps=72674.41 p50=0.399 p99=1.039 max=4.975
+c=50 P=1 run=6 server_cpu_us_per_req=18.01 cyclictest_max_us=694 rss_peak_kib=28664 client_cpu_busy 96% c0=96% c1=95% server cpu0=75%(si 26%) cpu1=70%(si 27%) 
+c=50 P=16 run=6 SET rps=666370.50 p50=1.015 p99=1.655 max=3.127
+c=50 P=16 run=6 GET rps=705218.56 p50=0.919 p99=1.511 max=2.511
+c=50 P=16 run=6 server_cpu_us_per_req=2.54 cyclictest_max_us=2160 rss_peak_kib=28992 client_cpu_busy 74% c0=74% c1=73% server cpu0=88%(si 15%) cpu1=87%(si 16%) 
+c=500 P=1 run=6 SET rps=66072.02 p50=3.807 p99=4.791 max=13.343
+c=500 P=1 run=6 GET rps=66236.13 p50=3.815 p99=5.647 max=13.727
+c=500 P=1 run=6 server_cpu_us_per_req=19.57 cyclictest_max_us=1033 rss_peak_kib=29180 client_cpu_busy 94% c0=94% c1=93% server cpu0=67%(si 27%) cpu1=69%(si 26%) 
+c=500 P=16 run=6 SET rps=664304.75 p50=10.495 p99=13.759 max=16.847
+c=500 P=16 run=6 GET rps=663863.69 p50=9.743 p99=12.407 max=21.599
+c=500 P=16 run=6 server_cpu_us_per_req=2.70 cyclictest_max_us=1112 rss_peak_kib=30208 client_cpu_busy 74% c0=73% c1=75% server cpu0=84%(si 15%) cpu1=84%(si 15%) 
+c=5000 P=1 run=6 SET rps=54899.81 p50=45.759 p99=56.223 max=68.351
+c=5000 P=1 run=6 GET rps=54414.37 p50=45.567 p99=54.111 max=63.647
+c=5000 P=1 run=6 server_cpu_us_per_req=22.02 cyclictest_max_us=3296 rss_peak_kib=31376 client_cpu_busy 65% c0=66% c1=65% server cpu0=50%(si 26%) cpu1=48%(si 25%) 
+c=5000 P=16 run=6 SET rps=610998.00 p50=88.447 p99=131.007 max=3000.319
+c=5000 P=16 run=6 GET rps=645716.75 p50=86.847 p99=152.703 max=3000.319
+c=5000 P=16 run=6 server_cpu_us_per_req=2.95 cyclictest_max_us=1185 rss_peak_kib=41316 client_cpu_busy 50% c0=50% c1=49% server cpu0=52%(si 13%) cpu1=52%(si 13%) 
+== rt port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T15:55:30Z
+c=50 P=1 run=7 SET rps=72674.41 p50=0.391 p99=0.815 max=8.327
+c=50 P=1 run=7 GET rps=76146.97 p50=0.391 p99=0.727 max=1.471
+c=50 P=1 run=7 server_cpu_us_per_req=17.36 cyclictest_max_us=528 rss_peak_kib=28692 client_cpu_busy 97% c0=96% c1=98% server cpu0=71%(si 24%) cpu1=72%(si 24%) 
+c=50 P=16 run=7 SET rps=666222.56 p50=0.999 p99=1.791 max=3.551
+c=50 P=16 run=7 GET rps=749437.94 p50=0.903 p99=1.455 max=2.159
+c=50 P=16 run=7 server_cpu_us_per_req=2.52 cyclictest_max_us=1066 rss_peak_kib=29004 client_cpu_busy 75% c0=75% c1=74% server cpu0=89%(si 17%) cpu1=89%(si 17%) 
+c=500 P=1 run=7 SET rps=66104.77 p50=3.735 p99=4.671 max=7.423
+c=500 P=1 run=7 GET rps=66093.85 p50=3.791 p99=11.023 max=16.815
+c=500 P=1 run=7 server_cpu_us_per_req=18.74 cyclictest_max_us=1658 rss_peak_kib=29192 client_cpu_busy 93% c0=92% c1=93% server cpu0=72%(si 28%) cpu1=69%(si 25%) 
+c=500 P=16 run=7 SET rps=664010.62 p50=10.527 p99=14.007 max=17.951
+c=500 P=16 run=7 GET rps=703399.81 p50=9.695 p99=12.031 max=17.295
+c=500 P=16 run=7 server_cpu_us_per_req=2.67 cyclictest_max_us=1592 rss_peak_kib=30216 client_cpu_busy 75% c0=76% c1=74% server cpu0=86%(si 16%) cpu1=84%(si 17%) 
+c=5000 P=1 run=7 SET rps=54914.88 p50=44.831 p99=54.303 max=67.903
+c=5000 P=1 run=7 GET rps=55718.07 p50=44.671 p99=53.311 max=69.887
+c=5000 P=1 run=7 server_cpu_us_per_req=21.27 cyclictest_max_us=670 rss_peak_kib=31360 client_cpu_busy 65% c0=65% c1=65% server cpu0=50%(si 26%) cpu1=49%(si 26%) 
+c=5000 P=16 run=7 SET rps=649913.31 p50=87.423 p99=123.711 max=3000.319
+c=5000 P=16 run=7 GET rps=648508.44 p50=83.263 p99=146.815 max=3000.319
+c=5000 P=16 run=7 server_cpu_us_per_req=2.84 cyclictest_max_us=1152 rss_peak_kib=41176 client_cpu_busy 50% c0=50% c1=50% server cpu0=52%(si 17%) cpu1=48%(si 13%) 
+== rt port 6398 on uverify2.us-central1-a.c.my-project.internal, 2 CPUs, 2026-11-28T16:00:00Z
+c=50 P=1 run=8 SET rps=69516.86 p50=0.415 p99=1.119 max=8.383
+c=50 P=1 run=8 GET rps=72674.41 p50=0.399 p99=0.839 max=1.943
+c=50 P=1 run=8 server_cpu_us_per_req=18.02 cyclictest_max_us=1336 rss_peak_kib=28676 client_cpu_busy 95% c0=95% c1=94% server cpu0=74%(si 25%) cpu1=71%(si 25%) 
+c=50 P=16 run=8 SET rps=631180.31 p50=1.031 p99=1.839 max=3.511
+c=50 P=16 run=8 GET rps=705384.50 p50=0.935 p99=1.615 max=3.047
+c=50 P=16 run=8 server_cpu_us_per_req=2.56 cyclictest_max_us=830 rss_peak_kib=29004 client_cpu_busy 72% c0=70% c1=74% server cpu0=86%(si 16%) cpu1=87%(si 14%) 
+c=500 P=1 run=8 SET rps=66050.20 p50=3.855 p99=4.447 max=6.567
+c=500 P=1 run=8 GET rps=66181.34 p50=3.815 p99=4.511 max=11.183
+c=500 P=1 run=8 server_cpu_us_per_req=19.14 cyclictest_max_us=348 rss_peak_kib=29196 client_cpu_busy 94% c0=94% c1=94% server cpu0=69%(si 25%) cpu1=67%(si 25%) 
+c=500 P=16 run=8 SET rps=664010.62 p50=10.351 p99=13.479 max=25.375
+c=500 P=16 run=8 GET rps=703234.94 p50=9.439 p99=11.407 max=17.487
+c=500 P=16 run=8 server_cpu_us_per_req=2.63 cyclictest_max_us=476 rss_peak_kib=30208 client_cpu_busy 77% c0=75% c1=78% server cpu0=83%(si 16%) cpu1=84%(si 15%) 
+c=5000 P=1 run=8 SET rps=54952.61 p50=45.439 p99=54.559 max=66.751
+c=5000 P=1 run=8 GET rps=55218.11 p50=45.151 p99=56.991 max=66.879
+c=5000 P=1 run=8 server_cpu_us_per_req=22.38 cyclictest_max_us=2480 rss_peak_kib=31376 client_cpu_busy 65% c0=65% c1=65% server cpu0=50%(si 27%) cpu1=49%(si 25%) 
+c=5000 P=16 run=8 SET rps=612244.88 p50=90.495 p99=172.927 max=3000.319
+c=5000 P=16 run=8 GET rps=648508.44 p50=85.567 p99=159.999 max=3000.319
+c=5000 P=16 run=8 server_cpu_us_per_req=2.96 cyclictest_max_us=3049 rss_peak_kib=41328 client_cpu_busy 49% c0=50% c1=48% server cpu0=57%(si 13%) cpu1=52%(si 13%) 
+
+######## summary (verifier: GET k/s, CPU us/req, GET p99 ms; min-max)
+bench-epoll.txt (ct max 6472 us)
+  50 P1    GET 72.7-72.7k  cpu 17.85-18.20 us  p99 0.59-0.78
+  50 P16   GET 599.8-631.3k  cpu 2.93-2.96 us  p99 1.58-2.09
+  500 P1   GET 66.1-66.2k  cpu 19.06-19.21 us  p99 4.38-4.51
+  500 P16  GET 570.6-570.7k  cpu 3.14-3.17 us  p99 15.70-15.90
+  5000 P1  GET 54.3-55.1k  cpu 20.75-21.43 us  p99 53.89-55.49
+  5000 P16 GET 495.0-539.8k  cpu 3.30-3.45 us  p99 158.72-208.51
+bench-rt-1acc.txt (ct max 4780 us)
+  50 P1    GET 72.7-76.1k  cpu 16.76-17.64 us  p99 0.54-0.57
+  50 P16   GET 749.4-799.6k  cpu 2.37-2.42 us  p99 1.33-1.44
+  500 P1   GET 63.4-66.1k  cpu 19.01-19.10 us  p99 4.46-4.87
+  500 P16  GET 703.1-747.6k  cpu 2.55-2.60 us  p99 11.01-12.35
+  5000 P1  GET 56.0-56.3k  cpu 20.62-20.96 us  p99 52.96-53.12
+  5000 P16 GET 646.8-652.2k  cpu 2.87-2.93 us  p99 837.63-1009.66
+bench-rt-nopin.txt (ct max 1146 us)
+  50 P1    GET 76.1-76.1k  cpu 17.27-17.56 us  p99 0.54-0.58
+  50 P16   GET 749.4-749.6k  cpu 2.36-2.38 us  p99 1.38-1.73
+  500 P1   GET 63.5-63.6k  cpu 19.16-19.27 us  p99 4.56-4.70
+  500 P16  GET 747.2-747.6k  cpu 2.54-2.55 us  p99 10.93-11.59
+  5000 P1  GET 55.2-55.7k  cpu 20.59-21.09 us  p99 52.38-52.86
+  5000 P16 GET 646.6-683.1k  cpu 2.83-2.87 us  p99 803.84-1320.96
+bench-rt-run2.txt (ct max 2442 us)
+  50 P1    GET 76.1-76.1k  cpu 17.21-17.48 us  p99 0.57-0.66
+  50 P16   GET 749.4-749.6k  cpu 2.42-2.45 us  p99 1.31-1.51
+  500 P1   GET 63.5-63.5k  cpu 18.40-18.91 us  p99 4.59-4.70
+  500 P16  GET 747.0-747.4k  cpu 2.55-2.58 us  p99 10.91-11.78
+  5000 P1  GET 55.4-55.9k  cpu 21.11-21.49 us  p99 52.51-52.70
+  5000 P16 GET 645.3-649.8k  cpu 2.85-2.90 us  p99 193.92-854.53
+bench-rt.txt (ct max 2442 us)
+  50 P1    GET 76.1-76.1k  cpu 17.21-17.48 us  p99 0.57-0.66
+  50 P16   GET 749.4-749.6k  cpu 2.42-2.45 us  p99 1.31-1.51
+  500 P1   GET 63.5-63.5k  cpu 18.40-18.91 us  p99 4.59-4.70
+  500 P16  GET 747.0-747.4k  cpu 2.55-2.58 us  p99 10.91-11.78
+  5000 P1  GET 55.4-55.9k  cpu 21.11-21.49 us  p99 52.51-52.70
+  5000 P16 GET 645.3-649.8k  cpu 2.85-2.90 us  p99 193.92-854.53
+bench-uring.txt (ct max 5684 us)
+  50 P1    GET 72.7-72.7k  cpu 15.90-16.35 us  p99 0.78-1.01
+  50 P16   GET 521.3-571.0k  cpu 2.82-3.28 us  p99 2.73-2.94
+  500 P1   GET 66.1-66.2k  cpu 17.59-17.86 us  p99 4.41-4.77
+  500 P16  GET 569.7-598.2k  cpu 2.88-2.94 us  p99 16.46-17.50
+  5000 P1  GET 55.1-56.6k  cpu 18.20-18.85 us  p99 53.05-54.37
+  5000 P16 GET 538.8-539.3k  cpu 2.81-3.10 us  p99 192.77-233.09
+oneses-epoll.txt (ct max 7799 us)
+  50 P1    GET 72.7-72.7k  cpu 17.38-18.74 us  p99 0.61-1.09
+  50 P16   GET 545.3-599.9k  cpu 2.74-3.15 us  p99 1.81-3.46
+  500 P1   GET 63.4-66.2k  cpu 18.96-20.12 us  p99 4.38-5.52
+  500 P16  GET 521.0-570.8k  cpu 3.18-3.40 us  p99 15.95-22.91
+  5000 P1  GET 53.7-55.2k  cpu 21.02-22.68 us  p99 51.58-54.30
+  5000 P16 GET 475.5-516.5k  cpu 3.40-3.65 us  p99 192.90-342.01
+oneses-rt.txt (ct max 5306 us)
+  50 P1    GET 72.7-76.1k  cpu 17.36-18.05 us  p99 0.63-1.14
+  50 P16   GET 599.6-749.6k  cpu 2.46-2.81 us  p99 1.40-2.83
+  500 P1   GET 63.5-66.3k  cpu 18.60-20.86 us  p99 4.51-11.02
+  500 P16  GET 663.9-703.9k  cpu 2.63-2.81 us  p99 11.41-15.03
+  5000 P1  GET 54.2-55.7k  cpu 21.27-23.61 us  p99 51.55-62.85
+  5000 P16 GET 613.6-650.2k  cpu 2.84-2.96 us  p99 145.15-161.53
+oneses-uring.txt (ct max 9342 us)
+  50 P1    GET 72.7-76.1k  cpu 15.22-16.14 us  p99 0.60-0.81
+  50 P16   GET 521.1-599.5k  cpu 2.72-3.26 us  p99 1.93-3.02
+  500 P1   GET 63.4-66.2k  cpu 17.39-17.91 us  p99 4.40-6.60
+  500 P16  GET 498.8-598.3k  cpu 2.91-3.36 us  p99 17.45-22.70
+  5000 P1  GET 54.6-56.6k  cpu 18.24-19.70 us  p99 52.41-96.70
+  5000 P16 GET 475.2-539.1k  cpu 3.13-3.52 us  p99 222.21-280.57

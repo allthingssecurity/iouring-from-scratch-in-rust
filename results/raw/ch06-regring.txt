@@ -1,0 +1,9 @@
+# ch06-fewer/regring.sh on uring2 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+== register_ring_fd, the right way: opcost nop regring 1
+io_uring_register(4, IORING_REGISTER_RING_FDS, [{offset=-1, data=4}], 1) = 1
+io_uring_enter(0, 1, 1, IORING_ENTER_GETEVENTS|IORING_ENTER_REGISTERED_RING, NULL, 128) = 1
+io_uring_enter(0, 1, 1, IORING_ENTER_GETEVENTS|IORING_ENTER_REGISTERED_RING, NULL, 128) = 1
+== register_ring_fd, the lost way: opcost nop regring 1
+io_uring_register(4, IORING_REGISTER_RING_FDS, [{offset=-1, data=4}], 1) = 1
+io_uring_enter(4, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+io_uring_enter(4, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1

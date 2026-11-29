@@ -1,0 +1,32 @@
+// Count what io_uring does with each request of one process (bpftrace -c),
+// by opcode: issued, sent to io-wq, parked on a poll, finished by task_work.
+tracepoint:io_uring:io_uring_create /pid == cpid/ { @ring[args.ctx] = 1; }
+
+tracepoint:io_uring:io_uring_submit_req /@ring[args.ctx]/
+{ @submitted[str(args.op_str)] = count(); }
+
+// IO_WQ_WORK_UNBOUND (4 in io_uring/io-wq.h) picks the worker pool.
+tracepoint:io_uring:io_uring_queue_async_work /@ring[args.ctx]/
+{
+  $unbound = ((struct io_wq_work *)args.work)->flags.counter & 4;
+  @to_iowq[str(args.op_str), args.hashed ? "hashed" : "normal",
+           $unbound ? "unbound" : "bounded"] = count();
+}
+
+tracepoint:io_uring:io_uring_poll_arm /@ring[args.ctx]/
+{ @poll_armed[str(args.op_str)] = count(); }
+
+tracepoint:io_uring:io_uring_task_add /@ring[args.ctx]/
+{ @task_work[str(args.op_str), comm] = count(); }
+
+// The page cache calls this when a page a read waited for is unlocked:
+// the async buffered read path (no worker). Nothing else here uses it.
+kprobe:io_async_buf_func { @page_ready_callback = count(); }
+
+tracepoint:io_uring:io_uring_task_work_run /pid == cpid/
+{ @task_work_items_run[comm] = sum(args.count); }
+
+tracepoint:io_uring:io_uring_complete /@ring[args.ctx]/
+{ @completed_by[comm] = count(); }
+
+END { clear(@ring); }

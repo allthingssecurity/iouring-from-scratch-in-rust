@@ -1,0 +1,29 @@
+# ch07-chains/who-syncs.sh on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28, logs on the 30 GB pd-standard boot disk
+== Redis appendfsync always: threads
+  26434 redis-server
+  26437 bio_close_file
+  26438 bio_aof_fsync
+  26439 bio_lazy_free
+  26440 jemalloc_bg_thd
+SET: 4299.60 requests per second, p50=11.671 msec
+  sync calls per thread (100000 SETs):
+  2003 x fdatasync by 26434 redis-server
+== Redis appendfsync everysec: threads
+  26468 redis-server
+  26471 bio_close_file
+  26472 bio_aof_fsync
+  26473 bio_lazy_free
+  26474 jemalloc_bg_thd
+SET: 5602.87 requests per second, p50=8.807 msec
+  sync calls per thread (100000 SETs):
+  20 x fdatasync by 26472 bio_aof_fsync
+== kvring-aof, 4000 SETs from 50 clients: system calls
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 97.03   54.849656        6800      8065         5 futex
+  1.57    0.886831         221      4000           io_uring_enter
+  0.73    0.413218         103      4001           sendto
+  0.51    0.285673          70      4052           recvfrom
+  0.03    0.019243         213        90           munmap
+  0.03    0.017543          85       204           rt_sigprocmask
+  0.03    0.015256          99       153           sigaltstack

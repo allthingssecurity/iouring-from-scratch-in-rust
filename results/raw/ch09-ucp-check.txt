@@ -1,0 +1,12 @@
+# ch09-copy/ucp-check.sh (rerun on its own) on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28 09:14:24 UTC, under code/lab/locked.sh; files in ~/ch09data/check on the pd-standard boot disk
+ok   [] ucp: 9 files (0 vanished), 45.1 MB in 0.08 s = 555.4 MB/s, 48 enters, 0 fallback chunks
+ok   [-q 1] ucp: 9 files (0 vanished), 45.1 MB in 0.03 s = 1624.3 MB/s, 49 enters, 0 fallback chunks
+ok   [-q 32 -b 64] ucp: 9 files (0 vanished), 45.1 MB in 0.10 s = 450.5 MB/s, 693 enters, 0 fallback chunks
+ok   [--direct] ucp: 9 files (0 vanished), 45.1 MB in 0.94 s = 48.0 MB/s, 41 enters, 0 fallback chunks
+ok   [--direct --fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.72 s = 62.6 MB/s, 46 enters, 0 fallback chunks
+ok   [--fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.03 s = 1758.5 MB/s, 48 enters, 0 fallback chunks
+ok   [--nolink] ucp: 9 files (0 vanished), 45.1 MB in 0.03 s = 1767.1 MB/s, 82 enters, 0 fallback chunks
+ok   [--nolink --direct --fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.57 s = 79.3 MB/s, 87 enters, 0 fallback chunks
+ok   [--splice] ucp: 9 files (0 vanished), 45.1 MB in 0.02 s = 1956.7 MB/s, 37 enters, 0 fallback chunks
+ok   [--rate 20] ucp: 9 files (0 vanished), 45.1 MB in 2.20 s = 20.5 MB/s, 48 enters, 0 fallback chunks
+exit 0

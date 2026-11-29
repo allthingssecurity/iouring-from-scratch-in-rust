@@ -1,0 +1,16 @@
+// Every SQE a process called rawring submits, and every CQE posted to
+// the rings it submitted on (completions can be posted by other threads).
+tracepoint:io_uring:io_uring_create /comm == "rawring"/ {
+  printf("%-8s cpu %d create   ring %p sq %d cq %d\n", comm, cpu,
+         args->ctx, args->sq_entries, args->cq_entries);
+}
+tracepoint:io_uring:io_uring_submit_req /comm == "rawring"/ {
+  @ours[args->ctx] = 1;
+  printf("%-8s cpu %d submit   ring %p user_data 0x%x %s\n", comm, cpu,
+         args->ctx, args->user_data, str(args->op_str));
+}
+tracepoint:io_uring:io_uring_complete /@ours[args->ctx]/ {
+  printf("%-8s cpu %d complete ring %p user_data 0x%x res %d\n", comm,
+         cpu, args->ctx, args->user_data, args->res);
+}
+END { clear(@ours); }

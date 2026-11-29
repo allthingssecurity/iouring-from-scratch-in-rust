@@ -1,0 +1,35 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== PostgreSQL 18, io_method=io_uring, kernel.io_uring_disabled=1
+pg_ctl start: exit 1
+FATAL:  could not setup io_uring queue: Operation not permitted
+HINT:  Check if io_uring is disabled via /proc/sys/kernel/io_uring_disabled.
+LOG:  database system is shut down
+== PostgreSQL 18, io_method=io_uring, kernel.io_uring_disabled=2
+pg_ctl start: exit 1
+FATAL:  could not setup io_uring queue: Operation not permitted
+HINT:  Check if io_uring is disabled via /proc/sys/kernel/io_uring_disabled.
+LOG:  database system is shut down
+== PostgreSQL 18, io_method=io_uring, kernel.io_uring_disabled=0
+pg_ctl start: exit 0
+LOG:  starting PostgreSQL 18.7 (Ubuntu 18.7-1.pgdg24.04+5) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+LOG:  listening on IPv4 address "127.0.0.1", port 5440
+LOG:  listening on Unix socket "/tmp/.s.PGSQL.5440"
+LOG:  database system was shut down at 2026-11-28 05:14:25 UTC
+LOG:  database system is ready to accept connections
+io_uring
+io_uring rings in the postmaster: 142
+liburing.so.2 
+== MariaDB, kernel.io_uring_disabled=2
+2026-11-28  5:17:23 0 [Warning] mariadbd: io_uring_queue_init() failed with EPERM: sysctl kernel.io_uring_disabled has the value 2, or 1 and the user of the process is no
+create_uring failed: falling back to libaio
+2026-11-28  5:17:23 0 [Note] InnoDB: native AIO failed: falling back to innodb_use_native_aio=OFF
+innodb_linux_aio	auto
+innodb_use_native_aio	OFF
+version	10.11.14-MariaDB-0ubuntu0.24.04.1
+io_uring rings in mariadbd: 0
+== MariaDB, kernel.io_uring_disabled=0
+2026-11-28  5:17:24 0 [Note] InnoDB: Using io_uring
+innodb_linux_aio	auto
+innodb_use_native_aio	ON
+version	10.11.14-MariaDB-0ubuntu0.24.04.1
+io_uring rings in mariadbd: 1

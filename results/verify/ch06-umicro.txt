@@ -1,0 +1,361 @@
+# Chapter 6 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+#
+# Summary
+#   build.sh (opcost, sqidle): 9.5 s wall, max RSS 159,588 KB, system peak
+#     361 MiB, no OOM.
+#   regring.sh: identical to the chapter (right way: fd 0 with
+#     IORING_ENTER_REGISTERED_RING; lost way: fd 3, no flag).
+#   perfbufs.sh: registered buffers slower here too (read files 32
+#     601.4 ns/op, bufs 32 698.3); top symbols rep_movs_alternative 27.35%
+#     vs memcpy_orig 43.86% (book 29.64% / 44.73%).
+#   sqidle 1000 / 100 (sqpoll.sh section 1): need_wakeup flips to 1 after
+#     about 1 s of idle with 1000 ms and after about 0.25 s with 100 ms; 0
+#     io_uring_enter calls in the busy second; the first NOP after idle
+#     needs an enter, the next does not; as in the chapter.
+#   one opcost run per work type (the 3-run run.sh benchmark not run):
+#     nop syscall 842.9, ring x1 1033.1, ring x32 78.3, sqpoll x32 73.3
+#     wall / 145.9 CPU, read files 536.1, read bufs 636.7, echo defer
+#     2826.4, armed coop x32 1753.2 ns/op.
+#   flags.sh, as shipped: Dragonfly (2 threads, next to PostgreSQL) created
+#     its rings and exited (memory check, as in chapter 2), so "dragonfly :
+#     0 rings", /proc//fd errors, and the Dragonfly redis-benchmark step HUNG
+#     (redis-benchmark kept retrying a closed port; killed by hand after
+#     4.5 min).
+#     FIX: code/ch06-fewer/flags.sh adds --maxmemory=512mb (with a comment).
+#     Rerun: 2 min 2 s, system peak 489 MiB, no OOM. Ring creation and
+#     registration lines identical to the chapter (dragonfly 65536 x1,
+#     78720 x2, postgres 16384 64 128 x143, registrations 8 and 20).
+#     postmaster 142 rings, dragonfly 2, no SQPOLL, no registered files or
+#     buffers. pgbench -S 10 s: 1,643 transactions, 35 enters, 23 SQEs
+#     (book: 135,840 / 28 / 28: point lookups barely touch io_uring here
+#     too). Scans: 24, 64,635 enters, 71,281 SQEs (1.10 SQEs per enter; book
+#     1.02). Dragonfly SET 29,464 rps, GET 3,130 rps: the CPU burst ran out
+#     during GET, so the 25 s bpftrace window covered 249,811 SENDs, not
+#     the book's 400,001; MSG_RING present (24,003), recvfrom (45) 502,187.
+# Verdict: FIXED (flags.sh)
+#
+################ ch06-build (~/umv/ch06-build.log on umicro)
+start 2026-11-28T14:16:14Z
+oom lines in kernel log before: 0
+-rwxrwxr-x 2 user user 573920 Nov 28 14:16 ../target/release/opcost
+-rwxrwxr-x 2 user user 515528 Nov 28 14:16 ../target/release/sqidle
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch06-fewer && ./build.sh"
+	User time (seconds): 1.66
+	System time (seconds): 0.64
+	Percent of CPU this job got: 24%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.47
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 159588
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1059
+	Minor (reclaiming a frame) page faults: 41679
+	Voluntary context switches: 1760
+	Involuntary context switches: 81
+	Swaps: 0
+	File system inputs: 619512
+	File system outputs: 2728
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:16:24Z
+system peak: 361 MiB used (MemTotal-MemAvailable), 68 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch06-demo (~/umv/ch06-demo.log on umicro)
+start 2026-11-28T14:17:14Z
+oom lines in kernel log before: 0
+#### regring.sh
+== register_ring_fd, the right way: opcost nop regring 1
+io_uring_register(3, IORING_REGISTER_RING_FDS, [{offset=-1, data=3}], 1) = 1
+io_uring_enter(0, 1, 1, IORING_ENTER_GETEVENTS|IORING_ENTER_REGISTERED_RING, NULL, 128) = 1
+io_uring_enter(0, 1, 1, IORING_ENTER_GETEVENTS|IORING_ENTER_REGISTERED_RING, NULL, 128) = 1
+== register_ring_fd, the lost way: opcost nop regring 1
+io_uring_register(3, IORING_REGISTER_RING_FDS, [{offset=-1, data=3}], 1) = 1
+io_uring_enter(3, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+io_uring_enter(3, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+#### perfbufs.sh
+== opcost read files 32
+read files   batch 32:   601.4 ns/op wall,   599.2 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+    27.35%  [k] rep_movs_alternative
+     9.05%  [k] filemap_read
+     3.95%  [k] _copy_to_iter
+     3.64%  [k] filemap_get_read_batch
+     3.25%  [k] io_issue_sqe
+     3.18%  [k] __fsnotify_parent
+     3.18%  [.] syscall
+     2.20%  [k] apparmor_file_permission
+     2.17%  [k] __io_prep_rw
+     2.07%  [k] do_syscall_64
+     2.06%  [k] filemap_get_pages
+     1.95%  [k] io_submit_sqes
+== opcost read bufs 32
+read bufs    batch 32:   698.3 ns/op wall,   698.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+    43.86%  [k] memcpy_orig
+     6.51%  [k] filemap_read
+     2.72%  [k] _copy_to_iter
+     2.71%  [k] filemap_get_read_batch
+     2.66%  [k] __fsnotify_parent
+     2.50%  [.] syscall
+     2.41%  [k] io_issue_sqe
+     1.88%  [k] apparmor_file_permission
+     1.81%  [k] filemap_get_pages
+     1.58%  [k] do_syscall_64
+     1.55%  [k] __io_read
+     1.47%  [k] __io_prep_rw
+#### sqidle 1000, sqidle 100 (sqpoll.sh section 1)
+t=  250 ms  SQPOLL thread CPU  96%  need_wakeup=0
+t=  503 ms  SQPOLL thread CPU 103%  need_wakeup=0
+t=  753 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1010 ms  SQPOLL thread CPU  98%  need_wakeup=0
+t= 1264 ms  SQPOLL thread CPU 103%  need_wakeup=0
+t= 1516 ms  SQPOLL thread CPU  99%  need_wakeup=0
+t= 1769 ms  SQPOLL thread CPU  99%  need_wakeup=0
+t= 2022 ms  SQPOLL thread CPU  91%  need_wakeup=1
+t= 2277 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2531 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2785 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 3040 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 3294 ms  SQPOLL thread CPU   0%  need_wakeup=1
+busy second: 1995376 NOPs, 0 io_uring_enter calls
+NOP after the idle period: 89.189µs (needed an enter: true)
+next NOP, thread awake:    1.111µs (needed an enter: false)
+t=  250 ms  SQPOLL thread CPU  96%  need_wakeup=0
+t=  500 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t=  750 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1010 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1263 ms  SQPOLL thread CPU  36%  need_wakeup=1
+t= 1517 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 1771 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2026 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2280 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2535 ms  SQPOLL thread CPU   0%  need_wakeup=1
+busy second: 2191632 NOPs, 0 io_uring_enter calls
+NOP after the idle period: 77.759µs (needed an enter: true)
+next NOP, thread awake:    631ns (needed an enter: false)
+#### one opcost run per work type (not the 3-run benchmark)
+nop  syscall batch  1:   842.9 ns/op wall,   842.7 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+nop  ring    batch  1:  1033.1 ns/op wall,  1032.9 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+nop  ring    batch 32:    78.3 ns/op wall,    78.2 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+nop  sqpoll  batch 32:    73.3 ns/op wall,   145.9 ns/op CPU (SQPOLL thread 73.8), 0.000 enters/op
+read files   batch 32:   536.1 ns/op wall,   536.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+read bufs    batch 32:   636.7 ns/op wall,   636.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+echo defer   batch  1:  2826.4 ns/op wall,  2825.9 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+armed coop    batch 32:  1753.2 ns/op wall,  1752.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/c06demo.sh"
+	User time (seconds): 6.52
+	System time (seconds): 21.82
+	Percent of CPU this job got: 88%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:32.08
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 82564
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 236
+	Minor (reclaiming a frame) page faults: 45175
+	Voluntary context switches: 178745
+	Involuntary context switches: 403
+	Swaps: 0
+	File system inputs: 188560
+	File system outputs: 34208
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:17:46Z
+system peak: 353 MiB used (MemTotal-MemAvailable), 68 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch06-flags (~/umv/ch06-flags.log on umicro)
+start 2026-11-28T14:18:23Z
+oom lines in kernel log before: 0
+Cluster is not running.
+== rings created and registrations (comm, flags, sq, cq)
+@created[dragonfly, 65536, 1024, 2048]: 1
+@created[dragonfly, 78720, 1024, 2048]: 2
+@created[postgres, 16384, 64, 128]: 143
+@registered[dragonfly, 20, 1]: 2
+@registered[dragonfly, 8, 0]: 2
+== ring fds and fdinfo
+postmaster 30402: 142 rings
+ls: cannot access '/proc//fd': No such file or directory
+dragonfly : 0 rings
+ls: cannot access '/proc//fd': No such file or directory
+grep: /proc//fdinfo/: No such file or directory
+== per request: PostgreSQL pgbench -S (4 clients, 10 s)
+number of transactions actually processed: 1119
+tps = 111.626493 (without initial connection time)
+@all_syscalls[postgres]: 10295
+@enters[postgres]: 35
+@sqes[postgres]: 23
+== per request: PostgreSQL sequential scans (10 s)
+scans: 23
+@all_syscalls[postgres]: 72590
+@enters[postgres]: 59167
+@sqes[postgres]: 61185
+== per request: Dragonfly, redis-benchmark GET+SET (50 clients)
+@all_syscalls[postgres]: 2527
+@enters[postgres]: 170
+@sqes[postgres]: 143
+Cluster is not running.
+grep: memory: No such file or directory
+Command exited with non-zero status 2
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch06-fewer && ./flags.sh; grep -E available memory"
+	User time (seconds): 287.46
+	System time (seconds): 2.23
+	Percent of CPU this job got: 85%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:37.79
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 113560
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 393
+	Minor (reclaiming a frame) page faults: 136866
+	Voluntary context switches: 2860
+	Involuntary context switches: 2105
+	Swaps: 0
+	File system inputs: 177480
+	File system outputs: 64
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 2
+exit 2
+end 2026-11-28T14:24:01Z
+system peak: 608 MiB used (MemTotal-MemAvailable), 91 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch06-flags2 (~/umv/ch06-flags2.log on umicro)
+start 2026-11-28T14:24:52Z
+oom lines in kernel log before: 0
+Cluster is not running.
+== rings created and registrations (comm, flags, sq, cq)
+@created[dragonfly, 65536, 1024, 2048]: 1
+@created[dragonfly, 78720, 1024, 2048]: 2
+@created[postgres, 16384, 64, 128]: 143
+@registered[dragonfly, 20, 1]: 2
+@registered[dragonfly, 8, 0]: 2
+== ring fds and fdinfo
+postmaster 31915: 142 rings
+dragonfly 31986: 2 rings
+SqThread:	-1
+SqThreadCpu:	-1
+UserFiles:	0
+UserBufs:	0
+== per request: PostgreSQL pgbench -S (4 clients, 10 s)
+number of transactions actually processed: 1643
+tps = 162.684220 (without initial connection time)
+@all_syscalls[dragonfly]: 4359
+@all_syscalls[postgres]: 14261
+@dragonfly_by_nr[257]: 151
+@dragonfly_by_nr[3]: 151
+@dragonfly_by_nr[0]: 755
+@dragonfly_by_nr[426]: 3306
+@enters[postgres]: 35
+@enters[dragonfly]: 3284
+@sqes[postgres]: 23
+== per request: PostgreSQL sequential scans (10 s)
+scans: 24
+@all_syscalls[dragonfly]: 4421
+@all_syscalls[postgres]: 78680
+@dragonfly_by_nr[262]: 1
+@dragonfly_by_nr[186]: 1
+@dragonfly_by_nr[1]: 1
+@dragonfly_by_nr[11]: 1
+@dragonfly_by_nr[9]: 1
+@dragonfly_by_nr[4]: 1
+@dragonfly_by_nr[318]: 1
+@dragonfly_by_nr[44]: 2
+@dragonfly_by_nr[51]: 2
+@dragonfly_by_nr[42]: 3
+@dragonfly_by_nr[45]: 4
+@dragonfly_by_nr[41]: 4
+@dragonfly_by_nr[8]: 6
+@dragonfly_by_nr[5]: 6
+@dragonfly_by_nr[39]: 9
+@dragonfly_by_nr[72]: 9
+@dragonfly_by_nr[257]: 156
+@dragonfly_by_nr[3]: 158
+@dragonfly_by_nr[0]: 758
+@dragonfly_by_nr[426]: 3301
+@dragonfly_sqes[POLL_REMOVE]: 1
+@dragonfly_sqes[POLL_ADD]: 1
+@dragonfly_sqes[CONNECT]: 1
+@dragonfly_sqes[RECV]: 2
+@dragonfly_sqes[SEND]: 3
+@enters[dragonfly]: 3277
+@enters[postgres]: 64635
+@sqes[dragonfly]: 8
+@sqes[postgres]: 71281
+== per request: Dragonfly, redis-benchmark GET+SET (50 clients)
+SET: 29463.76 requests per second, p50=0.951 msec
+GET: 3129.60 requests per second, p50=1.087 msec
+@all_syscalls[postgres]: 649
+@all_syscalls[dragonfly]: 730944
+@dragonfly_by_nr[202]: 9
+@dragonfly_by_nr[28]: 10
+@dragonfly_by_nr[48]: 51
+@dragonfly_by_nr[54]: 101
+@dragonfly_by_nr[288]: 105
+@dragonfly_by_nr[52]: 106
+@dragonfly_by_nr[257]: 161
+@dragonfly_by_nr[55]: 202
+@dragonfly_by_nr[3]: 212
+@dragonfly_by_nr[0]: 805
+@dragonfly_by_nr[426]: 228728
+@dragonfly_by_nr[45]: 502187
+@dragonfly_sqes[POLL_REMOVE]: 51
+@dragonfly_sqes[RECV]: 101
+@dragonfly_sqes[POLL_ADD]: 206
+@dragonfly_sqes[MSG_RING]: 24003
+@dragonfly_sqes[SEND]: 249811
+@enters[postgres]: 68
+@enters[dragonfly]: 225977
+@sqes[postgres]: 44
+@sqes[dragonfly]: 273688
+Cluster is not running.
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch06-fewer && ./flags.sh"
+	User time (seconds): 36.84
+	System time (seconds): 67.63
+	Percent of CPU this job got: 85%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:02.28
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 113544
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 365
+	Minor (reclaiming a frame) page faults: 139970
+	Voluntary context switches: 165668
+	Involuntary context switches: 79787
+	Swaps: 0
+	File system inputs: 122184
+	File system outputs: 104
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:26:54Z
+system peak: 489 MiB used (MemTotal-MemAvailable), 69 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

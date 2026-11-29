@@ -1,0 +1,5 @@
+# code/ch02-lab/pgbench.sh 3 on uring1 (e2-standard-2), 2026-11-28
+done in 2.94 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 1.94 s, vacuum 0.22 s, primary keys 0.77 s).
+pgbench run 1: latency average = 3.116 ms tps = 1283.859147  disk writes/s 1914 pause Max: 6829 us
+pgbench run 2: latency average = 2.919 ms tps = 1370.533046  disk writes/s 2203 pause Max: 526 us
+pgbench run 3: latency average = 2.833 ms tps = 1411.723464  disk writes/s 2256 pause Max: 4956 us

@@ -1,0 +1,187 @@
+# Chapter 17 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+# commit.sh and getlat.sh (durability benchmarks on /mnt/fast) not run.
+#
+# Summary
+#   build.sh (kvring-final plus kvring-uring, -epoll, -rt, -group): 10.5 s
+#     wall, max RSS 181,180 KB, system peak 407 MiB, no OOM.
+#   smoke.sh: -t 1: 2 2 1 4, 1,257 commits for 20,005 records, all 20,005
+#     replayed after kill -9, values 2 and 1 back. -t 2: CROSSSLOT for the
+#     cross-shard MGET (twice, as in results/raw/ch17-smoke.txt), 2,727
+#     commits, 9,919 + 10,086 = 20,005 replayed, values back. Same lines as
+#     the raw file apart from rates and the commit/replay split.
+#   perfcpu.sh 1 uring (one server, one run; the chapter runs 3 x 4):
+#     SET 38,599 / GET 38,741 rps, 16.79 us server CPU per request (raw
+#     ch17-perf.txt run 1 on e2-standard-2: 41,810 / 42,804, 13.74 us);
+#     perf buckets print (TCP/IP stack 34.9% of busy, server code 13.6%,
+#     io_uring 5.3%, syscall crossing 8.0%); 445,502 enters for 800,088
+#     CQEs. perf works on the e2-micro. 3 min 21 s, system peak 475 MiB.
+#   Rerun after a reboot (same log as ch16-demo2): smoke.sh identical (1,258
+#     commits / 20,005 replayed; -t 2 CROSSSLOT twice, 9,964 + 10,041
+#     replayed). perfcpu.sh 1 uring ran throttled this time (SET 6,108 rps,
+#     p99 220 ms, cyclictest 219,703 us), so neither run is a clean CPU
+#     profile: the first followed chapter 15's Docker work without a reboot
+#     (netfilter functions such as __nf_conntrack_find_get in "other"), the
+#     second came after the burst was spent.
+# Verdict: PASS
+#
+################ ch17-build (~/umv/ch17-build.log on umicro)
+start 2026-11-28T17:10:03Z
+oom lines in kernel log before: 0
+559920 ../target/release/kvring-epoll
+687752 ../target/release/kvring-final
+570552 ../target/release/kvring-group
+626552 ../target/release/kvring-rt
+569648 ../target/release/kvring-uring
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch17-design && ./build.sh"
+	User time (seconds): 3.26
+	System time (seconds): 0.53
+	Percent of CPU this job got: 36%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.46
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 181180
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 963
+	Minor (reclaiming a frame) page faults: 43620
+	Voluntary context switches: 1499
+	Involuntary context switches: 203
+	Swaps: 0
+	File system inputs: 578064
+	File system outputs: 2384
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T17:10:13Z
+system peak: 407 MiB used (MemTotal-MemAvailable), 93 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch17-demo (~/umv/ch17-demo.log on umicro)
+start 2026-11-28T17:11:02Z
+oom lines in kernel log before: 0
+#### smoke.sh
+== -t 1
+kvring-final on 127.0.0.1:6405, 1 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 0 replayed, sync: true
+2
+2
+1
+4
+ 
+                                                          
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+SET: 15015.01 requests per second, p50=1.943 msec
+ 
+                                                                    
+                                                                    
+GET: 38314.18 requests per second, p50=0.431 msec
+
+commits 1257 records 20005
+kvring-final on 127.0.0.1:6405, 1 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 20005 replayed, sync: true
+2
+1
+== -t 2
+kvring-final on 127.0.0.1:6405, 2 threads, wait-all: false
+thread 1: log /tmp/ch17-smoke.aof.1, 0 replayed, sync: true
+thread 0: log /tmp/ch17-smoke.aof.0, 0 replayed, sync: true
+2
+CROSSSLOT Keys in request don't hash to the same shard
+
+CROSSSLOT Keys in request don't hash to the same shard
+
+ 
+                                                          
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+SET: 16116.04 requests per second, p50=1.631 msec
+ 
+                                                                   
+                                                                    
+                                                                    
+GET: 37523.45 requests per second, p50=0.463 msec
+
+commits 2727 records 20005
+kvring-final on 127.0.0.1:6405, 2 threads, wait-all: false
+thread 1: log /tmp/ch17-smoke.aof.1, 9919 replayed, sync: true
+thread 0: log /tmp/ch17-smoke.aof.0, 10086 replayed, sync: true
+2
+1
+#### perfcpu.sh 1 uring
+== umicro.us-central1-a.c.my-project.internal, 7.0.0-1018-gcp, 2026-11-28T17:11:09Z
+uring run 1: SET rps=38598.86 p50=0.679 p99=0.919
+uring run 1: GET rps=38740.92 p50=0.671 p99=0.903
+uring run 1: server_cpu_us_per_req=16.79 cpu1_busy_us_per_req=17.71 cyclictest_max_us=574
+uring run 1 perf:
+  busy 69.5%, idle 26.9% of CPU 1's samples
+  user: server code                   13.6% of busy
+  user: malloc/free                    2.2% of busy
+  system call crossing                 8.0% of busy
+  kernel: io_uring                     5.3% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                34.9% of busy
+  kernel: copy to/from user            2.8% of busy
+  kernel: memory alloc                 2.9% of busy
+  kernel: file lookup                  1.1% of busy
+  kernel: LSM (AppArmor)               2.1% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    13.8% of busy
+  kernel: other                       13.1% of busy
+  largest kernel functions in "other":
+     0.46%  __nf_conntrack_find_get
+     0.34%  nft_do_chain
+     0.32%  try_charge_memcg
+  largest user-space functions (% of all samples):
+     2.98%  syscall
+     1.96%  <hashbrown::map::HashMap<alloc::vec::Vec<u8>,
+     0.95%  0x0000000000191339
+     0.83%  cfree
+     0.64%  <kvring_uring::Server>::run
+     0.63%  malloc
+     0.60%  0x00000000001917d1
+     0.42%  <kvcore::Store>::execute
+     0.37%  _PyEval_EvalFrameDefault
+     0.35%  kvcore::parse
+thread 0: Stats { enters: 445502, cqes: 800088, recvs: 400000, sends: 400000, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 50 }
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/c17demo.sh"
+	User time (seconds): 73.55
+	System time (seconds): 219.16
+	Percent of CPU this job got: 145%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:20.84
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 133452
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 294
+	Minor (reclaiming a frame) page faults: 123824
+	Voluntary context switches: 472696
+	Involuntary context switches: 49907
+	Swaps: 0
+	File system inputs: 273192
+	File system outputs: 8566304
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T17:14:23Z
+system peak: 475 MiB used (MemTotal-MemAvailable), 94 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+(ch17 rerun output is in ch16-umicro.txt, section ch16-demo2)

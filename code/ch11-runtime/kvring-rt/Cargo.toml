@@ -1,0 +1,9 @@
+[package]
+name = "kvring-rt"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+kvcore = { path = "../../kvring/kvcore" }
+kvnet = { path = "../../ch10-server/kvnet" }
+uringrt = { path = "../uringrt" }

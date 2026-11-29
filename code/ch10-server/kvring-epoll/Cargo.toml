@@ -1,0 +1,9 @@
+[package]
+name = "kvring-epoll"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+kvcore = { path = "../../kvring/kvcore" }
+kvnet = { path = "../kvnet" }
+mio = { version = "=1.2.5", features = ["os-poll", "net"] }

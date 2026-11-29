@@ -1,0 +1,8 @@
+// Why an XFS buffered write sent with IOCB_NOWAIT comes back -EAGAIN:
+// which step fails, for the process started with -c.
+kretprobe:xfs_file_write_checks /pid == cpid/
+{ @write_checks[comm, (int64)retval] = count(); }
+kretprobe:kiocb_modified /pid == cpid/
+{ @update_mtime[comm, (int64)retval] = count(); }
+kretprobe:xfs_file_buffered_write /pid == cpid/
+{ @buffered_write[comm, (int64)retval < 0 ? (int64)retval : 0] = count(); }

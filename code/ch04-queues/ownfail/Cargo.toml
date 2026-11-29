@@ -1,0 +1,9 @@
+[package]
+name = "ownfail"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rawring = { path = "../../ch03-rings/rawring" }
+libc = "=0.2.191"
+ownring = { path = "../ownring" }

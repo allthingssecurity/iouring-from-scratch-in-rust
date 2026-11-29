@@ -1,0 +1,21 @@
+== kvring-rt, 5000 connections, 3000000 requests
+"SET","605204.81","84.799","907.263","3000.319"
+"GET","650477.00","88.831","849.407","3000.319"
+client_cpu_busy 51% c0=50% c1=52%
+TcpRetransSegs 0 0.0 TcpExtSyncookiesSent 0 0.0 TcpExtListenOverflows 0 0.0 TcpExtListenDrops 0 0.0 TcpExtTCPReqQFullDrop 0 0.0 
+Counters { enters: 6777, cqes: 438595, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 53337 }
+Counters { enters: 6790, cqes: 437210, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 52464 }
+== kvring-rt --no-defer, 5000 connections, 3000000 requests
+"SET","610128.12","85.503","201.983","3000.319"
+"GET","647948.12","83.711","206.847","3000.319"
+client_cpu_busy 51% c0=32% c1=69%
+TcpRetransSegs 0 0.0 TcpExtSyncookiesSent 0 0.0 TcpExtListenOverflows 0 0.0 TcpExtListenDrops 0 0.0 TcpExtTCPReqQFullDrop 0 0.0 
+Counters { enters: 6671, cqes: 456185, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 72837 }
+Counters { enters: 6950, cqes: 483341, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 96685 }
+== kvring-uring, 5000 connections, 3000000 requests
+"SET","622277.50","120.767","166.271","183.679"
+"GET","592300.06","129.599","199.679","205.311"
+client_cpu_busy 48% c0=35% c1=61%
+TcpRetransSegs 0 0.0 TcpExtSyncookiesSent 0 0.0 TcpExtListenOverflows 0 0.0 TcpExtListenDrops 0 0.0 TcpExtTCPReqQFullDrop 0 0.0 
+thread 1: Stats { enters: 5513, cqes: 192198, recvs: 93598, sends: 93598, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_con
+thread 0: Stats { enters: 5487, cqes: 192802, recvs: 93902, sends: 93902, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_con

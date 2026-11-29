@@ -1,0 +1,30 @@
+final run 1: alone: 18248.18 GET/s, p50 0.047 ms, p99 0.063 ms, max 0.263 ms
+final run 1: with 32 SET clients: 9404.39 GET/s, p50 0.055 ms, p99 0.639 ms, max 1.407 ms; SETs/s 17333, pause 112 us
+final-all run 1: alone: 18083.18 GET/s, p50 0.047 ms, p99 0.071 ms, max 0.191 ms
+final-all run 1: with 32 SET clients: 504.20 GET/s, p50 2.055 ms, p99 2.959 ms, max 15.391 ms; SETs/s 14183, pause 135 us
+final2 run 1: alone: 13495.28 GET/s, p50 0.063 ms, p99 0.103 ms, max 2.527 ms
+final2 run 1: with 32 SET clients: 5524.86 GET/s, p50 0.095 ms, p99 0.879 ms, max 1.455 ms; SETs/s 16508, pause 157 us
+group run 1: alone: 19512.20 GET/s, p50 0.039 ms, p99 0.063 ms, max 0.263 ms
+group run 1: with 32 SET clients: 524.38 GET/s, p50 1.903 ms, p99 2.943 ms, max 16.183 ms; SETs/s 15333, pause 183 us
+redis run 1: alone: 16920.47 GET/s, p50 0.047 ms, p99 0.071 ms, max 1.759 ms
+redis run 1: with 32 SET clients: 296.88 GET/s, p50 2.879 ms, p99 5.471 ms, max 7.495 ms; SETs/s 0, pause 5899 us
+final run 2: alone: 17809.44 GET/s, p50 0.047 ms, p99 0.071 ms, max 0.303 ms
+final run 2: with 32 SET clients: 9493.67 GET/s, p50 0.055 ms, p99 0.591 ms, max 0.911 ms; SETs/s 16517, pause 90 us
+final-all run 2: alone: 18248.18 GET/s, p50 0.047 ms, p99 0.063 ms, max 0.535 ms
+final-all run 2: with 32 SET clients: 529.19 GET/s, p50 1.967 ms, p99 2.759 ms, max 23.983 ms; SETs/s 14871, pause 194 us
+final2 run 2: alone: 13440.86 GET/s, p50 0.071 ms, p99 0.103 ms, max 0.343 ms
+final2 run 2: with 32 SET clients: 5565.86 GET/s, p50 0.103 ms, p99 0.751 ms, max 1.167 ms; SETs/s 17604, pause 103 us
+group run 2: alone: 19305.02 GET/s, p50 0.039 ms, p99 0.063 ms, max 0.719 ms
+group run 2: with 32 SET clients: 523.38 GET/s, p50 1.895 ms, p99 3.039 ms, max 16.431 ms; SETs/s 15240, pause 135 us
+redis run 2: alone: 16792.61 GET/s, p50 0.047 ms, p99 0.079 ms, max 0.327 ms
+redis run 2: with 32 SET clients: 290.11 GET/s, p50 2.943 ms, p99 5.599 ms, max 31.455 ms; SETs/s 0, pause 8248 us
+final run 3: alone: 17969.45 GET/s, p50 0.047 ms, p99 0.071 ms, max 0.231 ms
+final run 3: with 32 SET clients: 9646.30 GET/s, p50 0.055 ms, p99 0.655 ms, max 1.303 ms; SETs/s 17091, pause 115 us
+final-all run 3: alone: 18083.18 GET/s, p50 0.047 ms, p99 0.063 ms, max 0.231 ms
+final-all run 3: with 32 SET clients: 534.85 GET/s, p50 1.967 ms, p99 2.711 ms, max 19.823 ms; SETs/s 15021, pause 177 us
+final2 run 3: alone: 13440.86 GET/s, p50 0.071 ms, p99 0.103 ms, max 0.303 ms
+final2 run 3: with 32 SET clients: 6024.10 GET/s, p50 0.095 ms, p99 0.743 ms, max 1.239 ms; SETs/s 17038, pause 107 us
+group run 3: alone: 19417.48 GET/s, p50 0.039 ms, p99 0.063 ms, max 0.279 ms
+group run 3: with 32 SET clients: 528.73 GET/s, p50 1.879 ms, p99 2.983 ms, max 16.383 ms; SETs/s 15264, pause 225 us
+redis run 3: alone: 17021.28 GET/s, p50 0.047 ms, p99 0.071 ms, max 0.271 ms
+redis run 3: with 32 SET clients: 307.66 GET/s, p50 2.767 ms, p99 5.383 ms, max 28.815 ms; SETs/s 0, pause 6000 us

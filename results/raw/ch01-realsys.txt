@@ -1,0 +1,50 @@
+# code/ch01-why/realsys.sh on uring1 (e2-standard-2), 2026-11-28. Table 'scan': 1M rows, 230 MB, in the page cache;
+# PostgreSQL restarted before each scan (empty shared_buffers), max_parallel_workers_per_gather = 0.
+== PostgreSQL 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+io_method = sync
+1000000|230 MB
+backend pid 9078, syscalls by name:
+   1562 pread64
+    312 preadv
+     53 read
+     26 openat
+     15 close
+     14 rt_sigaction
+      7 brk
+      6 recvfrom
+io_method = io_uring
+1000000|230 MB
+backend pid 9142, syscalls by name:
+   1841 io_uring_enter
+     53 read
+     32 pread64
+     26 openat
+     15 close
+     14 rt_sigaction
+      8 recvfrom
+      7 brk
+first io_uring_enter lines of the backend:
+9142  04:52:24.047400 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+9142  04:52:24.047525 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+9142  04:52:24.047638 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+9142  04:52:24.047801 io_uring_enter(8, 1, 0, 0, NULL, 8) = 1
+its io_uring_enter calls by (fd, to_submit, min_complete, flags):
+   1840 8, 1, 0, 0
+      1 8, 2, 0, 0
+== Redis 7.0.15
+GET: 4473.27 requests per second, p50=2.119 msec
+main thread 9179, syscalls by name:
+  20076 read
+  20001 write
+   2029 epoll_wait
+     75 close
+     64 openat
+     55 setsockopt
+a few lines from the middle:
+9179  04:52:30.022109 epoll_wait(5, [{events=EPOLLIN, data={u32=10, u64=10}}, {events=EPOLLIN, data={u32=11, u
+9179  04:52:30.022196 read(10, "...", 20474) = 36
+9179  04:52:30.022273 read(11, "...", 20474) = 36
+9179  04:52:30.022343 read(12, "...", 20474) = 36
+9179  04:52:30.022411 read(13, "...", 20474) = 36
+9179  04:52:30.022487 read(14, "...", 20474) = 36
+9179  04:52:30.022556 read(15, "...", 20474) = 36

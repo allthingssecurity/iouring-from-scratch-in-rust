@@ -1,0 +1,9 @@
+# ~/code/ch12-commit/disk-long.sh on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28; ~ = 30 GB pd-standard boot disk, /mnt/fast = 50 GB pd-balanced, both ext4
+  0-15 s: IOPS=443
+  15-30 s: IOPS=709
+  30-45 s: IOPS=871
+  45-60 s: IOPS=996
+  60-75 s: IOPS=1086
+  75-90 s: IOPS=1272
+  90-105 s: IOPS=1291
+  105-120 s: IOPS=1303

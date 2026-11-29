@@ -1,0 +1,11 @@
+OK
+world
+1
+2
+2
+== redis-benchmark port 6390 (50 clients, 100000 requests)
+SET: 38714.67 requests per second, p50=0.663 msec
+GET: 38402.46 requests per second, p50=0.663 msec
+== redis-benchmark port 6379 (50 clients, 100000 requests)
+SET: 42354.93 requests per second, p50=0.607 msec
+GET: 42319.09 requests per second, p50=0.599 msec

@@ -1,0 +1,448 @@
+# Chapter 16 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+# kvlat.sh and kvlow.sh (measurements over five servers) not run; every
+# other script once (c16demo.sh), 3 min 23 s, system peak 489 MiB, 122 MiB
+# swap, no OOM.
+#
+# Summary
+#   build.sh (kvring-uring-basic, smallio, kvping; kvring-threads built
+#     earlier): 10.1 s wall, max RSS 154,256 KB, no OOM.
+#   kvsys.sh: kvring-threads 44,951 sendto (44) / 44,953 recvfrom (45);
+#     kvring-uring-basic 84,848 io_uring_enter (426): two calls per request
+#     either way, as in the chapter (44,433 / 44,435 / 84,262 there).
+#   smallio.sh 1: reads: io_uring QD1 2,444 ns, 32/enter 1,306, plain 5,699
+#     (first run; punt.sh's plain read 2,327); writes: io_uring QD1 5,889 ns
+#     vs plain 1,410 on ext4 (1 io-wq thread): the chapter's finding that a
+#     one-at-a-time buffered write is slower through io_uring.
+#   punt.sh: reads 40000 submitted, 0 to io-wq; writes on ext4 and tmpfs
+#     40000 submitted, 40000 to io-wq: identical to the chapter.
+#   pgwarm.sh 1 io_uring: LIMIT. pgbench -i -s 50 (755 MB) in 33.63 s;
+#     the database does not fit in the page cache next to everything else:
+#     pgbench -S 88.4 tps with 17,171 ms of its 20 s stalled on I/O, scan
+#     5,389 ms (chapter, e2-standard-2: 14,281 tps, under 30 ms stalled,
+#     623 ms).
+#   pgdiag.sh 1: plans as in the chapter; pgbench -S submitted 33 READs to
+#     io_uring, 0 to io-wq (chapter 28): point lookups barely use it here
+#     too. Scan: 1,132 READV + 5,111 READ, 2,405 to io-wq; 9,286
+#     io_uring_enter.
+#   pgsizes.sh: heap 640 MB, primary key 107 MB, shared_buffers 128MB.
+#   fallback.sh: io_uring at sysctl 0; at 2 "io_uring not used (Operation
+#     not permitted ...); one thread per client instead"; rootless Podman
+#     ENOSYS; PING -> PONG all three times, as in the chapter. (The script
+#     exits 143, from killing the Podman run at the end.)
+#   TEXT EDIT ch16-limits.md 16.6, after "worker is 9% slower": three
+#     sentences with the e2-micro pgwarm result; run that section on the
+#     e2-standard-2.
+#   Rerun after a reboot (ch16-demo2; the first run came after chapter
+#     15's Docker and audit work without a reboot, which run.sh now asks
+#     for). Same counts: kvsys 89,716 io_uring_enter for kvring-uring-basic,
+#     punt 40000/0 and 40000/40000, pgdiag 27 READs and 0 to io-wq for
+#     pgbench -S, fallback identical. But two new e2-micro effects:
+#     smallio.sh 1: LIMIT. The "cached" 256 MiB file was not in the page
+#       cache: pread 1,269,974 ns/op, io_uring QD1 1,416,091, 32/enter
+#       122,547; a mincore check during the run found 217, later 196, of
+#       its 268 MB cached (the first, pre-reboot run gave 5,699 ns, also
+#       above the chapter's 2,132).
+#       TEXT EDIT ch16-limits.md 16.3, before "## 16.4": two sentences.
+#     After those minutes of disk-bound reads the CPU burst was used up:
+#       from then on cyclictest showed 218-220 ms pauses (punt.sh writes
+#       162-175 us per io_uring QD1 op, pgwarm 77.9 tps).
+# Verdict: PASS, with LIMIT for pgwarm.sh and smallio.sh's cached reads (both: data larger than what stays
+#   in the page cache on 1 GB)
+#
+################ ch16-build (~/umv/ch16-build.log on umicro)
+start 2026-11-28T17:04:03Z
+oom lines in kernel log before: 0
+-rwxrwxr-x 2 user user 557280 Nov 28 17:04 kvping
+-rwxrwxr-x 2 user user 540392 Nov 28 13:41 kvring-threads
+-rwxrwxr-x 2 user user 565696 Nov 28 17:04 kvring-uring-basic
+-rwxrwxr-x 2 user user 506320 Nov 28 17:04 smallio
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch16-limits && ./build.sh"
+	User time (seconds): 2.41
+	System time (seconds): 0.66
+	Percent of CPU this job got: 30%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.14
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 154256
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1084
+	Minor (reclaiming a frame) page faults: 64068
+	Voluntary context switches: 1900
+	Involuntary context switches: 223
+	Swaps: 0
+	File system inputs: 612024
+	File system outputs: 4088
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T17:04:13Z
+system peak: 393 MiB used (MemTotal-MemAvailable), 94 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch16-demo (~/umv/ch16-demo.log on umicro)
+start 2026-11-28T17:05:01Z
+oom lines in kernel log before: 0
+#### kvsys.sh
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kvring-threads
+   22475 req/s  p50  42.3 us  p99  71.1 us  p99.9  173.0 us
+@calls[13]: 1
+@calls[288]: 2
+@calls[60]: 2
+@calls[273]: 2
+@calls[204]: 2
+@calls[435]: 2
+@calls[334]: 2
+@calls[28]: 2
+@calls[3]: 2
+@calls[54]: 2
+@calls[186]: 4
+@calls[11]: 5
+@calls[131]: 6
+@calls[9]: 6
+@calls[10]: 6
+@calls[14]: 9
+@calls[44]: 44951
+@calls[45]: 44953
+== kvring-uring-basic
+   21210 req/s  p50  44.2 us  p99  78.2 us  p99.9  248.0 us
+@calls[3]: 2
+@calls[54]: 2
+@calls[426]: 84848
+#### smallio.sh 1
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+filesystems: ext2/ext3 for /var/tmp, tmpfs for /dev/shm
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 5699 ns/op   io-wq threads: 0
+  io_uring QD1          2444 ns/op   io-wq threads: 0
+  io_uring 32/enter     1306 ns/op   io-wq threads: 0
+  pause Max: 157 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1410 ns/op   io-wq threads: 0
+  io_uring QD1          5889 ns/op   io-wq threads: 1
+  io_uring 32/enter     1206 ns/op   io-wq threads: 1
+  pause Max: 158 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1255 ns/op   io-wq threads: 0
+  io_uring QD1          5521 ns/op   io-wq threads: 1
+  io_uring 32/enter     1029 ns/op   io-wq threads: 1
+  pause Max: 146 us
+#### punt.sh
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== smallio read /var/tmp/ch16-256m.bin 20000
+read 4096 B x 20000 on /var/tmp/ch16-256m.bin
+  plain                 2327 ns/op   io-wq threads: 0
+  io_uring QD1          2466 ns/op   io-wq threads: 0
+  io_uring 32/enter     1358 ns/op   io-wq threads: 0
+@submitted: 40000
+@to_io_wq: 0
+== smallio write /var/tmp/ch16-small.out 20000
+write 64 B x 20000 on /var/tmp/ch16-small.out
+  plain                 1376 ns/op   io-wq threads: 0
+  io_uring QD1         22277 ns/op   io-wq threads: 1
+  io_uring 32/enter     2073 ns/op   io-wq threads: 1
+@submitted: 40000
+@to_io_wq: 40000
+== smallio write /dev/shm/ch16-small.out 20000
+write 64 B x 20000 on /dev/shm/ch16-small.out
+  plain                 1221 ns/op   io-wq threads: 0
+  io_uring QD1         21802 ns/op   io-wq threads: 1
+  io_uring 32/enter     1920 ns/op   io-wq threads: 1
+@submitted: 40000
+@to_io_wq: 40000
+#### pgwarm.sh 1 io_uring
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+done in 33.63 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 17.76 s, vacuum 5.36 s, primary keys 10.50 s).
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+== io_method = io_uring, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+pgbench -S run 1: latency average = 22.613 ms tps = 88.446312 (without initial connection time)  pause Max: 279 us, stalled on I/O 17171 ms
+sum(abalance) run 1: Time: 5389.227 ms (00:05.389) pause Max: 488 us
+#### pgdiag.sh 1
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+plan for count(*): Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Index Only Scan using pgbench_accounts_pkey on pgbench_accounts 
+plan for sum(abalance): Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+run 1: tps = 93.013744, io-wq threads now: 0
+  @submit[READ]: 33
+  @to_io_wq: 0
+sum(abalance) run 1: Time: 5428.146 ms (00:05.428), io-wq threads now: 0
+  @submit[READV]: 1132
+  @submit[READ]: 5111
+  @to_io_wq: 2405
+sum(abalance) under syscall count: Time: 5412.592 ms (00:05.413)
+  @calls[17]: 3
+  @calls[426]: 9286
+#### pgsizes.sh
+640 MB|107 MB|128MB
+#### fallback.sh
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kernel.io_uring_disabled=0
+kvring-uring-basic on 127.0.0.1:6403: io_uring
+sysctl 0: PING -> PONG
+== kernel.io_uring_disabled=2
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Operation not permitted (os error 1): kernel.io_uring_disabled, or a seccomp profile that answers EPERM (Docker)); one thread per client instead
+sysctl 2: PING -> PONG
+== rootless Podman, default seccomp profile
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Function not implemented (os error 38): kernel without io_uring, or a seccomp profile that answers ENOSYS (Podman)); one thread per client instead
+podman: PING -> PONG
+Command exited with non-zero status 143
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/c16demo.sh"
+	User time (seconds): 6.19
+	System time (seconds): 13.20
+	Percent of CPU this job got: 9%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:23.31
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 112368
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2293
+	Minor (reclaiming a frame) page faults: 267668
+	Voluntary context switches: 525620
+	Involuntary context switches: 198748
+	Swaps: 0
+	File system inputs: 3347928
+	File system outputs: 650520
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 143
+exit 143
+end 2026-11-28T17:08:25Z
+system peak: 489 MiB used (MemTotal-MemAvailable), 122 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch16-demo2 (~/umv/ch16-demo2.log on umicro)
+start 2026-11-28T17:19:20Z
+oom lines in kernel log before: 0
+#### kvsys.sh
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kvring-threads
+   25118 req/s  p50  37.7 us  p99  64.9 us  p99.9  179.3 us
+@calls[13]: 1
+@calls[204]: 2
+@calls[60]: 2
+@calls[273]: 2
+@calls[435]: 2
+@calls[334]: 2
+@calls[54]: 2
+@calls[3]: 2
+@calls[28]: 2
+@calls[288]: 2
+@calls[186]: 4
+@calls[11]: 5
+@calls[9]: 6
+@calls[131]: 6
+@calls[10]: 6
+@calls[14]: 9
+@calls[44]: 50236
+@calls[45]: 50238
+== kvring-uring-basic
+   22428 req/s  p50  39.7 us  p99  92.9 us  p99.9  803.4 us
+@calls[3]: 2
+@calls[54]: 2
+@calls[426]: 89716
+#### smallio.sh 1
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+filesystems: ext2/ext3 for /var/tmp, tmpfs for /dev/shm
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain              1269974 ns/op   io-wq threads: 0
+  io_uring QD1       1416091 ns/op   io-wq threads: 0
+  io_uring 32/enter   122547 ns/op   io-wq threads: 0
+  pause Max: 7251 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1503 ns/op   io-wq threads: 0
+  io_uring QD1          5797 ns/op   io-wq threads: 1
+  io_uring 32/enter     1198 ns/op   io-wq threads: 1
+  pause Max: 117 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1262 ns/op   io-wq threads: 0
+  io_uring QD1         37497 ns/op   io-wq threads: 1
+  io_uring 32/enter     9854 ns/op   io-wq threads: 1
+  pause Max: 219215 us
+#### punt.sh
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== smallio read /var/tmp/ch16-256m.bin 20000
+read 4096 B x 20000 on /var/tmp/ch16-256m.bin
+  plain                19836 ns/op   io-wq threads: 0
+  io_uring QD1         26017 ns/op   io-wq threads: 0
+  io_uring 32/enter    12130 ns/op   io-wq threads: 0
+@submitted: 40000
+@to_io_wq: 0
+== smallio write /var/tmp/ch16-small.out 20000
+write 64 B x 20000 on /var/tmp/ch16-small.out
+  plain                12299 ns/op   io-wq threads: 0
+  io_uring QD1        175150 ns/op   io-wq threads: 1
+  io_uring 32/enter    13100 ns/op   io-wq threads: 1
+@submitted: 40000
+@to_io_wq: 40000
+== smallio write /dev/shm/ch16-small.out 20000
+write 64 B x 20000 on /dev/shm/ch16-small.out
+  plain                12142 ns/op   io-wq threads: 0
+  io_uring QD1        162471 ns/op   io-wq threads: 1
+  io_uring 32/enter    12551 ns/op   io-wq threads: 2
+@submitted: 40000
+@to_io_wq: 40000
+#### pgwarm.sh 1 io_uring
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+== io_method = io_uring, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+pgbench -S run 1: latency average = 25.683 ms tps = 77.872813 (without initial connection time)  pause Max: 218745 us, stalled on I/O 13257 ms
+sum(abalance) run 1: Time: 10202.818 ms (00:10.203) pause Max: 218984 us
+#### pgdiag.sh 1
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+plan for count(*): Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Index Only Scan using pgbench_accounts_pkey on pgbench_accounts 
+plan for sum(abalance): Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+run 1: tps = 84.103648, io-wq threads now: 0
+  @submit[READ]: 27
+  @to_io_wq: 0
+sum(abalance) run 1: Time: 5911.202 ms (00:05.911), io-wq threads now: 0
+  @submit[READV]: 1587
+  @submit[READ]: 4624
+  @to_io_wq: 2534
+sum(abalance) under syscall count: Time: 5463.604 ms (00:05.464)
+  @calls[17]: 3
+  @calls[426]: 9225
+#### pgsizes.sh
+640 MB|107 MB|128MB
+#### fallback.sh
+# umicro, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kernel.io_uring_disabled=0
+kvring-uring-basic on 127.0.0.1:6403: io_uring
+sysctl 0: PING -> PONG
+== kernel.io_uring_disabled=2
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Operation not permitted (os error 1): kernel.io_uring_disabled, or a seccomp profile that answers EPERM (Docker)); one thread per client instead
+sysctl 2: PING -> PONG
+== rootless Podman, default seccomp profile
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Function not implemented (os error 38): kernel without io_uring, or a seccomp profile that answers ENOSYS (Podman)); one thread per client instead
+podman: PING -> PONG
+#### smoke.sh
+== -t 1
+kvring-final on 127.0.0.1:6405, 1 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 0 replayed, sync: true
+2
+2
+1
+4
+ 
+                                                          
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+SET: 15540.02 requests per second, p50=1.871 msec
+ 
+                                                                    
+                                                                    
+GET: 40322.58 requests per second, p50=0.375 msec
+
+commits 1258 records 20005
+kvring-final on 127.0.0.1:6405, 1 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 20005 replayed, sync: true
+2
+1
+== -t 2
+kvring-final on 127.0.0.1:6405, 2 threads, wait-all: false
+thread 1: log /tmp/ch17-smoke.aof.1, 0 replayed, sync: true
+thread 0: log /tmp/ch17-smoke.aof.0, 0 replayed, sync: true
+2
+CROSSSLOT Keys in request don't hash to the same shard
+
+CROSSSLOT Keys in request don't hash to the same shard
+
+ 
+                                                          
+                                                                    
+                                                                    
+                                                                    
+                                                                    
+SET: 18467.22 requests per second, p50=1.535 msec
+ 
+                                                                    
+                                                                    
+GET: 43478.26 requests per second, p50=0.399 msec
+
+commits 2527 records 20005
+kvring-final on 127.0.0.1:6405, 2 threads, wait-all: false
+thread 0: log /tmp/ch17-smoke.aof.0, 9964 replayed, sync: true
+thread 1: log /tmp/ch17-smoke.aof.1, 10041 replayed, sync: true
+2
+1
+#### perfcpu.sh 1 uring
+== umicro.us-central1-a.c.my-project.internal, 7.0.0-1018-gcp, 2026-11-28T17:32:06Z
+uring run 1: SET rps=6107.62 p50=0.607 p99=220.159
+uring run 1: GET rps=4678.53 p50=0.623 p99=220.415
+uring run 1: server_cpu_us_per_req=113.15 cpu1_busy_us_per_req=18.40 cyclictest_max_us=219703
+uring run 1 perf:
+  busy 69.6%, idle 25.0% of CPU 1's samples
+  user: server code                   18.4% of busy
+  user: malloc/free                    2.5% of busy
+  system call crossing                 8.0% of busy
+  kernel: io_uring                     5.6% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                30.1% of busy
+  kernel: copy to/from user            3.0% of busy
+  kernel: memory alloc                 3.4% of busy
+  kernel: file lookup                  1.2% of busy
+  kernel: LSM (AppArmor)               2.0% of busy
+  kernel: Spectre thunks               0.2% of busy
+  kernel: scheduler, locks, timers    13.0% of busy
+  kernel: other                       12.6% of busy
+  largest kernel functions in "other":
+     0.41%  do_user_addr_fault
+     0.31%  __do_sys_io_uring_enter
+  largest user-space functions (% of all samples):
+     2.94%  syscall
+     1.02%  0x0000000000191339
+     1.90%  <hashbrown::map::HashMap<alloc::vec::Vec<u8>,
+     0.93%  cfree
+     0.82%  _PyEval_EvalFrameDefault
+     0.71%  malloc
+     0.71%  <kvring_uring::Server>::run
+     0.58%  0x00000000001917d1
+     0.32%  <kvcore::Store>::execute
+     0.30%  kvcore::parse
+thread 0: Stats { enters: 408703, cqes: 800100, recvs: 400000, sends: 400000, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_conns: 50 }
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/c16demo.sh; sh ~/umv/c17demo.sh"
+	User time (seconds): 151.30
+	System time (seconds): 410.35
+	Percent of CPU this job got: 50%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 18:36.60
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 133372
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1338
+	Minor (reclaiming a frame) page faults: 363191
+	Voluntary context switches: 1693827
+	Involuntary context switches: 240578
+	Swaps: 0
+	File system inputs: 5529472
+	File system outputs: 8198792
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T17:37:57Z
+system peak: 671 MiB used (MemTotal-MemAvailable), 30 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

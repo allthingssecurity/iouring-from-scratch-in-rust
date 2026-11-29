@@ -1,0 +1,24 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kernel.io_uring_disabled = 0, io_uring_group = -1
+ringuser: uid 1002 gid 1003: io_uring_setup ok
+root:     uid 0 gid 0: io_uring_setup ok
+== kernel.io_uring_disabled = 1, io_uring_group = -1
+ringuser: uid 1002 gid 1003: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+root:     uid 0 gid 0: io_uring_setup ok
+== kernel.io_uring_disabled = 2, io_uring_group = -1
+ringuser: uid 1002 gid 1003: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+root:     uid 0 gid 0: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+== kernel.io_uring_disabled = 1, io_uring_group = 1004 (iouring)
+ringuser, not a member: uid 1002 gid 1003: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+groups of ringuser: ringuser iouring
+ringuser, member:       uid 1002 gid 1003: io_uring_setup ok
+== kernel.io_uring_disabled = 2, io_uring_group = 1004
+groups of ringuser: ringuser iouring
+ringuser, member:       uid 1002 gid 1003: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+== a ring made at 0 survives a switch to 2
+uid 1002 gid 1003: io_uring_setup ok
+(sysctl set to 2)
+new ring: uid 1002 gid 1003: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+after 3 s: NOP on the old ring, result 0
+kernel.io_uring_disabled = 0
+kernel.io_uring_group = -1

@@ -1,0 +1,29 @@
+threads          5000 of 5000 connections answered PONG; holding 12 s
+threads          rss 2308 -> 94524 KiB (18.4 KiB per connection), threads 1 -> 5001, tcp sockets 8 -> 5009, tcp buffers 0.00 KiB and kernel 30.9 KiB per connection
+epoll            5000 of 5000 connections answered PONG; holding 12 s
+epoll            rss 2340 -> 2984 KiB (0.1 KiB per connection), threads 3 -> 3, tcp sockets 10 -> 5010, tcp buffers 0.00 KiB and kernel 2.3 KiB per connection
+uring            5000 of 5000 connections answered PONG; holding 12 s
+uring            rss 3268 -> 12240 KiB (1.8 KiB per connection), threads 3 -> 3, tcp sockets 9 -> 5010, tcp buffers 0.00 KiB and kernel 3.4 KiB per connection
+redis            5000 of 5000 connections answered PONG; holding 12 s
+redis            rss 13448 -> 60940 KiB (9.5 KiB per connection), threads 5 -> 5, tcp sockets 8 -> 5009, tcp buffers 0.00 KiB and kernel 2.9 KiB per connection
+valkey           5000 of 5000 connections answered PONG; holding 12 s
+valkey           rss 13616 -> 61200 KiB (9.5 KiB per connection), threads 5 -> 5, tcp sockets 8 -> 5009, tcp buffers 0.00 KiB and kernel 2.9 KiB per connection
+dragonfly        5000 of 5000 connections answered PONG; holding 12 s
+dragonfly        rss 26656 -> 260432 KiB (46.8 KiB per connection), threads 3 -> 3, tcp sockets 8 -> 5009, tcp buffers 0.00 KiB and kernel 3.3 KiB per connection
+awk: fatal: cannot open file `/proc/133024/status' for reading: No such file or directory
+ls: cannot access '/proc/133024/task': No such file or directory
+Traceback (most recent call last):
+  File "/home/user/holdconns.py", line 12, in <module>
+    s = socket.create_connection((host, port))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 852, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.12/socket.py", line 837, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+awk: fatal: cannot open file `/proc/133024/status' for reading: No such file or directory
+ls: cannot access '/proc/133024/task': No such file or directory
+./mem.sh: 28: kill: No such process
+
+dragonfly-epoll  
+dragonfly-epoll  rss 0 -> 7 KiB (0.0 KiB per connection), threads 7 -> 181, tcp sockets 181 -> 114136, tcp buffers -91.49 KiB and kernel 0.0 KiB per connection

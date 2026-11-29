@@ -1,0 +1,57 @@
+#!/usr/bin/env bpftrace
+/*
+ * uringtl.bt: one line per CQE, with the life of the SQE behind it: when it
+ * was submitted, by whom, on which CPU, which way it went through the kernel
+ * and how long it took. uringtl (the Rust formatter) turns the lines into a
+ * timeline and a summary. Usage: uringtl.bt PID SECONDS  (PID 0: everyone)
+ * Event line: E submit_ns latency_ns submit_tid submit_cpu done_cpu
+ *             opcode user_data result cflags path done_comm
+ * path bits: 1 io-wq, 2 poll armed, 4 woken by poll, 8 inline, 16 linked
+ */
+BEGIN { @t_start = nsecs; printf("tracing io_uring, pid filter %d\n", $1); }
+interval:s:1 { @secs++; if (@secs >= $2) { exit(); } }
+
+// Inline completions are posted before io_submit_sqes() returns, by the
+// thread that submitted: mark the window.
+kprobe:io_submit_sqes { @insub[tid] = 1; }
+kretprobe:io_submit_sqes { delete(@insub[tid]); }
+
+tracepoint:io_uring:io_uring_submit_req /$1 == 0 || pid == $1/
+{
+  @t0[args.req] = nsecs;
+  @tid0[args.req] = tid;
+  @cpu0[args.req] = cpu;
+  @op[args.req] = args.opcode;
+  @path[args.req] = 0;
+  @names[args.opcode] = str(args.op_str);
+  @sub_cpu[cpu] = count();
+}
+tracepoint:io_uring:io_uring_queue_async_work /@t0[args.req]/
+{ @path[args.req] = @path[args.req] | 1; }
+tracepoint:io_uring:io_uring_poll_arm /@t0[args.req]/
+{ @path[args.req] = @path[args.req] | 2; }
+tracepoint:io_uring:io_uring_task_add /@t0[args.req]/
+{ @path[args.req] = @path[args.req] | 4; }
+tracepoint:io_uring:io_uring_link /@t0[args.req]/
+{ @path[args.req] = @path[args.req] | 16; }
+
+tracepoint:io_uring:io_uring_complete /@t0[args.req]/
+{
+  $r = args.req;
+  $p = @path[$r];
+  if (@insub[tid] && @tid0[$r] == tid && ($p & 7) == 0) { $p = $p | 8; }
+  printf("E %llu %llu %d %d %d %d 0x%llx %d %u %d %s\n",
+    @t0[$r] - @t_start, nsecs - @t0[$r], @tid0[$r], @cpu0[$r], cpu,
+    @op[$r], args.user_data, args.res, args.cflags, $p, comm);
+  @done_cpu[cpu] = count();
+  // IORING_CQE_F_MORE (2): a multishot request stays armed; keep it.
+  if ((args.cflags & 2) == 0) {
+    delete(@t0[$r]); delete(@tid0[$r]); delete(@cpu0[$r]);
+    delete(@op[$r]); delete(@path[$r]);
+  }
+}
+
+END {
+  clear(@t0); clear(@tid0); clear(@cpu0); clear(@op); clear(@path);
+  clear(@insub); delete(@t_start); delete(@secs);
+}

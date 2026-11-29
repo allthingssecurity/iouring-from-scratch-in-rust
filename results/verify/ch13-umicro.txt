@@ -1,0 +1,451 @@
+# Chapter 13 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+#
+# Summary
+#   build.sh (ringprobe kvsuper shardhop ringtee sockcmd, kvring-threads):
+#     10.3 s wall, max RSS 160,628 KB, system peak 345 MiB, no OOM.
+#   run.sh's steps run one by one (c13demo.sh), with hop-bench.sh cut to
+#     one run of 20,000 round trips per mode: 47 s in all, system peak
+#     377 MiB, no OOM.
+#   ringprobe: last_op 64, ops_len 65, 65 of 65 opcodes supported, as in
+#     the chapter. sockcmd: 1000/1000 bytes waiting, SO_RCVBUF 131072
+#     (result 4), ports match, as in the chapter.
+#   super-demo.sh: restart after kill -9 (restarts 1), stop answered,
+#     "all workers gone"; kvsuper made 13 io_uring_enter calls (chapter: 13).
+#   stop-check.sh 6: 6 of 6 runs answered stop.
+#   deadline-demo.sh: SIGKILL after the deadline, "stopped after 2.0 s".
+#   tee-demo.sh: both copies match; PIPE 2, TEE 1024, SPLICE 3072, SPLICE
+#     to io-wq 1024; 1026 io_uring_enter vs tee's 16384 write + 8196 read:
+#     all the chapter's counts.
+#   hopwhere.sh: same SQE and io-wq counts per mode (cpuidle driver none);
+#     eventfd-blocking sends every WRITE to io-wq (40001).
+#   defer-hang.sh: three round trips, then the hang the chapter traces
+#     (WRITE to io-wq, task_work on the iou-wrk thread), ended by timeout.
+#   hop-bench.sh 20000 1 (demo, 1 run): same order as the chapter: plain
+#     futex syscall fastest when both sleep (13,704 ns), ring paths 21,331
+#     to 24,309 ns except one futex plain run at 44,236, msgring-spin 1,931;
+#     eventfd-blocking 173,336 ns.
+# Verdict: PASS
+#
+################ ch13-build (~/umv/ch13-build.log on umicro)
+start 2026-11-28T16:21:25Z
+oom lines in kernel log before: 0
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch13-beyond && ./build.sh"
+	User time (seconds): 2.64
+	System time (seconds): 0.80
+	Percent of CPU this job got: 33%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.27
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 160628
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1021
+	Minor (reclaiming a frame) page faults: 97552
+	Voluntary context switches: 2159
+	Involuntary context switches: 200
+	Swaps: 0
+	File system inputs: 548360
+	File system outputs: 6032
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T16:21:36Z
+system peak: 345 MiB used (MemTotal-MemAvailable), 82 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch13-demo (~/umv/ch13-demo.log on umicro)
+start 2026-11-28T16:22:51Z
+oom lines in kernel log before: 0
+#### ringprobe
+kernel 7.0.0-1018-gcp: last_op 64, ops_len 65
+ op  IORING_OP_         since  here
+  0  NOP                5.1    yes
+  1  READV              5.1    yes
+  2  WRITEV             5.1    yes
+  3  FSYNC              5.1    yes
+  4  READ_FIXED         5.1    yes
+  5  WRITE_FIXED        5.1    yes
+  6  POLL_ADD           5.1    yes
+  7  POLL_REMOVE        5.1    yes
+  8  SYNC_FILE_RANGE    5.2    yes
+  9  SENDMSG            5.3    yes
+ 10  RECVMSG            5.3    yes
+ 11  TIMEOUT            5.4    yes
+ 12  TIMEOUT_REMOVE     5.5    yes
+ 13  ACCEPT             5.5    yes
+ 14  ASYNC_CANCEL       5.5    yes
+ 15  LINK_TIMEOUT       5.5    yes
+ 16  CONNECT            5.5    yes
+ 17  FALLOCATE          5.6    yes
+ 18  OPENAT             5.6    yes
+ 19  CLOSE              5.6    yes
+ 20  FILES_UPDATE       5.6    yes
+ 21  STATX              5.6    yes
+ 22  READ               5.6    yes
+ 23  WRITE              5.6    yes
+ 24  FADVISE            5.6    yes
+ 25  MADVISE            5.6    yes
+ 26  SEND               5.6    yes
+ 27  RECV               5.6    yes
+ 28  OPENAT2            5.6    yes
+ 29  EPOLL_CTL          5.6    yes
+ 30  SPLICE             5.7    yes
+ 31  PROVIDE_BUFFERS    5.7    yes
+ 32  REMOVE_BUFFERS     5.7    yes
+ 33  TEE                5.8    yes
+ 34  SHUTDOWN           5.11   yes
+ 35  RENAMEAT           5.11   yes
+ 36  UNLINKAT           5.11   yes
+ 37  MKDIRAT            5.15   yes
+ 38  SYMLINKAT          5.15   yes
+ 39  LINKAT             5.15   yes
+ 40  MSG_RING           5.18   yes
+ 41  FSETXATTR          5.19   yes
+ 42  SETXATTR           5.19   yes
+ 43  FGETXATTR          5.19   yes
+ 44  GETXATTR           5.19   yes
+ 45  SOCKET             5.19   yes
+ 46  URING_CMD          5.19   yes
+ 47  SEND_ZC            6.0    yes
+ 48  SENDMSG_ZC         6.1    yes
+ 49  READ_MULTISHOT     6.7    yes
+ 50  WAITID             6.7    yes
+ 51  FUTEX_WAIT         6.7    yes
+ 52  FUTEX_WAKE         6.7    yes
+ 53  FUTEX_WAITV        6.7    yes
+ 54  FIXED_FD_INSTALL   6.8    yes
+ 55  FTRUNCATE          6.9    yes
+ 56  BIND               6.11   yes
+ 57  LISTEN             6.11   yes
+ 58  RECV_ZC            6.15   yes
+ 59  EPOLL_WAIT         6.15   yes
+ 60  READV_FIXED        6.15   yes
+ 61  WRITEV_FIXED       6.15   yes
+ 62  PIPE               6.16   yes
+ 63  NOP128             6.19   yes
+ 64  URING_CMD128       6.19   yes
+65 of 65 opcodes supported
+#### sockcmd
+bytes waiting to be read:  uring_cmd    1000, ioctl    1000
+bytes not yet acked:       uring_cmd       0
+SO_RCVBUF:                 uring_cmd  131072, syscall  131072 (result 4)
+client's own port          uring_cmd   50100, std   50100 (result 0)
+client's peer port         uring_cmd   42477, std   42477 (result 0)
+#### super-demo.sh
+worker 0 started: pid 61591 on 127.0.0.1:6401
+worker 1 started: pid 61592 on 127.0.0.1:6402
+kvsuper: control port 7100
+kvring-threads listening on kvring-threads listening on 127.0.0.1:6401127.0.0.1:6402
+
+$ redis-cli -p 6401 PING
+PONG
+$ echo status | socat - TCP:127.0.0.1:7100
+worker 0 pid 61591 127.0.0.1:6401 up, restarts 0
+worker 1 pid 61592 127.0.0.1:6402 up, restarts 0
+$ kill -9 61591
+worker 0 (pid 61591) was killed by signal 9
+worker 0 started: pid 61601 on 127.0.0.1:6401
+kvring-threads listening on 127.0.0.1:6401
+$ echo status | socat - TCP:127.0.0.1:7100
+worker 0 pid 61601 127.0.0.1:6401 up, restarts 1
+worker 1 pid 61592 127.0.0.1:6402 up, restarts 0
+$ redis-cli -p 6401 PING
+PONG
+$ echo stop | socat - TCP:127.0.0.1:7100
+worker 0 (pid 61601) was killed by signal 15
+worker 1 (pid 61592) was killed by signal 15
+stopping
+all workers gone, kvsuper exits
+== strace -c, kvsuper only
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 79.73    0.004063         312        13           io_uring_enter
+  4.45    0.000227          75         3           clone3
+  2.02    0.000103          20         5           mprotect
+  1.86    0.000095           5        18           mmap
+  1.65    0.000084          14         6           munmap
+  1.61    0.000082          10         8           write
+  1.45    0.000074          14         5           read
+  1.14    0.000058          58         1           io_uring_setup
+  0.98    0.000050          12         4           openat
+  0.77    0.000039           7         5           rt_sigaction
+  0.73    0.000037           6         6           rt_sigprocmask
+  0.57    0.000029           9         3           brk
+  0.45    0.000023           4         5           close
+  0.37    0.000019           9         2           sigaltstack
+  0.33    0.000017           8         2           prlimit64
+  0.29    0.000015           7         2           kill
+  0.26    0.000013           3         4           fstat
+  0.22    0.000011          11         1           poll
+#### stop-check.sh 6
+6 of 6 runs answered stop
+#### deadline-demo.sh
+worker 0 started: pid 61861 on 127.0.0.1:6501
+kvsuper: control port 7101
+stubborn worker for 127.0.0.1:6501: ignoring SIGTERM
+$ echo stop | socat - TCP:127.0.0.1:7101
+stopping
+deadline passed: SIGKILL to the rest
+worker 0 (pid 61861) was killed by signal 9
+all workers gone, kvsuper exits
+stopped after 2.0 s
+#### tee-demo.sh
+67108864 bytes to two files in 1024 linked chains of 4 SQEs
+both copies match
+== where ringtee's SQEs ran
+@submitted[PIPE]: 2
+@submitted[TEE]: 1024
+@submitted[SPLICE]: 3072
+@to_io_wq[SPLICE]: 1024
+== system calls: ringtee
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 90.41    0.166147         161      1026           io_uring_enter
+  6.45    0.011851        1693         7           openat
+  2.40    0.004417         552         8           close
+  0.24    0.000437         437         1           execve
+== system calls: cat SRC | tee OUT1 > OUT2 (tee's side)
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 73.34    0.238863          14     16384           write
+ 23.07    0.075124           9      8196           read
+  1.61    0.005257         169        31        12 openat
+  1.52    0.004948         224        22           close
+#### hopwhere.sh
+cpuidle driver: none
+== shardhop msgring 20000
+msgring          plain 20000 round trips,  23403 ns each (1000 keys, sum 180490500)
+@submitted[MSG_RING]: 40001
+@syscalls[158]: 1
+@syscalls[21]: 1
+@syscalls[60]: 1
+@syscalls[7]: 1
+@syscalls[218]: 1
+@syscalls[231]: 1
+@syscalls[1]: 1
+@syscalls[28]: 1
+@syscalls[435]: 1
+@syscalls[290]: 2
+@syscalls[318]: 2
+@syscalls[273]: 2
+@syscalls[334]: 2
+@syscalls[204]: 2
+@syscalls[425]: 2
+@syscalls[17]: 2
+@syscalls[203]: 2
+@syscalls[302]: 2
+@syscalls[12]: 3
+@syscalls[186]: 3
+@syscalls[202]: 3
+@syscalls[5]: 4
+@syscalls[257]: 4
+@syscalls[131]: 5
+@syscalls[0]: 5
+@syscalls[14]: 5
+@syscalls[13]: 6
+@syscalls[3]: 6
+@syscalls[11]: 8
+@syscalls[10]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+== shardhop futex 20000
+futex            plain 20000 round trips,  24951 ns each (1000 keys, sum 180490500)
+@submitted[FUTEX_WAIT]: 40001
+@submitted[FUTEX_WAKE]: 40001
+@syscalls[60]: 1
+@syscalls[218]: 1
+@syscalls[158]: 1
+@syscalls[21]: 1
+@syscalls[7]: 1
+@syscalls[231]: 1
+@syscalls[1]: 1
+@syscalls[435]: 1
+@syscalls[28]: 1
+@syscalls[318]: 2
+@syscalls[290]: 2
+@syscalls[334]: 2
+@syscalls[425]: 2
+@syscalls[273]: 2
+@syscalls[204]: 2
+@syscalls[203]: 2
+@syscalls[302]: 2
+@syscalls[17]: 2
+@syscalls[202]: 3
+@syscalls[12]: 3
+@syscalls[186]: 3
+@syscalls[5]: 4
+@syscalls[257]: 4
+@syscalls[0]: 5
+@syscalls[131]: 5
+@syscalls[14]: 5
+@syscalls[3]: 6
+@syscalls[13]: 6
+@syscalls[10]: 8
+@syscalls[11]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+== shardhop eventfd 20000
+eventfd          plain 20000 round trips,  26702 ns each (1000 keys, sum 180490500)
+@poll_armed[READ]: 39983
+@submitted[READ]: 40001
+@submitted[WRITE]: 40001
+@syscalls[435]: 1
+@syscalls[231]: 1
+@syscalls[60]: 1
+@syscalls[28]: 1
+@syscalls[158]: 1
+@syscalls[21]: 1
+@syscalls[1]: 1
+@syscalls[7]: 1
+@syscalls[218]: 1
+@syscalls[302]: 2
+@syscalls[425]: 2
+@syscalls[204]: 2
+@syscalls[273]: 2
+@syscalls[203]: 2
+@syscalls[17]: 2
+@syscalls[334]: 2
+@syscalls[318]: 2
+@syscalls[290]: 2
+@syscalls[202]: 3
+@syscalls[12]: 3
+@syscalls[186]: 3
+@syscalls[257]: 4
+@syscalls[5]: 4
+@syscalls[131]: 5
+@syscalls[14]: 5
+@syscalls[0]: 5
+@syscalls[13]: 6
+@syscalls[3]: 6
+@syscalls[10]: 8
+@syscalls[11]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+== shardhop eventfd-blocking 20000
+eventfd-blocking plain 20000 round trips, 178562 ns each (1000 keys, sum 180490500)
+@poll_armed[READ]: 40001
+@submitted[WRITE]: 40001
+@submitted[READ]: 40001
+@syscalls[218]: 1
+@syscalls[28]: 1
+@syscalls[60]: 1
+@syscalls[158]: 1
+@syscalls[1]: 1
+@syscalls[21]: 1
+@syscalls[231]: 1
+@syscalls[435]: 1
+@syscalls[7]: 1
+@syscalls[273]: 2
+@syscalls[203]: 2
+@syscalls[204]: 2
+@syscalls[334]: 2
+@syscalls[425]: 2
+@syscalls[318]: 2
+@syscalls[302]: 2
+@syscalls[17]: 2
+@syscalls[290]: 2
+@syscalls[186]: 3
+@syscalls[12]: 3
+@syscalls[202]: 4
+@syscalls[5]: 4
+@syscalls[257]: 4
+@syscalls[0]: 5
+@syscalls[131]: 5
+@syscalls[14]: 5
+@syscalls[3]: 6
+@syscalls[13]: 6
+@syscalls[11]: 8
+@syscalls[10]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+@to_io_wq[WRITE]: 40001
+#### defer-hang.sh
+shardhop       62021 submit      READ
+shardhop       62020 submit      WRITE
+shardhop       62021 poll armed  READ
+shardhop       62020 submit      READ
+shardhop       62020 poll armed  READ
+shardhop       62020 to io-wq    WRITE
+iou-wrk-62020  62022 task_work   READ
+shardhop       62021 complete    res 8
+shardhop       62021 submit      WRITE
+shardhop       62021 submit      READ
+shardhop       62021 poll armed  READ
+shardhop       62021 to io-wq    WRITE
+iou-wrk-62021  62023 task_work   READ
+shardhop       62020 complete    res 8
+shardhop       62020 submit      WRITE
+shardhop       62020 submit      READ
+shardhop       62020 poll armed  READ
+shardhop       62020 to io-wq    WRITE
+iou-wrk-62020  62022 task_work   READ
+shardhop       62021 complete    res 8
+shardhop       62021 submit      WRITE
+shardhop       62021 submit      READ
+shardhop       62021 poll armed  READ
+shardhop       62021 to io-wq    WRITE
+iou-wrk-62021  62023 task_work   READ
+shardhop       62020 complete    res 8
+shardhop       62020 submit      WRITE
+shardhop       62020 submit      READ
+shardhop       62020 poll armed  READ
+shardhop       62020 to io-wq    WRITE
+iou-wrk-62020  62022 task_work   READ
+shardhop       62021 complete    res 8
+shardhop       62021 submit      WRITE
+shardhop       62021 submit      READ
+shardhop       62021 poll armed  READ
+shardhop       62021 to io-wq    WRITE
+iou-wrk-62021  62023 task_work   READ
+shardhop       62020 complete    res 8
+shardhop       62020 submit      WRITE
+kworker/u8:1   52771 task_work   READ
+kworker/1:0    57340 complete    res -14
+kworker/0:3    60725 complete    res -125
+
+
+#### hop-bench.sh 20000 1
+futex-sys     plain ns per round trip: 13704   (cyclictest max 178 us)
+msgring       plain ns per round trip: 21331   (cyclictest max 82 us)
+msgring       defer ns per round trip: 22555   (cyclictest max 149 us)
+futex         plain ns per round trip: 44236   (cyclictest max 183 us)
+futex         defer ns per round trip: 21985   (cyclictest max 124 us)
+eventfd       plain ns per round trip: 24309   (cyclictest max 119 us)
+msgring-spin  plain ns per round trip: 1931   (cyclictest max 105 us)
+== eventfd without EFD_NONBLOCK, 10,000 round trips
+eventfd-blocking plain 10000 round trips, 173336 ns each (1000 keys, sum 40495500)
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/c13demo.sh"
+	User time (seconds): 2.64
+	System time (seconds): 12.35
+	Percent of CPU this job got: 31%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:47.11
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 113840
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 439
+	Minor (reclaiming a frame) page faults: 157696
+	Voluntary context switches: 659752
+	Involuntary context switches: 60535
+	Swaps: 0
+	File system inputs: 547208
+	File system outputs: 1179832
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T16:23:39Z
+system peak: 377 MiB used (MemTotal-MemAvailable), 82 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

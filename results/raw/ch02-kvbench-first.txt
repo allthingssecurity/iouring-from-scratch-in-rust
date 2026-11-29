@@ -1,0 +1,37 @@
+# first attempt of kvbench.sh (P1 only, before pause.sh fix: pause values shifted by one run; first run of each server empty). uring1, 2026-11-28
+# name run: SET rps p50_ms GET rps p50_ms, pause = cyclictest max
+kvring-threads run 1: SET 35925.99 0.695 GET 36764.71 0.695 pause us
+kvring-threads run 2: SET 36330.61 0.703 GET 36529.68 0.703 pause Max: 3088 us
+kvring-threads run 3: SET 36225.32 0.703 GET 36886.76 0.695 pause Max: 257 us
+redis run 1: SET 40983.61 0.623 GET 40395.88 0.623 pause us
+redis run 2: SET 41093.07 0.615 GET 40642.14 0.623 pause Max: 1325 us
+redis run 3: SET 40908.16 0.631 GET 40733.20 0.631 pause Max: 583 us
+valkey run 1: SET 40816.32 0.623 GET 40494.03 0.623 pause us
+valkey run 2: SET 40916.53 0.615 GET 39801.00 0.631 pause Max: 377 us
+valkey run 3: SET 39115.98 0.631 GET 39100.69 0.639 pause Max: 1038 us
+WARNING: Could not fetch server CONFIG
+dragonfly run 1: SET 37237.02 0.655 GET 38424.59 0.647 pause us
+WARNING: Could not fetch server CONFIG
+dragonfly run 2: SET 36396.73 0.663 GET 37313.43 0.655 pause Max: 885 us
+WARNING: Could not fetch server CONFIG
+dragonfly run 3: SET 40355.12 0.631 GET 39254.17 0.631 pause Max: 1629 us
+
+# second attempt (fixed pause.sh, P1 only)
+# name run: SET rps p50_ms GET rps p50_ms, pause = cyclictest max
+kvring-threads run 1: SET 34977.27 0.711 GET 35682.43 0.711 pause Max: 406 us
+kvring-threads run 2: SET 35454.71 0.711 GET 36483.04 0.703 pause Max: 3411 us
+kvring-threads run 3: SET 35868.00 0.711 GET 36146.76 0.711 pause Max: 1571 us
+./kvbench.sh: 23: kill: No such process
+
+redis run 1: SET 41042.48 0.623 GET 40642.14 0.623 pause Max: 235 us
+redis run 2: SET 40733.20 0.623 GET 40650.41 0.623 pause Max: 182 us
+redis run 3: SET 40128.41 0.631 GET 40758.10 0.631 pause Max: 1226 us
+valkey run 1: SET 40724.91 0.623 GET 40824.66 0.623 pause Max: 1638 us
+valkey run 2: SET 41476.57 0.615 GET 41059.33 0.623 pause Max: 157 us
+valkey run 3: SET 41365.05 0.615 GET 41305.25 0.615 pause Max: 190 us
+WARNING: Could not fetch server CONFIG
+dragonfly run 1: SET 42158.52 0.615 GET 41919.93 0.615 pause Max: 683 us
+WARNING: Could not fetch server CONFIG
+dragonfly run 2: SET 41536.86 0.631 GET 41416.44 0.623 pause Max: 186 us
+WARNING: Could not fetch server CONFIG
+dragonfly run 3: SET 41972.72 0.623 GET 41519.62 0.623 pause Max: 343 us

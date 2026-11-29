@@ -1,0 +1,23 @@
+# ch13-beyond: tee-demo.sh
+# on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+67108864 bytes to two files in 1024 linked chains of 4 SQEs
+both copies match
+== where ringtee's SQEs ran
+@submitted[PIPE]: 2
+@submitted[TEE]: 1024
+@submitted[SPLICE]: 3072
+@to_io_wq[SPLICE]: 1024
+== system calls: ringtee
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 87.65    0.149030         145      1026           io_uring_enter
+  6.01    0.010215        1276         8           close
+  5.56    0.009455        1350         7           openat
+  0.21    0.000355         355         1           execve
+== system calls: cat SRC | tee OUT1 > OUT2 (tee's side)
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 81.75    0.527826          32     16384           write
+ 13.82    0.089261          10      8196           read
+  3.41    0.021989         999        22           close
+  0.85    0.005462         176        31        12 openat

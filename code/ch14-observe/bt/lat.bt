@@ -1,0 +1,9 @@
+// Submit-to-CQE latency per opcode, in microseconds.
+tracepoint:io_uring:io_uring_submit_req
+{ @t[args.req] = nsecs; @op[args.req] = str(args.op_str); }
+tracepoint:io_uring:io_uring_complete /@t[args.req]/
+{
+  @us[@op[args.req]] = hist((nsecs - @t[args.req]) / 1000);
+  delete(@t[args.req]); delete(@op[args.req]);
+}
+END { clear(@t); clear(@op); }

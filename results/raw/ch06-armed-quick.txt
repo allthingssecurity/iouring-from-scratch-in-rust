@@ -1,0 +1,9 @@
+# First quick try of the armed workload on uring2 (e2-standard-2, kernel 7.0.0-1018-gcp), 2026-11-28: one run each,
+# 200,000 ops at batch 32 and 40,000 at batch 1, no cyclictest. NOT confirmed by run.sh (see ch06-run.txt).
+# $ for s in ring defer sqpoll; do taskset -c 1 $O armed $s 32 200000; taskset -c 1 $O armed $s 1 40000; done
+armed ring    batch 32:  1718.9 ns/op wall,  1718.7 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+armed ring    batch  1:  5318.1 ns/op wall,  5314.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+armed defer   batch 32:  1709.6 ns/op wall,  1708.5 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+armed defer   batch  1:  3017.3 ns/op wall,  3016.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+armed sqpoll  batch 32:  2324.5 ns/op wall,  4649.9 ns/op CPU (SQPOLL thread 2350.8), 0.000 enters/op
+armed sqpoll  batch  1:  2480.5 ns/op wall,  4954.9 ns/op CPU (SQPOLL thread 2500.0), 0.000 enters/op

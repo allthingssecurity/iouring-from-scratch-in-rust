@@ -1,0 +1,515 @@
+# Chapter 2 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt: flock on ~/.vm.lock, /usr/bin/time -v,
+# 1 s /proc/meminfo sampler, OOM lines counted in journalctl -k.
+#
+# Summary
+#   setup-vm.sh straight after free-vm.sh: works, 6 min 14 s wall.
+#   db/install.sh: works on 1 GB, 4 min 48 s wall, system peak 516 MiB used,
+#     63 MiB swap, no OOM. PostgreSQL 18.7, MariaDB 10.11.14, Redis 7.0.15,
+#     Valkey 7.2.14, Dragonfly v2.1; PostgreSQL and MariaDB link liburing.
+#   kvring/build.sh (kvcore tests + kvring-threads): 11.9 s, max RSS
+#     148,476 KB, system peak 552 MiB, no OOM. Tests pass.
+#   checks.sh: e2-micro, 2 vCPUs, 953 MB, same versions as the book.
+#   fdinfo.sh, as shipped: FAILED for Dragonfly. With PostgreSQL and
+#     MariaDB running, Dragonfly found 513.50MiB available, set maxmemory to
+#     410.80MiB and exited: "There are 2 threads, so 512.00MiB are required.
+#     Exiting...". The script then printed /proc//fdinfo/ errors and
+#     "kill: Illegal number". Ring count was 853 (no Dragonfly).
+#     Tested remedy (dftest): --maxmemory=512mb lets it start with 2 threads
+#     next to PostgreSQL and MariaDB (2 rings, RSS 24 MB, SET/GET work).
+#     FIX: code/ch02-lab/fdinfo.sh adds --maxmemory=512mb (with a comment).
+#     Rerun: 855 rings, exactly the book's count; MariaDB 1, each PostgreSQL
+#     process 142, Dragonfly 2; "InnoDB: Using io_uring"; Dragonfly's ring
+#     SqMask 0x3ff (1,024 entries) with two op=6 (POLL_ADD) in PollList, as
+#     in the book.
+#   kvring smoke.sh: SET/GET/INCR/DBSIZE replies OK world 1 2 2 as in the
+#     book; short redis-benchmark runs about 38,000 rps (kvring) and 43,000
+#     (Redis), comparable to the e2-standard-2.
+#   kvbench.sh 1 (one run each, not a measurement; checks every server
+#     starts on 1 GB): all four start and answer. kvring-threads and Redis
+#     ran at e2-standard-2 rates (worst pause 161-781 us). From Valkey on the
+#     CPU burst allowance was used up: every later run showed a worst pause
+#     of 219-220 ms and rates collapsed (Valkey -P 1 SET 5,100 rps, Dragonfly
+#     -P 1 SET 5,128 rps). This is the throttling section 2.4 describes.
+#   pgbench.sh 1: pgbench -i -s 10 in 15.20 s; one 30 s run 183 tps,
+#     worst pause 219 ms (throttled; the book's e2-standard-2: 1,284-1,412).
+#     No OOM anywhere; system peak 590 MiB used, 36 MiB swap.
+#   TEXT EDITS in ch02-lab.md: one sentence in 2.8 (Dragonfly needs 256 MiB
+#     per thread; the script gives it --maxmemory=512mb) and two sentences
+#     in 2.4 (what kvbench.sh 1 and pgbench did on this e2-micro).
+# Verdict: FIXED (fdinfo.sh); everything else PASS.
+#
+################ ch02-install (~/umv/ch02-install.log on umicro)
+start 2026-11-28T13:34:03Z
+oom lines in kernel log before: 0
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+mariadbd  Ver 10.11.14-MariaDB-0ubuntu0.24.04.1 for debian-linux-gnu on x86_64 (Ubuntu 24.04)
+Redis server v=7.0.15
+Server v=7.2.14 sha=00000000:0
+dragonfly v2.1-1bfc6b18e0e48a9a98c730c25c6c8e788eaf2d85
+liburing.so.2
+liburing.so.2
+liburing.so.2
+liburing.so.2
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/code/db/install.sh"
+	User time (seconds): 107.40
+	System time (seconds): 53.09
+	Percent of CPU this job got: 55%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:48.23
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 178716
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1030
+	Minor (reclaiming a frame) page faults: 1057366
+	Voluntary context switches: 58923
+	Involuntary context switches: 8805
+	Swaps: 0
+	File system inputs: 1161384
+	File system outputs: 1554120
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:38:52Z
+system peak: 516 MiB used (MemTotal-MemAvailable), 63 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch02-build (~/umv/ch02-build.log on umicro)
+start 2026-11-28T13:41:20Z
+oom lines in kernel log before: 0
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+-rwxrwxr-x 2 user user 540392 Nov 28 13:41 ../target/release/kvring-threads
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/kvring && ./build.sh"
+	User time (seconds): 3.09
+	System time (seconds): 1.47
+	Percent of CPU this job got: 38%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:11.91
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 148476
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1362
+	Minor (reclaiming a frame) page faults: 65340
+	Voluntary context switches: 2188
+	Involuntary context switches: 188
+	Swaps: 0
+	File system inputs: 644560
+	File system outputs: 4336
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:41:32Z
+system peak: 552 MiB used (MemTotal-MemAvailable), 39 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch02-demos (~/umv/ch02-demos.log on umicro)
+start 2026-11-28T13:42:25Z
+oom lines in kernel log before: 0
+#### checks.sh
+machine: e2-micro, 2 vCPUs, 953 MB
+kernel:  7.0.0-1018-gcp
+rustc 1.100.1 (20ddd0171 2026-11-25)
+liburing-dev 2.5-1build1
+fio-3.36
+strace -- version 6.8
+bpftrace v0.20.2
+perf version 7.0.14
+cyclictest 2.5-1
+kernel.io_uring_disabled = 0
+kernel.io_uring_group = -1
+#### fdinfo.sh
+== the quick look
+$ sudo ls -l /proc/*/fd | grep -c io_uring
+853
+== io_uring instances per process
+11632  /usr/sbin/mariadbd            1 rings
+11639  /usr/lib/postgresql/18/bin  142 rings
+11640  postgres: 18/main: checkpo  142 rings
+11641  postgres: 18/main: backgro  142 rings
+11643  postgres: 18/main: walwrit  142 rings
+11644  postgres: 18/main: autovac  142 rings
+11645  postgres: 18/main: logical  142 rings
+== PostgreSQL postmaster (first of its rings): /proc/11639/fdinfo/4
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	43371
+SqMask:	0x3f
+SqHead:	21
+SqTail:	21
+CachedSqHead:	21
+CqMask:	0x7f
+CqHead:	21
+CqTail:	21
+CachedCqTail:	21
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+backend 12359: rings whose SqTail moved (fd old new):
+7 0 208
+== that ring, /proc/11639/fdinfo/7
+SqMask:	0x3f
+SqHead:	208
+SqTail:	208
+CqMask:	0x7f
+CqHead:	208
+CqTail:	208
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+CqOverflowList:
+== MariaDB: /proc/11632/fdinfo/9
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	43536
+SqMask:	0x7ff
+SqHead:	17
+SqTail:	17
+CachedSqHead:	17
+CqMask:	0xfff
+CqHead:	17
+CqTail:	17
+CachedCqTail:	17
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+MariaDB says: InnoDB: Using io_uring
+== Dragonfly: /proc//fdinfo/
+cat: /proc//fdinfo/: No such file or directory
+ls: cannot access '/proc//task': No such file or directory
+Dragonfly threads: 0
+Running 2 io threads
+./fdinfo.sh: 55: kill: Illegal number: 
+#### smoke.sh
+OK
+world
+1
+2
+2
+== redis-benchmark port 6390 (50 clients, 100000 requests)
+SET: 38343.56 requests per second, p50=0.671 msec
+GET: 38008.36 requests per second, p50=0.671 msec
+== redis-benchmark port 6379 (50 clients, 100000 requests)
+SET: 43271.31 requests per second, p50=0.591 msec
+GET: 42936.88 requests per second, p50=0.599 msec
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch02-lab; echo \#\#\#\# checks.sh; ./checks.sh; echo \#\#\#\# fdinfo.sh; ./fdinfo.sh; echo \#\#\#\# smoke.sh; ../kvring/smoke.sh"
+	User time (seconds): 5.29
+	System time (seconds): 13.92
+	Percent of CPU this job got: 57%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:33.45
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 69972
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 863
+	Minor (reclaiming a frame) page faults: 309410
+	Voluntary context switches: 206178
+	Involuntary context switches: 22460
+	Swaps: 0
+	File system inputs: 503712
+	File system outputs: 56
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:42:59Z
+system peak: 475 MiB used (MemTotal-MemAvailable), 39 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch02-dftest (~/umv/ch02-dftest.log on umicro)
+start 2026-11-28T13:44:02Z
+oom lines in kernel log before: 0
+               total        used        free      shared  buff/cache   available
+Mem:             953         419          99          16         573         534
+Swap:           2047          36        2011
+== dragonfly --proactor_threads 2 
+in.cc:1196] maxmemory has not been specified. Deciding myself....
+in.cc:1205] Found 529.96MiB available memory. Setting maxmemory to 423.97MiB
+r_pool.cc:187] Running 2 io threads
+in.cc:342] There are 2 threads, so 512.00MiB are required. Exiting...
+not running
+== dragonfly --proactor_threads 2 --maxmemory=512mb
+r_pool.cc:187] Running 2 io threads
+r_interface.cc:102] sock[7] AcceptServer - listening on :::6381
+running, pid 13741, rings: 2, RSS 24052 KB
+OK
+b
+SET: 26178.01 requests per second, p50=0.223 msec
+GET: 27027.03 requests per second, p50=0.223 msec
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/dftest.sh"
+	User time (seconds): 1.02
+	System time (seconds): 1.52
+	Percent of CPU this job got: 19%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:13.31
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 29052
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 69
+	Minor (reclaiming a frame) page faults: 7325
+	Voluntary context switches: 26562
+	Involuntary context switches: 13259
+	Swaps: 0
+	File system inputs: 12360
+	File system outputs: 24
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:44:15Z
+system peak: 456 MiB used (MemTotal-MemAvailable), 36 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch02-fdinfo (~/umv/ch02-fdinfo.log on umicro)
+start 2026-11-28T13:45:38Z
+oom lines in kernel log before: 0
+NOTICE:  relation "fdscan" already exists, skipping
+== the quick look
+$ sudo ls -l /proc/*/fd | grep -c io_uring
+855
+== io_uring instances per process
+14167  /usr/sbin/mariadbd            1 rings
+14182  /usr/lib/postgresql/18/bin  142 rings
+14183  postgres: 18/main: checkpo  142 rings
+14184  postgres: 18/main: backgro  142 rings
+14186  postgres: 18/main: walwrit  142 rings
+14187  postgres: 18/main: autovac  142 rings
+14188  postgres: 18/main: logical  142 rings
+14307  dragonfly --port 6381 --di    2 rings
+== PostgreSQL postmaster (first of its rings): /proc/14182/fdinfo/4
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	61827
+SqMask:	0x3f
+SqHead:	21
+SqTail:	21
+CachedSqHead:	21
+CqMask:	0x7f
+CqHead:	21
+CqTail:	21
+CachedCqTail:	21
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+backend 14943: rings whose SqTail moved (fd old new):
+7 0 208
+== that ring, /proc/14182/fdinfo/7
+SqMask:	0x3f
+SqHead:	208
+SqTail:	208
+CqMask:	0x7f
+CqHead:	208
+CqTail:	208
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+CqOverflowList:
+== MariaDB: /proc/14167/fdinfo/9
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	61034
+SqMask:	0x7ff
+SqHead:	15
+SqTail:	15
+CachedSqHead:	15
+CqMask:	0xfff
+CqHead:	15
+CqTail:	15
+CachedCqTail:	15
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+MariaDB says: InnoDB: Using io_uring
+== Dragonfly: /proc/14307/fdinfo/5
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	62197
+SqMask:	0x3ff
+SqHead:	24
+SqTail:	24
+CachedSqHead:	24
+CqMask:	0x7ff
+CqHead:	21
+CqTail:	21
+CachedCqTail:	21
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+  op=6, task_works=0
+  op=6, task_works=0
+CqOverflowList:
+NAPI:	disabled
+Dragonfly threads: 3
+Running 2 io threads
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch02-lab; ./fdinfo.sh"
+	User time (seconds): 2.04
+	System time (seconds): 3.09
+	Percent of CPU this job got: 34%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:14.87
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 27080
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 227
+	Minor (reclaiming a frame) page faults: 280061
+	Voluntary context switches: 7016
+	Involuntary context switches: 1690
+	Swaps: 0
+	File system inputs: 7296
+	File system outputs: 40
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T13:45:53Z
+system peak: 475 MiB used (MemTotal-MemAvailable), 36 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch02-bench1 (~/umv/ch02-bench1.log on umicro)
+start 2026-11-28T13:46:43Z
+oom lines in kernel log before: 0
+#### kvbench.sh 1
+# name: SET rps p50_ms GET rps p50_ms | CPU busy | cyclictest max
+kvring-threads -P 1 run 1: SET 36357.03 0.703 GET 37404.15 0.687 | cpu0 100% cpu1 77% | pause Max: 781 us
+kvring-threads -P 16 run 1: SET 379362.69 1.959 GET 401123.12 1.871 | cpu0 91% cpu1 100% | pause Max: 161 us
+redis -P 1 run 1: SET 42078.69 0.607 GET 41814.76 0.615 | cpu0 100% cpu1 88% | pause Max: 174 us
+redis -P 16 run 1: SET 414250.19 1.679 GET 451467.28 1.519 | cpu0 73% cpu1 100% | pause Max: 170 us
+valkey -P 1 run 1: SET 5100.09 0.623 GET 4819.39 0.623 | cpu0 91% cpu1 55% | pause Max: 219699 us
+valkey -P 16 run 1: SET 47176.48 1.775 GET 50035.02 1.631 | cpu0 47% cpu1 88% | pause Max: 219708 us
+dragonfly -P 1 run 1: SET 5128.21 0.631 GET 4934.74 0.623 | cpu0 92% cpu1 54% | pause Max: 219729 us
+dragonfly -P 16 run 1: SET 31518.90 2.975 GET 27981.42 2.575 | cpu0 21% cpu1 82% | pause Max: 219412 us
+#### pgbench.sh 1
+NOTICE:  database "bench" does not exist, skipping
+done in 15.20 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 9.06 s, vacuum 1.74 s, primary keys 4.39 s).
+pgbench run 1: latency average = 21.838 ms tps = 183.166581  disk writes/s 273 pause Max: 219173 us
+grep: memory: No such file or directory
+Command exited with non-zero status 2
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch02-lab; echo \#\#\#\# kvbench.sh 1; ./kvbench.sh 1; echo \#\#\#\# pgbench.sh 1; ./pgbench.sh 1; grep -E available memory"
+	User time (seconds): 92.35
+	System time (seconds): 191.86
+	Percent of CPU this job got: 75%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:14.52
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 69888
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 113
+	Minor (reclaiming a frame) page faults: 82179
+	Voluntary context switches: 722767
+	Involuntary context switches: 100294
+	Swaps: 0
+	File system inputs: 34704
+	File system outputs: 136
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 2
+exit 2
+end 2026-11-28T13:52:57Z
+system peak: 590 MiB used (MemTotal-MemAvailable), 36 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

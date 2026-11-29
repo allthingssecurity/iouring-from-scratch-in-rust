@@ -1,0 +1,16 @@
+# ch09-copy/copy-diag.sh, first version (bpftrace -c refused the script), on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+== cp
+ERROR: Failed to fork child: path '/tmp/ch09-run.sh' does not exist or is not executable
+awk: fatal: cannot open file `/tmp/ch09-t' for reading: No such file or directory
+== ucp -q 1
+ERROR: Failed to fork child: path '/tmp/ch09-run.sh' does not exist or is not executable
+awk: fatal: cannot open file `/tmp/ch09-t' for reading: No such file or directory
+== ucp -q 8
+ERROR: Failed to fork child: path '/tmp/ch09-run.sh' does not exist or is not executable
+awk: fatal: cannot open file `/tmp/ch09-t' for reading: No such file or directory
+== ucp -q 8 --noalloc
+ERROR: Failed to fork child: path '/tmp/ch09-run.sh' does not exist or is not executable
+awk: fatal: cannot open file `/tmp/ch09-t' for reading: No such file or directory
+== ucp -q 8 --direct
+ERROR: Failed to fork child: path '/tmp/ch09-run.sh' does not exist or is not executable
+awk: fatal: cannot open file `/tmp/ch09-t' for reading: No such file or directory

@@ -1,0 +1,10 @@
+# ch08-languages/sizes.sh (after the last edit)
+# on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+program     lines  crates     built  stripped  shared libraries
+qcp-sync       20       0    456160    346808  libgcc_s.so.1 libc.so.6 
+qcp-uring      70       4    462248    351384  libc.so.6 libgcc_s.so.1 
+qcp-rustix    138       3    458248    348808  libgcc_s.so.1 libc.so.6 
+qcp-c          87       -     16672     14472  liburing.so.2 libc.so.6 
+qcp-tokio      38      13    885944    609144  libgcc_s.so.1 libc.so.6 
+qcp-monoio     41      22    584016    424168  libgcc_s.so.1 libc.so.6 
+qcp-compio     40      63    845656    582040  libgcc_s.so.1 libc.so.6 

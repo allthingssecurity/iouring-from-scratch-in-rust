@@ -1,0 +1,23 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+== io_method = sync, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+sum(abalance) run 1: Time: 614.680 ms pause Max: 138 us
+sum(abalance) run 2: Time: 610.525 ms pause Max: 118 us
+sum(abalance) run 3: Time: 614.470 ms pause Max: 280 us
+sum(abalance) run 4: Time: 655.875 ms pause Max: 172 us
+sum(abalance) run 5: Time: 640.897 ms pause Max: 100 us
+== io_method = worker, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+sum(abalance) run 1: Time: 664.795 ms pause Max: 271 us
+sum(abalance) run 2: Time: 704.439 ms pause Max: 120 us
+sum(abalance) run 3: Time: 680.271 ms pause Max: 122 us
+sum(abalance) run 4: Time: 668.559 ms pause Max: 123 us
+sum(abalance) run 5: Time: 664.465 ms pause Max: 258 us
+== io_method = io_uring, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+sum(abalance) run 1: Time: 617.494 ms pause Max: 152 us
+sum(abalance) run 2: Time: 617.447 ms pause Max: 161 us
+sum(abalance) run 3: Time: 622.600 ms pause Max: 136 us
+sum(abalance) run 4: Time: 659.849 ms pause Max: 214 us
+sum(abalance) run 5: Time: 631.040 ms pause Max: 154 us

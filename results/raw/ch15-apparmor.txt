@@ -1,0 +1,26 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+abi <abi/4.0>,
+include <tunables/global>
+
+profile ch15-ringfetch /tmp/ch15/ringfetch {
+  include <abstractions/base>
+  /tmp/ch15/ringfetch mr,
+  /tmp/ch15-public.txt r,
+  audit deny /tmp/ch15-secret.txt r,
+  audit deny network inet stream,
+}
+== public file, through io_uring
+uring: openat /tmp/ch15-public.txt -> 5
+uring: read -> 20
+  file says: nothing secret here
+uring: close -> 0
+uring: socket -> error -13 (Permission denied (os error 13))
+== secret file, through io_uring
+uring: openat /tmp/ch15-secret.txt -> error -13 (Permission denied (os error 13))
+== secret file, plain system calls
+plain: open /tmp/ch15-secret.txt -> Permission denied (os error 13)
+plain: connect 127.0.0.1:22 -> Permission denied (os error 13)
+== kernel log
+audit: type=1400 audit(1795843041.881:575): apparmor="DENIED" operation="open" class="file" profile="ch15-ringfetch" name="/tmp/ch15-secret.txt" pid=19091 comm="ringfetch" requested_mask="r" denied_ma
+audit: type=1400 audit(1795843041.883:576): apparmor="DENIED" operation="open" class="file" profile="ch15-ringfetch" name="/tmp/ch15-secret.txt" pid=19092 comm="ringfetch" requested_mask="r" denied_ma
+audit: type=1400 audit(1795843041.883:577): apparmor="DENIED" operation="create" class="net" info="failed af match" error=-13 profile="ch15-ringfetch" pid=19092 comm="ringfetch" family="inet" sock_typ

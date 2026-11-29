@@ -1,0 +1,68 @@
+== run 2 without a reply:
+worker 0 started: pid 63810 on 127.0.0.1:6401
+kvring-threads listening on 127.0.0.1:6401
+worker 1 started: pid 63811 on 127.0.0.1:6402
+kvsuper: control port 7100
+kvring-threads listening on 127.0.0.1:6402
+control socket step 4/2: Address already in use (os error 98)
+Error: Os { code: 98, kind: AddrInUse, message: "Address already in use" }
+$ redis-cli -p 6401 PING
+Could not connect to Redis at 127.0.0.1:6401: Connection refused
+$ echo status | socat - TCP:127.0.0.1:7100
+2026/11/28 06:50:02 socat[63815] E connect(6, AF=2 127.0.0.1:7100, 16): Connection refused
+$ kill -9 
+./super-demo.sh: 15: kill: Usage: kill [-s sigspec | -signum | -sigspec] [pid | job]... or
+kill -l [exitstatus]
+$ echo status | socat - TCP:127.0.0.1:7100
+2026/11/28 06:50:03 socat[63821] E connect(6, AF=2 127.0.0.1:7100, 16): Connection refused
+$ redis-cli -p 6401 PING
+Could not connect to Redis at 127.0.0.1:6401: Connection refused
+$ echo stop | socat - TCP:127.0.0.1:7100
+2026/11/28 06:50:03 socat[63824] E connect(6, AF=2 127.0.0.1:7100, 16): Connection refused
+== strace -c, kvsuper only
+== run 4 without a reply:
+worker 0 started: pid 63922 on 127.0.0.1:6401
+kvring-threads listening on 127.0.0.1:6401
+worker 1 started: pid 63923 on 127.0.0.1:6402
+kvsuper: control port 7100
+control socket step 4/2: Address already in use (os error 98)
+kvring-threads listening on 127.0.0.1:6402
+Error: Os { code: 98, kind: AddrInUse, message: "Address already in use" }
+$ redis-cli -p 6401 PING
+Could not connect to Redis at 127.0.0.1:6401: Connection refused
+$ echo status | socat - TCP:127.0.0.1:7100
+2026/11/28 06:50:06 socat[63935] E connect(6, AF=2 127.0.0.1:7100, 16): Connection refused
+$ kill -9 
+./super-demo.sh: 15: kill: Usage: kill [-s sigspec | -signum | -sigspec] [pid | job]... or
+kill -l [exitstatus]
+$ echo status | socat - TCP:127.0.0.1:7100
+2026/11/28 06:50:07 socat[63939] E connect(6, AF=2 127.0.0.1:7100, 16): Connection refused
+$ redis-cli -p 6401 PING
+Could not connect to Redis at 127.0.0.1:6401: Connection refused
+$ echo stop | socat - TCP:127.0.0.1:7100
+2026/11/28 06:50:07 socat[63942] E connect(6, AF=2 127.0.0.1:7100, 16): Connection refused
+== strace -c, kvsuper only
+== run 6 without a reply:
+worker 0 started: pid 63988 on 127.0.0.1:6401
+kvring-threads listening on 127.0.0.1:6401
+kvring-threads listening on 127.0.0.1:6402
+worker 1 started: pid 63989 on 127.0.0.1:6402
+kvsuper: control port 7100
+control socket step 4/2: Address already in use (os error 98)
+Error: Os { code: 98, kind: AddrInUse, message: "Address already in use" }
+$ redis-cli -p 6401 PING
+Could not connect to Redis at 127.0.0.1:6401: Connection refused
+$ echo status | socat - TCP:127.0.0.1:7100
+2026/11/28 06:50:10 socat[63992] E connect(6, AF=2 127.0.0.1:7100, 16): Connection refused
+$ kill -9 
+./super-demo.sh: 15: kill: Usage: kill [-s sigspec | -signum | -sigspec] [pid | job]... or
+kill -l [exitstatus]
+$ echo status | socat - TCP:127.0.0.1:7100
+2026/11/28 06:50:11 socat[64048] E connect(6, AF=2 127.0.0.1:7100, 16): Connection refused
+$ redis-cli -p 6401 PING
+Could not connect to Redis at 127.0.0.1:6401: Connection refused
+$ echo stop | socat - TCP:127.0.0.1:7100
+2026/11/28 06:50:11 socat[64051] E connect(6, AF=2 127.0.0.1:7100, 16): Connection refused
+== strace -c, kvsuper only
+3 of 6 runs answered stop
+STOPDONE

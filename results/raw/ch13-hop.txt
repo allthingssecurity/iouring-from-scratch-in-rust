@@ -1,0 +1,11 @@
+# ch13-beyond: hop-bench.sh 100000 5
+# on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+futex-sys     plain ns per round trip: 9350 9354 9474 8513 12976   (cyclictest max 512 us)
+msgring       plain ns per round trip: 24201 24293 25082 23910 24062   (cyclictest max 259 us)
+msgring       defer ns per round trip: 25323 25136 25140 31784 25008   (cyclictest max 202 us)
+futex         plain ns per round trip: 25431 25338 25422 25258 25359   (cyclictest max 442 us)
+futex         defer ns per round trip: 24486 24415 24589 24460 24459   (cyclictest max 153 us)
+eventfd       plain ns per round trip: 27042 27107 26936 26955 27065   (cyclictest max 304 us)
+msgring-spin  plain ns per round trip: 2275 2332 2310 2305 2278   (cyclictest max 163 us)
+== eventfd without EFD_NONBLOCK, 10,000 round trips
+eventfd-blocking plain 10000 round trips, 196265 ns each (1000 keys, sum 40495500)

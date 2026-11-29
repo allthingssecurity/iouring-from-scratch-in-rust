@@ -1,0 +1,891 @@
+# uverify3, fresh e2-standard-2 (Intel Broadwell, model 79). FIRST PASS below ran right after chapter 15 run.sh (Docker netfilter rules and audit left over, see ch15 section 15.7 side note); the SECOND FULL PASS at the end ran after a reset.
+-rwxrwxr-x 2 user user 557280 Nov 28 16:20 kvping
+-rwxrwxr-x 2 user user 540392 Nov 28 16:20 kvring-threads
+-rwxrwxr-x 2 user user 565696 Nov 28 16:20 kvring-uring-basic
+-rwxrwxr-x 2 user user 506320 Nov 28 16:20 smallio
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+# name clients run: GET req/s and round-trip percentiles, pause
+kvring-threads c=1 run 1:    20702 req/s  p50  45.3 us  p99  77.1 us  p99.9  196.3 us pause Max: 7612 us
+kvring-threads c=1 run 2:    20751 req/s  p50  45.4 us  p99  75.1 us  p99.9  192.9 us pause Max: 249 us
+kvring-threads c=1 run 3:    20404 req/s  p50  45.5 us  p99  79.0 us  p99.9  204.3 us pause Max: 279 us
+kvring-threads c=1 run 4:    20277 req/s  p50  45.8 us  p99  79.2 us  p99.9  206.2 us pause Max: 349 us
+kvring-threads c=1 run 5:    20262 req/s  p50  45.8 us  p99  82.1 us  p99.9  203.8 us pause Max: 304 us
+kvring-threads c=2 run 1:    45142 req/s  p50  41.1 us  p99  96.6 us  p99.9  215.3 us pause Max: 265 us
+kvring-threads c=2 run 2:    45138 req/s  p50  41.2 us  p99  88.7 us  p99.9  206.3 us pause Max: 221 us
+kvring-threads c=2 run 3:    45162 req/s  p50  41.1 us  p99  99.3 us  p99.9  207.8 us pause Max: 627 us
+kvring-threads c=2 run 4:    44861 req/s  p50  41.4 us  p99  89.3 us  p99.9  204.5 us pause Max: 255 us
+kvring-threads c=2 run 5:    44807 req/s  p50  41.3 us  p99  87.1 us  p99.9  202.2 us pause Max: 351 us
+kvring-threads c=4 run 1:    41541 req/s  p50  92.0 us  p99 197.2 us  p99.9  344.0 us pause Max: 257 us
+kvring-threads c=4 run 2:    41663 req/s  p50  91.6 us  p99 191.4 us  p99.9  365.7 us pause Max: 226 us
+kvring-threads c=4 run 3:    42399 req/s  p50  88.7 us  p99 184.2 us  p99.9  311.4 us pause Max: 289 us
+kvring-threads c=4 run 4:    41945 req/s  p50  90.1 us  p99 192.5 us  p99.9  343.5 us pause Max: 208 us
+kvring-threads c=4 run 5:    41907 req/s  p50  89.9 us  p99 192.8 us  p99.9  372.8 us pause Max: 264 us
+kvring-uring-basic c=1 run 1:    19235 req/s  p50  48.3 us  p99  82.4 us  p99.9  186.1 us pause Max: 3892 us
+kvring-uring-basic c=1 run 2:    19228 req/s  p50  48.3 us  p99  83.8 us  p99.9  203.3 us pause Max: 214 us
+kvring-uring-basic c=1 run 3:    19434 req/s  p50  47.9 us  p99  82.4 us  p99.9  204.3 us pause Max: 100 us
+kvring-uring-basic c=1 run 4:    19071 req/s  p50  48.6 us  p99  85.4 us  p99.9  194.7 us pause Max: 142 us
+kvring-uring-basic c=1 run 5:    18774 req/s  p50  52.0 us  p99  85.0 us  p99.9  221.2 us pause Max: 216 us
+kvring-uring-basic c=2 run 1:    43635 req/s  p50  42.2 us  p99  99.0 us  p99.9  193.6 us pause Max: 196 us
+kvring-uring-basic c=2 run 2:    44157 req/s  p50  41.5 us  p99  96.2 us  p99.9  189.3 us pause Max: 183 us
+kvring-uring-basic c=2 run 3:    44050 req/s  p50  42.0 us  p99  86.6 us  p99.9  192.9 us pause Max: 339 us
+kvring-uring-basic c=2 run 4:    44038 req/s  p50  41.8 us  p99  88.9 us  p99.9  204.1 us pause Max: 236 us
+kvring-uring-basic c=2 run 5:    43793 req/s  p50  42.2 us  p99  85.6 us  p99.9  187.9 us pause Max: 194 us
+kvring-uring-basic c=4 run 1:    42358 req/s  p50  86.8 us  p99 194.9 us  p99.9  353.2 us pause Max: 180 us
+kvring-uring-basic c=4 run 2:    43010 req/s  p50  86.9 us  p99 178.0 us  p99.9  327.8 us pause Max: 168 us
+kvring-uring-basic c=4 run 3:    42413 req/s  p50  87.4 us  p99 178.4 us  p99.9  322.3 us pause Max: 187 us
+kvring-uring-basic c=4 run 4:    43040 req/s  p50  86.4 us  p99 178.0 us  p99.9  327.4 us pause Max: 288 us
+kvring-uring-basic c=4 run 5:    42701 req/s  p50  87.1 us  p99 176.8 us  p99.9  353.6 us pause Max: 539 us
+redis c=1 run 1:    17942 req/s  p50  51.8 us  p99  89.3 us  p99.9  215.3 us pause Max: 164 us
+redis c=1 run 2:    18038 req/s  p50  51.5 us  p99 101.8 us  p99.9  242.9 us pause Max: 215 us
+redis c=1 run 3:    17639 req/s  p50  53.1 us  p99  94.3 us  p99.9  244.7 us pause Max: 132 us
+redis c=1 run 4:    17587 req/s  p50  55.5 us  p99  99.9 us  p99.9  214.3 us pause Max: 127 us
+redis c=1 run 5:    18180 req/s  p50  51.4 us  p99  85.7 us  p99.9  209.9 us pause Max: 214 us
+redis c=2 run 1:    35982 req/s  p50  54.9 us  p99  94.6 us  p99.9  220.9 us pause Max: 163 us
+redis c=2 run 2:    34600 req/s  p50  55.7 us  p99 100.0 us  p99.9  220.7 us pause Max: 680 us
+redis c=2 run 3:    35427 req/s  p50  55.1 us  p99  97.0 us  p99.9  237.7 us pause Max: 277 us
+redis c=2 run 4:    35484 req/s  p50  55.2 us  p99 101.0 us  p99.9  237.7 us pause Max: 360 us
+redis c=2 run 5:    36198 req/s  p50  54.9 us  p99  96.6 us  p99.9  225.9 us pause Max: 242 us
+redis c=4 run 1:    43568 req/s  p50  89.4 us  p99 163.7 us  p99.9  299.4 us pause Max: 2080 us
+redis c=4 run 2:    44879 req/s  p50  88.4 us  p99 153.4 us  p99.9  273.1 us pause Max: 1114 us
+redis c=4 run 3:    44699 req/s  p50  88.8 us  p99 153.8 us  p99.9  290.6 us pause Max: 216 us
+redis c=4 run 4:    44529 req/s  p50  88.7 us  p99 160.4 us  p99.9  286.3 us pause Max: 239 us
+redis c=4 run 5:    42879 req/s  p50  90.6 us  p99 166.8 us  p99.9  296.4 us pause Max: 185 us
+I20261128 16:23:57.316664 11458 uring_proactor.cc:263] IORing with 1024 entries, allocated 98368 bytes, cq_ent
+dragonfly-uring c=1 run 1:    15414 req/s  p50  60.3 us  p99 104.7 us  p99.9  225.1 us pause Max: 6584 us
+dragonfly-uring c=1 run 2:    15412 req/s  p50  60.1 us  p99 116.3 us  p99.9  236.0 us pause Max: 302 us
+dragonfly-uring c=1 run 3:    15641 req/s  p50  59.9 us  p99 107.6 us  p99.9  206.4 us pause Max: 437 us
+dragonfly-uring c=1 run 4:    15639 req/s  p50  59.7 us  p99 116.7 us  p99.9  214.4 us pause Max: 207 us
+dragonfly-uring c=1 run 5:    15666 req/s  p50  59.6 us  p99 105.6 us  p99.9  209.0 us pause Max: 218 us
+dragonfly-uring c=2 run 1:    29684 req/s  p50  63.0 us  p99 120.4 us  p99.9  233.7 us pause Max: 192 us
+dragonfly-uring c=2 run 2:    30091 req/s  p50  62.9 us  p99 106.8 us  p99.9  220.4 us pause Max: 409 us
+dragonfly-uring c=2 run 3:    29325 req/s  p50  64.1 us  p99 118.6 us  p99.9  248.9 us pause Max: 222 us
+dragonfly-uring c=2 run 4:    30659 req/s  p50  62.0 us  p99 109.5 us  p99.9  232.6 us pause Max: 219 us
+dragonfly-uring c=2 run 5:    29854 req/s  p50  62.7 us  p99 118.6 us  p99.9  239.2 us pause Max: 161 us
+dragonfly-uring c=4 run 1:    37009 req/s  p50 107.0 us  p99 209.4 us  p99.9  350.0 us pause Max: 183 us
+dragonfly-uring c=4 run 2:    37513 req/s  p50 108.8 us  p99 203.5 us  p99.9  310.9 us pause Max: 195 us
+dragonfly-uring c=4 run 3:    37345 req/s  p50 108.3 us  p99 199.7 us  p99.9  297.7 us pause Max: 214 us
+dragonfly-uring c=4 run 4:    37368 req/s  p50 111.0 us  p99 202.1 us  p99.9  318.5 us pause Max: 346 us
+dragonfly-uring c=4 run 5:    36217 req/s  p50 110.1 us  p99 207.5 us  p99.9  323.4 us pause Max: 212 us
+dragonfly-epoll c=1 run 1:    15211 req/s  p50  61.1 us  p99 109.0 us  p99.9  229.5 us pause Max: 3425 us
+dragonfly-epoll c=1 run 2:    15497 req/s  p50  60.2 us  p99 106.3 us  p99.9  213.5 us pause Max: 229 us
+dragonfly-epoll c=1 run 3:     8444 req/s  p50  61.4 us  p99 787.8 us  p99.9 1414.7 us pause Max: 7677 us
+dragonfly-epoll c=1 run 4:     3108 req/s  p50 213.4 us  p99 1260.8 us  p99.9 1481.2 us pause Max: 460 us
+dragonfly-epoll c=1 run 5:     3214 req/s  p50 239.0 us  p99 1268.9 us  p99.9 1494.4 us pause Max: 547 us
+dragonfly-epoll c=2 run 1:     4280 req/s  p50 406.3 us  p99 1596.6 us  p99.9 4210.0 us pause Max: 2384 us
+dragonfly-epoll c=2 run 2:    16061 req/s  p50  70.8 us  p99 628.0 us  p99.9 1210.5 us pause Max: 451 us
+dragonfly-epoll c=2 run 3:    29052 req/s  p50  63.9 us  p99 127.5 us  p99.9  272.9 us pause Max: 224 us
+dragonfly-epoll c=2 run 4:    29298 req/s  p50  64.0 us  p99 116.6 us  p99.9  244.2 us pause Max: 2508 us
+dragonfly-epoll c=2 run 5:    29102 req/s  p50  63.9 us  p99 126.5 us  p99.9  251.0 us pause Max: 207 us
+dragonfly-epoll c=4 run 1:    30069 req/s  p50 125.9 us  p99 288.2 us  p99.9 1353.3 us pause Max: 160 us
+dragonfly-epoll c=4 run 2:    30606 req/s  p50 128.8 us  p99 217.2 us  p99.9  570.7 us pause Max: 170 us
+dragonfly-epoll c=4 run 3:    31621 req/s  p50 123.3 us  p99 190.3 us  p99.9  307.4 us pause Max: 135 us
+dragonfly-epoll c=4 run 4:    31306 req/s  p50 124.0 us  p99 219.9 us  p99.9  346.0 us pause Max: 840 us
+dragonfly-epoll c=4 run 5:    32147 req/s  p50 121.1 us  p99 202.0 us  p99.9  313.8 us pause Max: 208 us
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kvring-threads
+   19970 req/s  p50  46.9 us  p99  81.7 us  p99.9  202.2 us
+@calls[13]: 1
+@calls[3]: 2
+@calls[54]: 2
+@calls[288]: 2
+@calls[204]: 2
+@calls[435]: 2
+@calls[334]: 2
+@calls[60]: 2
+@calls[273]: 2
+@calls[28]: 2
+@calls[186]: 4
+@calls[11]: 5
+@calls[131]: 6
+@calls[9]: 6
+@calls[10]: 6
+@calls[14]: 9
+@calls[44]: 39941
+@calls[45]: 39943
+== kvring-uring-basic
+   19102 req/s  p50  48.9 us  p99  88.5 us  p99.9  200.3 us
+@calls[3]: 2
+@calls[54]: 2
+@calls[426]: 76416
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+# name clients run: SET rps p50_ms GET rps p50_ms pause
+kvring-threads c=1 run 1: SET 15028.55 0.055 GET 15552.10 0.055 pause Max: 247 us
+kvring-threads c=1 run 2: SET 15654.35 0.055 GET 15620.12 0.055 pause Max: 711 us
+kvring-threads c=1 run 3: SET 15271.84 0.055 GET 15202.19 0.055 pause Max: 330 us
+kvring-threads c=2 run 1: SET 26795.28 0.063 GET 26809.65 0.063 pause Max: 191 us
+kvring-threads c=2 run 2: SET 26525.20 0.063 GET 26954.18 0.063 pause Max: 277 us
+kvring-threads c=2 run 3: SET 26896.18 0.063 GET 27085.59 0.063 pause Max: 237 us
+kvring-threads c=4 run 1: SET 28901.73 0.087 GET 28264.55 0.095 pause Max: 165 us
+kvring-threads c=4 run 2: SET 28200.79 0.095 GET 29069.77 0.087 pause Max: 211 us
+kvring-threads c=4 run 3: SET 28968.71 0.087 GET 28851.70 0.087 pause Max: 6327 us
+kvring-uring-basic c=1 run 1: SET 14858.84 0.055 GET 14539.11 0.055 pause Max: 332 us
+kvring-uring-basic c=1 run 2: SET 14997.00 0.055 GET 15096.62 0.055 pause Max: 311 us
+kvring-uring-basic c=1 run 3: SET 14974.54 0.055 GET 14649.87 0.055 pause Max: 258 us
+kvring-uring-basic c=2 run 1: SET 25839.79 0.063 GET 27247.96 0.063 pause Max: 288 us
+kvring-uring-basic c=2 run 2: SET 26852.85 0.063 GET 26852.85 0.063 pause Max: 260 us
+kvring-uring-basic c=2 run 3: SET 26824.04 0.063 GET 26483.05 0.063 pause Max: 1326 us
+kvring-uring-basic c=4 run 1: SET 28153.15 0.087 GET 28935.18 0.087 pause Max: 316 us
+kvring-uring-basic c=4 run 2: SET 30030.03 0.087 GET 29994.00 0.079 pause Max: 199 us
+kvring-uring-basic c=4 run 3: SET 28768.70 0.087 GET 28968.71 0.087 pause Max: 210 us
+redis c=1 run 1: SET 13269.64 0.063 GET 13850.42 0.055 pause Max: 282 us
+redis c=1 run 2: SET 13506.21 0.063 GET 13962.58 0.055 pause Max: 321 us
+redis c=1 run 3: SET 12993.76 0.063 GET 14021.31 0.055 pause Max: 238 us
+redis c=2 run 1: SET 26150.63 0.063 GET 25960.54 0.063 pause Max: 617 us
+redis c=2 run 2: SET 26260.50 0.063 GET 26795.28 0.055 pause Max: 366 us
+redis c=2 run 3: SET 26809.65 0.055 GET 26525.20 0.063 pause Max: 156 us
+redis c=4 run 1: SET 31328.32 0.079 GET 29154.52 0.087 pause Max: 542 us
+redis c=4 run 2: SET 30978.94 0.087 GET 31308.70 0.079 pause Max: 154 us
+redis c=4 run 3: SET 31505.99 0.079 GET 29394.47 0.087 pause Max: 203 us
+I20261128 16:28:51.471647 12745 uring_proactor.cc:263] IORing with 1024 entries, allocated 98368 bytes, cq_ent
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=1 run 1: SET 12118.27 0.063 GET 12591.29 0.063 pause Max: 255 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=1 run 2: SET 12022.12 0.071 GET 12198.10 0.063 pause Max: 195 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=1 run 3: SET 12121.21 0.071 GET 12189.18 0.063 pause Max: 228 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=2 run 1: SET 26567.48 0.055 GET 26068.82 0.063 pause Max: 406 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=2 run 2: SET 26413.10 0.055 GET 27639.58 0.055 pause Max: 156 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=2 run 3: SET 25839.79 0.063 GET 27427.32 0.055 pause Max: 151 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=4 run 1: SET 30940.59 0.095 GET 29463.76 0.087 pause Max: 176 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=4 run 2: SET 29779.63 0.095 GET 32658.39 0.079 pause Max: 188 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=4 run 3: SET 31645.57 0.087 GET 31989.76 0.079 pause Max: 218 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=1 run 1: SET 11800.80 0.071 GET 12097.75 0.063 pause Max: 419 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=1 run 2: SET 11786.89 0.071 GET 12195.12 0.063 pause Max: 213 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=1 run 3: SET 11756.41 0.071 GET 12051.10 0.063 pause Max: 655 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=2 run 1: SET 28653.29 0.055 GET 27762.35 0.055 pause Max: 289 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=2 run 2: SET 25906.74 0.055 GET 27487.63 0.055 pause Max: 303 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=2 run 3: SET 27100.27 0.055 GET 27027.03 0.055 pause Max: 197 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=4 run 1: SET 30543.68 0.095 GET 31867.43 0.087 pause Max: 178 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=4 run 2: SET 32092.43 0.095 GET 32722.51 0.079 pause Max: 183 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=4 run 3: SET 30432.14 0.095 GET 32488.63 0.087 pause Max: 188 us
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+filesystems: ext2/ext3 for /var/tmp, tmpfs for /dev/shm
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2405 ns/op   io-wq threads: 0
+  io_uring QD1          3043 ns/op   io-wq threads: 0
+  io_uring 32/enter     1592 ns/op   io-wq threads: 0
+  pause Max: 211 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2739 ns/op   io-wq threads: 0
+  io_uring QD1          2831 ns/op   io-wq threads: 0
+  io_uring 32/enter     1567 ns/op   io-wq threads: 0
+  pause Max: 199 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2385 ns/op   io-wq threads: 0
+  io_uring QD1          2760 ns/op   io-wq threads: 0
+  io_uring 32/enter     1567 ns/op   io-wq threads: 0
+  pause Max: 178 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2315 ns/op   io-wq threads: 0
+  io_uring QD1          2785 ns/op   io-wq threads: 0
+  io_uring 32/enter     1567 ns/op   io-wq threads: 0
+  pause Max: 150 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2614 ns/op   io-wq threads: 0
+  io_uring QD1          2795 ns/op   io-wq threads: 0
+  io_uring 32/enter     1587 ns/op   io-wq threads: 0
+  pause Max: 250 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1731 ns/op   io-wq threads: 0
+  io_uring QD1          7895 ns/op   io-wq threads: 1
+  io_uring 32/enter     1641 ns/op   io-wq threads: 1
+  pause Max: 211 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1696 ns/op   io-wq threads: 0
+  io_uring QD1          8066 ns/op   io-wq threads: 1
+  io_uring 32/enter     1687 ns/op   io-wq threads: 1
+  pause Max: 208 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1716 ns/op   io-wq threads: 0
+  io_uring QD1          8328 ns/op   io-wq threads: 1
+  io_uring 32/enter     1640 ns/op   io-wq threads: 1
+  pause Max: 232 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1863 ns/op   io-wq threads: 0
+  io_uring QD1          8360 ns/op   io-wq threads: 1
+  io_uring 32/enter     1909 ns/op   io-wq threads: 1
+  pause Max: 243 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1742 ns/op   io-wq threads: 0
+  io_uring QD1          7978 ns/op   io-wq threads: 1
+  io_uring 32/enter     1653 ns/op   io-wq threads: 1
+  pause Max: 169 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1510 ns/op   io-wq threads: 0
+  io_uring QD1          7446 ns/op   io-wq threads: 1
+  io_uring 32/enter     1443 ns/op   io-wq threads: 1
+  pause Max: 5643 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1551 ns/op   io-wq threads: 0
+  io_uring QD1          7359 ns/op   io-wq threads: 1
+  io_uring 32/enter     1443 ns/op   io-wq threads: 1
+  pause Max: 204 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1536 ns/op   io-wq threads: 0
+  io_uring QD1          7827 ns/op   io-wq threads: 1
+  io_uring 32/enter     1526 ns/op   io-wq threads: 1
+  pause Max: 266 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1668 ns/op   io-wq threads: 0
+  io_uring QD1          7592 ns/op   io-wq threads: 1
+  io_uring 32/enter     1630 ns/op   io-wq threads: 1
+  pause Max: 204 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1530 ns/op   io-wq threads: 0
+  io_uring QD1          7263 ns/op   io-wq threads: 1
+  io_uring 32/enter     1429 ns/op   io-wq threads: 1
+  pause Max: 261 us
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== smallio read /var/tmp/ch16-256m.bin 20000
+read 4096 B x 20000 on /var/tmp/ch16-256m.bin
+  plain                 2199 ns/op   io-wq threads: 0
+  io_uring QD1          2798 ns/op   io-wq threads: 0
+  io_uring 32/enter     1663 ns/op   io-wq threads: 0
+@submitted: 40000
+@to_io_wq: 0
+== smallio write /var/tmp/ch16-small.out 20000
+write 64 B x 20000 on /var/tmp/ch16-small.out
+  plain                 1609 ns/op   io-wq threads: 0
+  io_uring QD1         26776 ns/op   io-wq threads: 1
+  io_uring 32/enter     2864 ns/op   io-wq threads: 1
+@submitted: 40000
+@to_io_wq: 40000
+== smallio write /dev/shm/ch16-small.out 20000
+write 64 B x 20000 on /dev/shm/ch16-small.out
+  plain                 1422 ns/op   io-wq threads: 0
+  io_uring QD1         25915 ns/op   io-wq threads: 1
+  io_uring 32/enter     2258 ns/op   io-wq threads: 1
+@submitted: 40000
+@to_io_wq: 40000
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+done in 15.55 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 9.12 s, vacuum 0.41 s, primary keys 6.01 s).
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+== io_method = sync, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+pgbench -S run 1: latency average = 0.143 ms tps = 13985.008702 (without initial connection time)  pause Max: 432 us, stalled on I/O 0 ms
+pgbench -S run 2: latency average = 0.142 ms tps = 14077.174380 (without initial connection time)  pause Max: 2985 us, stalled on I/O 1 ms
+pgbench -S run 3: latency average = 0.141 ms tps = 14136.059895 (without initial connection time)  pause Max: 175 us, stalled on I/O 0 ms
+pgbench -S run 4: latency average = 0.144 ms tps = 13885.760147 (without initial connection time)  pause Max: 200 us, stalled on I/O 0 ms
+pgbench -S run 5: latency average = 0.143 ms tps = 13963.561578 (without initial connection time)  pause Max: 7427 us, stalled on I/O 0 ms
+sum(abalance) run 1: Time: 683.434 ms pause Max: 271 us
+sum(abalance) run 2: Time: 722.498 ms pause Max: 144 us
+sum(abalance) run 3: Time: 735.833 ms pause Max: 147 us
+sum(abalance) run 4: Time: 680.058 ms pause Max: 122 us
+sum(abalance) run 5: Time: 660.041 ms pause Max: 185 us
+== io_method = worker, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+pgbench -S run 1: latency average = 0.142 ms tps = 14093.218664 (without initial connection time)  pause Max: 174 us, stalled on I/O 0 ms
+pgbench -S run 2: latency average = 0.142 ms tps = 14111.222681 (without initial connection time)  pause Max: 8932 us, stalled on I/O 0 ms
+pgbench -S run 3: latency average = 0.144 ms tps = 13887.595974 (without initial connection time)  pause Max: 177 us, stalled on I/O 0 ms
+pgbench -S run 4: latency average = 0.142 ms tps = 14111.852988 (without initial connection time)  pause Max: 728 us, stalled on I/O 0 ms
+pgbench -S run 5: latency average = 0.153 ms tps = 13052.716721 (without initial connection time)  pause Max: 6792 us, stalled on I/O 0 ms
+sum(abalance) run 1: Time: 2114.382 ms (00:02.114) pause Max: 538 us
+sum(abalance) run 2: Time: 2037.848 ms (00:02.038) pause Max: 839 us
+sum(abalance) run 3: Time: 2463.396 ms (00:02.463) pause Max: 1723 us
+sum(abalance) run 4: Time: 2873.015 ms (00:02.873) pause Max: 1925 us
+sum(abalance) run 5: Time: 840.599 ms pause Max: 346 us
+== io_method = io_uring, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+pgbench -S run 1: latency average = 0.147 ms tps = 13592.234272 (without initial connection time)  pause Max: 391 us, stalled on I/O 42 ms
+pgbench -S run 2: latency average = 0.145 ms tps = 13787.312737 (without initial connection time)  pause Max: 8593 us, stalled on I/O 0 ms
+pgbench -S run 3: latency average = 0.144 ms tps = 13926.334190 (without initial connection time)  pause Max: 178 us, stalled on I/O 0 ms
+pgbench -S run 4: latency average = 0.143 ms tps = 13961.644522 (without initial connection time)  pause Max: 166 us, stalled on I/O 0 ms
+pgbench -S run 5: latency average = 0.142 ms tps = 14110.062026 (without initial connection time)  pause Max: 6034 us, stalled on I/O 0 ms
+sum(abalance) run 1: Time: 743.637 ms pause Max: 168 us
+sum(abalance) run 2: Time: 724.822 ms pause Max: 179 us
+sum(abalance) run 3: Time: 719.019 ms pause Max: 106 us
+sum(abalance) run 4: Time: 741.631 ms pause Max: 128 us
+sum(abalance) run 5: Time: 713.488 ms pause Max: 119 us
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+plan for count(*): Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Index Only Scan using pgbench_accounts_pkey on pgbench_accounts 
+plan for sum(abalance): Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+run 1: tps = 14327.495326, io-wq threads now: 0
+  @submit[READV]: 9
+  @submit[READ]: 19
+  @to_io_wq: 0
+sum(abalance) run 1: Time: 728.115 ms, io-wq threads now: 0
+  @submit[READ]: 1990
+  @submit[READV]: 8193
+  @to_io_wq: 5343
+sum(abalance) under syscall count: Time: 706.152 ms
+  @calls[17]: 3
+  @calls[426]: 9193
+640 MB|107 MB|128MB
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kernel.io_uring_disabled=0
+kvring-uring-basic on 127.0.0.1:6403: io_uring
+sysctl 0: PING -> PONG
+== kernel.io_uring_disabled=2
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Operation not permitted (os error 1): kernel.io_uring_disabled, or a seccomp profile that answers EPERM (Docker)); one thread per client instead
+sysctl 2: PING -> PONG
+== rootless Podman, default seccomp profile
+podman: PING -> 
+Could not connect to Redis at 127.0.0.1:6403: Connection refused
+RUN-EXIT 143
+
+######## fallback.sh (first run inside run.sh above, before the fix: podman PING got no answer; rerun unchanged gave the same). After the fix in fallback.sh:
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kernel.io_uring_disabled=0
+kvring-uring-basic on 127.0.0.1:6403: io_uring
+sysctl 0: PING -> PONG
+== kernel.io_uring_disabled=2
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Operation not permitted (os error 1): kernel.io_uring_disabled, or a seccomp profile that answers EPERM (Docker)); one thread per client instead
+sysctl 2: PING -> PONG
+== rootless Podman, default seccomp profile
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Function not implemented (os error 38): kernel without io_uring, or a seccomp profile that answers ENOSYS (Podman)); one thread per client instead
+podman: PING -> PONG
+EXIT 143
+
+######## rerun: SCAN_ONLY=1 ./pgwarm.sh 5, then ./kvlat.sh 5 3 dragonfly-epoll
+0
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+== io_method = sync, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+sum(abalance) run 1: Time: 630.913 ms pause Max: 143 us
+sum(abalance) run 2: Time: 620.102 ms pause Max: 165 us
+sum(abalance) run 3: Time: 617.664 ms pause Max: 95 us
+sum(abalance) run 4: Time: 632.764 ms pause Max: 106 us
+sum(abalance) run 5: Time: 622.301 ms pause Max: 183 us
+== io_method = worker, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+sum(abalance) run 1: Time: 741.224 ms pause Max: 165 us
+sum(abalance) run 2: Time: 701.172 ms pause Max: 157 us
+sum(abalance) run 3: Time: 691.631 ms pause Max: 165 us
+sum(abalance) run 4: Time: 688.452 ms pause Max: 111 us
+sum(abalance) run 5: Time: 691.606 ms pause Max: 175 us
+== io_method = io_uring, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+sum(abalance) run 1: Time: 632.090 ms pause Max: 167 us
+sum(abalance) run 2: Time: 639.082 ms pause Max: 174 us
+sum(abalance) run 3: Time: 628.651 ms pause Max: 119 us
+sum(abalance) run 4: Time: 628.394 ms pause Max: 131 us
+sum(abalance) run 5: Time: 630.440 ms pause Max: 157 us
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+# name clients run: GET req/s and round-trip percentiles, pause
+dragonfly-epoll c=1 run 1:    14868 req/s  p50  63.3 us  p99 120.1 us  p99.9  215.4 us pause Max: 217 us
+dragonfly-epoll c=1 run 2:    15047 req/s  p50  61.9 us  p99 108.3 us  p99.9  200.3 us pause Max: 135 us
+dragonfly-epoll c=1 run 3:    15478 req/s  p50  60.7 us  p99 108.3 us  p99.9  203.9 us pause Max: 213 us
+dragonfly-epoll c=1 run 4:    15170 req/s  p50  61.5 us  p99 122.3 us  p99.9  216.3 us pause Max: 195 us
+dragonfly-epoll c=1 run 5:    15531 req/s  p50  61.1 us  p99  99.0 us  p99.9  191.4 us pause Max: 395 us
+dragonfly-epoll c=2 run 1:    28810 req/s  p50  64.9 us  p99 112.8 us  p99.9  237.8 us pause Max: 236 us
+dragonfly-epoll c=2 run 2:    28112 req/s  p50  69.6 us  p99 111.8 us  p99.9  233.4 us pause Max: 192 us
+dragonfly-epoll c=2 run 3:    28195 req/s  p50  64.8 us  p99 110.8 us  p99.9  231.4 us pause Max: 182 us
+dragonfly-epoll c=2 run 4:    29120 req/s  p50  64.4 us  p99 113.1 us  p99.9  226.9 us pause Max: 140 us
+dragonfly-epoll c=2 run 5:    28753 req/s  p50  64.8 us  p99 114.6 us  p99.9  236.9 us pause Max: 208 us
+dragonfly-epoll c=4 run 1:    30134 req/s  p50 131.7 us  p99 204.6 us  p99.9  318.7 us pause Max: 235 us
+dragonfly-epoll c=4 run 2:    31965 req/s  p50 121.4 us  p99 211.2 us  p99.9  332.7 us pause Max: 134 us
+dragonfly-epoll c=4 run 3:    31849 req/s  p50 121.7 us  p99 207.2 us  p99.9  337.0 us pause Max: 445 us
+dragonfly-epoll c=4 run 4:    32260 req/s  p50 120.5 us  p99 195.6 us  p99.9  314.0 us pause Max: 260 us
+dragonfly-epoll c=4 run 5:    32317 req/s  p50 120.1 us  p99 200.5 us  p99.9  332.0 us pause Max: 214 us
+
+######## rerun: ./smallio.sh 5
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+filesystems: ext2/ext3 for /var/tmp, tmpfs for /dev/shm
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2390 ns/op   io-wq threads: 0
+  io_uring QD1          2957 ns/op   io-wq threads: 0
+  io_uring 32/enter     1639 ns/op   io-wq threads: 0
+  pause Max: 177 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2341 ns/op   io-wq threads: 0
+  io_uring QD1          2708 ns/op   io-wq threads: 0
+  io_uring 32/enter     1549 ns/op   io-wq threads: 0
+  pause Max: 226 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2351 ns/op   io-wq threads: 0
+  io_uring QD1          2815 ns/op   io-wq threads: 0
+  io_uring 32/enter     1681 ns/op   io-wq threads: 0
+  pause Max: 154 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2634 ns/op   io-wq threads: 0
+  io_uring QD1          3058 ns/op   io-wq threads: 0
+  io_uring 32/enter     1682 ns/op   io-wq threads: 0
+  pause Max: 150 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2334 ns/op   io-wq threads: 0
+  io_uring QD1          2868 ns/op   io-wq threads: 0
+  io_uring 32/enter     1655 ns/op   io-wq threads: 0
+  pause Max: 209 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1845 ns/op   io-wq threads: 0
+  io_uring QD1          8331 ns/op   io-wq threads: 1
+  io_uring 32/enter     1681 ns/op   io-wq threads: 1
+  pause Max: 292 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1776 ns/op   io-wq threads: 0
+  io_uring QD1          8074 ns/op   io-wq threads: 1
+  io_uring 32/enter     1692 ns/op   io-wq threads: 1
+  pause Max: 181 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1947 ns/op   io-wq threads: 0
+  io_uring QD1          7924 ns/op   io-wq threads: 1
+  io_uring 32/enter     1676 ns/op   io-wq threads: 1
+  pause Max: 205 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1749 ns/op   io-wq threads: 0
+  io_uring QD1          8214 ns/op   io-wq threads: 1
+  io_uring 32/enter     1710 ns/op   io-wq threads: 1
+  pause Max: 1009 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1745 ns/op   io-wq threads: 0
+  io_uring QD1          8244 ns/op   io-wq threads: 1
+  io_uring 32/enter     1793 ns/op   io-wq threads: 1
+  pause Max: 253 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1550 ns/op   io-wq threads: 0
+  io_uring QD1          7609 ns/op   io-wq threads: 1
+  io_uring 32/enter     1616 ns/op   io-wq threads: 1
+  pause Max: 285 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1643 ns/op   io-wq threads: 0
+  io_uring QD1          7468 ns/op   io-wq threads: 1
+  io_uring 32/enter     1457 ns/op   io-wq threads: 1
+  pause Max: 325 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1525 ns/op   io-wq threads: 0
+  io_uring QD1          7384 ns/op   io-wq threads: 1
+  io_uring 32/enter     1436 ns/op   io-wq threads: 1
+  pause Max: 6159 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1527 ns/op   io-wq threads: 0
+  io_uring QD1          7400 ns/op   io-wq threads: 1
+  io_uring 32/enter     1460 ns/op   io-wq threads: 1
+  pause Max: 545 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1589 ns/op   io-wq threads: 0
+  io_uring QD1          7781 ns/op   io-wq threads: 1
+  io_uring 32/enter     1493 ns/op   io-wq threads: 1
+  pause Max: 172 us
+
+######## SECOND FULL PASS of ./run.sh after a VM reset (clean: no Docker rules, audit never enabled since boot; fallback.sh with the fix)
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+# name clients run: GET req/s and round-trip percentiles, pause
+kvring-threads c=1 run 1:    22470 req/s  p50  41.6 us  p99  66.6 us  p99.9  141.9 us pause Max: 155 us
+kvring-threads c=1 run 2:    23258 req/s  p50  40.9 us  p99  63.8 us  p99.9  146.1 us pause Max: 466 us
+kvring-threads c=1 run 3:    22381 req/s  p50  41.8 us  p99  66.3 us  p99.9  151.5 us pause Max: 172 us
+kvring-threads c=1 run 4:    22748 req/s  p50  41.3 us  p99  65.4 us  p99.9  147.2 us pause Max: 109 us
+kvring-threads c=1 run 5:    22669 req/s  p50  41.4 us  p99  66.9 us  p99.9  154.4 us pause Max: 298 us
+kvring-threads c=2 run 1:    48633 req/s  p50  37.7 us  p99  78.9 us  p99.9  174.6 us pause Max: 117 us
+kvring-threads c=2 run 2:    51625 req/s  p50  36.4 us  p99  70.8 us  p99.9  155.8 us pause Max: 103 us
+kvring-threads c=2 run 3:    51301 req/s  p50  36.3 us  p99  71.7 us  p99.9  136.3 us pause Max: 422 us
+kvring-threads c=2 run 4:    51599 req/s  p50  36.3 us  p99  74.5 us  p99.9  128.8 us pause Max: 249 us
+kvring-threads c=2 run 5:    49855 req/s  p50  37.1 us  p99  77.0 us  p99.9  163.8 us pause Max: 129 us
+kvring-threads c=4 run 1:    46739 req/s  p50  81.5 us  p99 164.9 us  p99.9  263.4 us pause Max: 215 us
+kvring-threads c=4 run 2:    45679 req/s  p50  85.1 us  p99 168.3 us  p99.9  287.1 us pause Max: 168 us
+kvring-threads c=4 run 3:    46644 req/s  p50  83.2 us  p99 165.6 us  p99.9  262.7 us pause Max: 208 us
+kvring-threads c=4 run 4:    44889 req/s  p50  86.2 us  p99 173.2 us  p99.9  308.8 us pause Max: 150 us
+kvring-threads c=4 run 5:    45418 req/s  p50  85.5 us  p99 170.3 us  p99.9  281.8 us pause Max: 222 us
+kvring-uring-basic c=1 run 1:    21845 req/s  p50  43.2 us  p99  67.8 us  p99.9  163.1 us pause Max: 2276 us
+kvring-uring-basic c=1 run 2:    22028 req/s  p50  43.0 us  p99  67.2 us  p99.9  149.3 us pause Max: 280 us
+kvring-uring-basic c=1 run 3:    22181 req/s  p50  43.0 us  p99  66.5 us  p99.9  159.0 us pause Max: 113 us
+kvring-uring-basic c=1 run 4:    21753 req/s  p50  43.3 us  p99  69.3 us  p99.9  160.6 us pause Max: 168 us
+kvring-uring-basic c=1 run 5:    21120 req/s  p50  44.4 us  p99  72.2 us  p99.9  159.9 us pause Max: 253 us
+kvring-uring-basic c=2 run 1:    50677 req/s  p50  36.9 us  p99  76.3 us  p99.9  145.4 us pause Max: 146 us
+kvring-uring-basic c=2 run 2:    50100 req/s  p50  36.9 us  p99  78.4 us  p99.9  159.3 us pause Max: 182 us
+kvring-uring-basic c=2 run 3:    50182 req/s  p50  36.8 us  p99  78.2 us  p99.9  177.7 us pause Max: 258 us
+kvring-uring-basic c=2 run 4:    49937 req/s  p50  36.9 us  p99  83.6 us  p99.9  181.3 us pause Max: 368 us
+kvring-uring-basic c=2 run 5:    49746 req/s  p50  36.9 us  p99  81.1 us  p99.9  181.9 us pause Max: 402 us
+kvring-uring-basic c=4 run 1:    48050 req/s  p50  76.8 us  p99 168.3 us  p99.9  351.0 us pause Max: 168 us
+kvring-uring-basic c=4 run 2:    49973 req/s  p50  75.4 us  p99 157.0 us  p99.9  298.1 us pause Max: 2793 us
+kvring-uring-basic c=4 run 3:    48593 req/s  p50  75.9 us  p99 165.8 us  p99.9  525.5 us pause Max: 199 us
+kvring-uring-basic c=4 run 4:    48781 req/s  p50  76.3 us  p99 155.3 us  p99.9  332.8 us pause Max: 202 us
+kvring-uring-basic c=4 run 5:    50186 req/s  p50  75.5 us  p99 149.0 us  p99.9  260.2 us pause Max: 232 us
+redis c=1 run 1:    19792 req/s  p50  47.2 us  p99  77.0 us  p99.9  200.0 us pause Max: 282 us
+redis c=1 run 2:    20430 req/s  p50  46.4 us  p99  75.0 us  p99.9  194.1 us pause Max: 305 us
+redis c=1 run 3:    20366 req/s  p50  46.5 us  p99  73.4 us  p99.9  181.6 us pause Max: 211 us
+redis c=1 run 4:    20088 req/s  p50  46.6 us  p99  76.9 us  p99.9  208.3 us pause Max: 221 us
+redis c=1 run 5:    20347 req/s  p50  46.6 us  p99  74.4 us  p99.9  200.0 us pause Max: 168 us
+redis c=2 run 1:    40365 req/s  p50  48.2 us  p99  82.9 us  p99.9  187.8 us pause Max: 187 us
+redis c=2 run 2:    41775 req/s  p50  44.9 us  p99  80.6 us  p99.9  191.0 us pause Max: 181 us
+redis c=2 run 3:    41752 req/s  p50  44.8 us  p99  81.7 us  p99.9  203.0 us pause Max: 188 us
+redis c=2 run 4:    41146 req/s  p50  46.5 us  p99  82.2 us  p99.9  195.3 us pause Max: 225 us
+redis c=2 run 5:    42030 req/s  p50  44.3 us  p99  87.1 us  p99.9  208.4 us pause Max: 610 us
+redis c=4 run 1:    49829 req/s  p50  78.4 us  p99 141.0 us  p99.9  263.3 us pause Max: 143 us
+redis c=4 run 2:    50376 req/s  p50  78.0 us  p99 134.8 us  p99.9  257.6 us pause Max: 3067 us
+redis c=4 run 3:    48604 req/s  p50  80.1 us  p99 139.7 us  p99.9  252.7 us pause Max: 100 us
+redis c=4 run 4:    49511 req/s  p50  79.0 us  p99 139.4 us  p99.9  259.3 us pause Max: 191 us
+redis c=4 run 5:    49258 req/s  p50  79.4 us  p99 143.7 us  p99.9  254.0 us pause Max: 202 us
+I20261128 17:25:23.550760  7901 uring_proactor.cc:263] IORing with 1024 entries, allocated 98368 bytes, cq_ent
+dragonfly-uring c=1 run 1:    17264 req/s  p50  54.0 us  p99  93.7 us  p99.9  179.4 us pause Max: 445 us
+dragonfly-uring c=1 run 2:    17119 req/s  p50  54.5 us  p99  88.3 us  p99.9  188.5 us pause Max: 132 us
+dragonfly-uring c=1 run 3:    17546 req/s  p50  54.0 us  p99  86.1 us  p99.9  182.8 us pause Max: 374 us
+dragonfly-uring c=1 run 4:    17348 req/s  p50  54.1 us  p99  88.8 us  p99.9  174.8 us pause Max: 210 us
+dragonfly-uring c=1 run 5:    17524 req/s  p50  54.0 us  p99  87.3 us  p99.9  174.8 us pause Max: 235 us
+dragonfly-uring c=2 run 1:    33837 req/s  p50  56.4 us  p99  94.4 us  p99.9  215.1 us pause Max: 204 us
+dragonfly-uring c=2 run 2:    33328 req/s  p50  56.7 us  p99  97.8 us  p99.9  196.5 us pause Max: 161 us
+dragonfly-uring c=2 run 3:    32646 req/s  p50  56.9 us  p99 102.3 us  p99.9  218.6 us pause Max: 203 us
+dragonfly-uring c=2 run 4:    32306 req/s  p50  60.1 us  p99 102.1 us  p99.9  207.2 us pause Max: 148 us
+dragonfly-uring c=2 run 5:    33950 req/s  p50  55.9 us  p99  96.9 us  p99.9  202.4 us pause Max: 226 us
+dragonfly-uring c=4 run 1:    42646 req/s  p50  92.0 us  p99 178.6 us  p99.9  291.6 us pause Max: 223 us
+dragonfly-uring c=4 run 2:    42685 req/s  p50  87.5 us  p99 178.4 us  p99.9  290.0 us pause Max: 105 us
+dragonfly-uring c=4 run 3:    42965 req/s  p50  87.4 us  p99 167.9 us  p99.9  295.0 us pause Max: 267 us
+dragonfly-uring c=4 run 4:    43011 req/s  p50  88.9 us  p99 172.2 us  p99.9  276.7 us pause Max: 95 us
+dragonfly-uring c=4 run 5:    41687 req/s  p50  97.0 us  p99 177.8 us  p99.9  291.5 us pause Max: 165 us
+dragonfly-epoll c=1 run 1:    17233 req/s  p50  54.8 us  p99  85.8 us  p99.9  176.3 us pause Max: 160 us
+dragonfly-epoll c=1 run 2:    17171 req/s  p50  54.8 us  p99  85.3 us  p99.9  195.7 us pause Max: 130 us
+dragonfly-epoll c=1 run 3:    16764 req/s  p50  56.1 us  p99  96.1 us  p99.9  187.1 us pause Max: 185 us
+dragonfly-epoll c=1 run 4:    17401 req/s  p50  54.6 us  p99  85.1 us  p99.9  169.9 us pause Max: 211 us
+dragonfly-epoll c=1 run 5:    17444 req/s  p50  54.5 us  p99  85.0 us  p99.9  184.2 us pause Max: 209 us
+dragonfly-epoll c=2 run 1:    32984 req/s  p50  57.5 us  p99  93.8 us  p99.9  205.4 us pause Max: 355 us
+dragonfly-epoll c=2 run 2:    32131 req/s  p50  57.8 us  p99 107.9 us  p99.9  224.3 us pause Max: 240 us
+dragonfly-epoll c=2 run 3:    33132 req/s  p50  57.4 us  p99  91.9 us  p99.9  200.5 us pause Max: 174 us
+dragonfly-epoll c=2 run 4:    32043 req/s  p50  59.3 us  p99  97.2 us  p99.9  202.8 us pause Max: 193 us
+dragonfly-epoll c=2 run 5:    33114 req/s  p50  57.3 us  p99  94.1 us  p99.9  208.1 us pause Max: 147 us
+dragonfly-epoll c=4 run 1:    36949 req/s  p50 106.3 us  p99 162.8 us  p99.9  267.5 us pause Max: 196 us
+dragonfly-epoll c=4 run 2:    36603 req/s  p50 105.6 us  p99 170.8 us  p99.9  299.3 us pause Max: 8100 us
+dragonfly-epoll c=4 run 3:    37346 req/s  p50 103.2 us  p99 173.5 us  p99.9  304.7 us pause Max: 137 us
+dragonfly-epoll c=4 run 4:    36371 req/s  p50 106.4 us  p99 164.7 us  p99.9  264.5 us pause Max: 137 us
+dragonfly-epoll c=4 run 5:    37141 req/s  p50 104.4 us  p99 159.4 us  p99.9  264.4 us pause Max: 281 us
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kvring-threads
+   22224 req/s  p50  42.4 us  p99  69.1 us  p99.9  160.5 us
+@calls[13]: 1
+@calls[273]: 2
+@calls[204]: 2
+@calls[435]: 2
+@calls[28]: 2
+@calls[54]: 2
+@calls[3]: 2
+@calls[288]: 2
+@calls[334]: 2
+@calls[60]: 2
+@calls[186]: 4
+@calls[11]: 5
+@calls[10]: 6
+@calls[131]: 6
+@calls[9]: 6
+@calls[14]: 9
+@calls[44]: 44449
+@calls[45]: 44451
+== kvring-uring-basic
+   20641 req/s  p50  48.0 us  p99  75.2 us  p99.9  155.9 us
+@calls[54]: 2
+@calls[3]: 2
+@calls[426]: 82570
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+# name clients run: SET rps p50_ms GET rps p50_ms pause
+kvring-threads c=1 run 1: SET 17403.41 0.047 GET 17182.13 0.047 pause Max: 203 us
+kvring-threads c=1 run 2: SET 17265.19 0.047 GET 17543.86 0.047 pause Max: 243 us
+kvring-threads c=1 run 3: SET 16880.49 0.047 GET 16977.93 0.047 pause Max: 255 us
+kvring-threads c=2 run 1: SET 29205.61 0.055 GET 30066.15 0.055 pause Max: 139 us
+kvring-threads c=2 run 2: SET 30303.03 0.055 GET 31172.07 0.055 pause Max: 180 us
+kvring-threads c=2 run 3: SET 30525.03 0.055 GET 30712.53 0.055 pause Max: 170 us
+kvring-threads c=4 run 1: SET 32051.28 0.079 GET 32808.40 0.079 pause Max: 245 us
+kvring-threads c=4 run 2: SET 30959.75 0.079 GET 32679.74 0.079 pause Max: 158 us
+kvring-threads c=4 run 3: SET 32637.08 0.079 GET 32278.89 0.079 pause Max: 240 us
+kvring-uring-basic c=1 run 1: SET 16223.23 0.047 GET 16377.33 0.047 pause Max: 135 us
+kvring-uring-basic c=1 run 2: SET 16561.78 0.047 GET 16366.61 0.047 pause Max: 188 us
+kvring-uring-basic c=1 run 3: SET 16644.47 0.047 GET 16523.46 0.047 pause Max: 200 us
+kvring-uring-basic c=2 run 1: SET 30321.41 0.055 GET 31486.14 0.055 pause Max: 262 us
+kvring-uring-basic c=2 run 2: SET 31230.48 0.055 GET 30450.67 0.055 pause Max: 183 us
+kvring-uring-basic c=2 run 3: SET 28604.12 0.055 GET 31172.07 0.055 pause Max: 257 us
+kvring-uring-basic c=4 run 1: SET 32154.34 0.071 GET 33624.75 0.071 pause Max: 194 us
+kvring-uring-basic c=4 run 2: SET 33624.75 0.071 GET 32341.53 0.079 pause Max: 208 us
+kvring-uring-basic c=4 run 3: SET 31665.61 0.079 GET 33898.30 0.071 pause Max: 248 us
+redis c=1 run 1: SET 14667.06 0.055 GET 15413.07 0.055 pause Max: 195 us
+redis c=1 run 2: SET 15010.51 0.055 GET 15337.42 0.055 pause Max: 176 us
+redis c=1 run 3: SET 15436.86 0.055 GET 15304.56 0.055 pause Max: 175 us
+redis c=2 run 1: SET 30562.35 0.055 GET 28686.17 0.055 pause Max: 149 us
+redis c=2 run 2: SET 30487.80 0.055 GET 30376.67 0.055 pause Max: 302 us
+redis c=2 run 3: SET 30807.15 0.055 GET 30826.14 0.055 pause Max: 277 us
+redis c=4 run 1: SET 35612.54 0.071 GET 35612.54 0.071 pause Max: 188 us
+redis c=4 run 2: SET 35112.36 0.071 GET 35360.68 0.071 pause Max: 122 us
+redis c=4 run 3: SET 35385.70 0.071 GET 35063.11 0.071 pause Max: 259 us
+I20261128 17:30:03.575431  9182 uring_proactor.cc:263] IORing with 1024 entries, allocated 98368 bytes, cq_ent
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=1 run 1: SET 13248.54 0.063 GET 13646.29 0.063 pause Max: 211 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=1 run 2: SET 13269.64 0.063 GET 13873.47 0.063 pause Max: 5789 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=1 run 3: SET 13390.47 0.063 GET 14009.53 0.063 pause Max: 517 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=2 run 1: SET 29256.88 0.047 GET 28686.17 0.055 pause Max: 396 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=2 run 2: SET 29832.94 0.047 GET 29154.52 0.055 pause Max: 160 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=2 run 3: SET 28951.94 0.047 GET 28851.70 0.047 pause Max: 188 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=4 run 1: SET 36954.91 0.079 GET 36258.16 0.079 pause Max: 135 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=4 run 2: SET 37313.43 0.079 GET 36630.04 0.079 pause Max: 145 us
+WARNING: Could not fetch server CONFIG
+dragonfly-uring c=4 run 3: SET 36630.04 0.079 GET 37285.61 0.071 pause Max: 216 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=1 run 1: SET 13217.02 0.063 GET 13466.20 0.063 pause Max: 169 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=1 run 2: SET 12923.24 0.063 GET 13642.57 0.063 pause Max: 1132 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=1 run 3: SET 13130.25 0.063 GET 13273.16 0.063 pause Max: 2422 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=2 run 1: SET 31989.76 0.047 GET 30750.31 0.047 pause Max: 238 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=2 run 2: SET 29832.94 0.055 GET 31269.54 0.047 pause Max: 210 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=2 run 3: SET 30712.53 0.047 GET 30940.59 0.047 pause Max: 204 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=4 run 1: SET 36927.62 0.079 GET 37174.72 0.079 pause Max: 149 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=4 run 2: SET 36710.72 0.079 GET 37481.26 0.071 pause Max: 193 us
+WARNING: Could not fetch server CONFIG
+dragonfly-epoll c=4 run 3: SET 36791.76 0.079 GET 37091.99 0.079 pause Max: 146 us
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+filesystems: ext2/ext3 for /var/tmp, tmpfs for /dev/shm
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 1930 ns/op   io-wq threads: 0
+  io_uring QD1          2222 ns/op   io-wq threads: 0
+  io_uring 32/enter     1223 ns/op   io-wq threads: 0
+  pause Max: 171 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 1825 ns/op   io-wq threads: 0
+  io_uring QD1          2215 ns/op   io-wq threads: 0
+  io_uring 32/enter     1221 ns/op   io-wq threads: 0
+  pause Max: 179 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 1855 ns/op   io-wq threads: 0
+  io_uring QD1          2230 ns/op   io-wq threads: 0
+  io_uring 32/enter     1226 ns/op   io-wq threads: 0
+  pause Max: 160 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 1838 ns/op   io-wq threads: 0
+  io_uring QD1          2339 ns/op   io-wq threads: 0
+  io_uring 32/enter     1207 ns/op   io-wq threads: 0
+  pause Max: 179 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 1849 ns/op   io-wq threads: 0
+  io_uring QD1          2296 ns/op   io-wq threads: 0
+  io_uring 32/enter     1216 ns/op   io-wq threads: 0
+  pause Max: 141 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1619 ns/op   io-wq threads: 0
+  io_uring QD1          7640 ns/op   io-wq threads: 1
+  io_uring 32/enter     1629 ns/op   io-wq threads: 1
+  pause Max: 311 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1649 ns/op   io-wq threads: 0
+  io_uring QD1          8570 ns/op   io-wq threads: 1
+  io_uring 32/enter     1722 ns/op   io-wq threads: 1
+  pause Max: 249 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1779 ns/op   io-wq threads: 0
+  io_uring QD1          7900 ns/op   io-wq threads: 1
+  io_uring 32/enter     1744 ns/op   io-wq threads: 1
+  pause Max: 222 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1625 ns/op   io-wq threads: 0
+  io_uring QD1          7659 ns/op   io-wq threads: 1
+  io_uring 32/enter     1713 ns/op   io-wq threads: 1
+  pause Max: 188 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1600 ns/op   io-wq threads: 0
+  io_uring QD1          7255 ns/op   io-wq threads: 1
+  io_uring 32/enter     1585 ns/op   io-wq threads: 1
+  pause Max: 221 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1422 ns/op   io-wq threads: 0
+  io_uring QD1          7302 ns/op   io-wq threads: 1
+  io_uring 32/enter     1463 ns/op   io-wq threads: 1
+  pause Max: 254 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1425 ns/op   io-wq threads: 0
+  io_uring QD1          7479 ns/op   io-wq threads: 1
+  io_uring 32/enter     1456 ns/op   io-wq threads: 1
+  pause Max: 171 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1506 ns/op   io-wq threads: 0
+  io_uring QD1          7350 ns/op   io-wq threads: 1
+  io_uring 32/enter     1474 ns/op   io-wq threads: 1
+  pause Max: 142 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1459 ns/op   io-wq threads: 0
+  io_uring QD1          7500 ns/op   io-wq threads: 1
+  io_uring 32/enter     1444 ns/op   io-wq threads: 1
+  pause Max: 174 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1423 ns/op   io-wq threads: 0
+  io_uring QD1          7188 ns/op   io-wq threads: 1
+  io_uring 32/enter     1433 ns/op   io-wq threads: 1
+  pause Max: 200 us
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== smallio read /var/tmp/ch16-256m.bin 20000
+read 4096 B x 20000 on /var/tmp/ch16-256m.bin
+  plain                 1746 ns/op   io-wq threads: 0
+  io_uring QD1          2242 ns/op   io-wq threads: 0
+  io_uring 32/enter     1302 ns/op   io-wq threads: 0
+@submitted: 40000
+@to_io_wq: 0
+== smallio write /var/tmp/ch16-small.out 20000
+write 64 B x 20000 on /var/tmp/ch16-small.out
+  plain                 1501 ns/op   io-wq threads: 0
+  io_uring QD1         25045 ns/op   io-wq threads: 1
+  io_uring 32/enter     2684 ns/op   io-wq threads: 1
+@submitted: 40000
+@to_io_wq: 40000
+== smallio write /dev/shm/ch16-small.out 20000
+write 64 B x 20000 on /dev/shm/ch16-small.out
+  plain                 1335 ns/op   io-wq threads: 0
+  io_uring QD1         24373 ns/op   io-wq threads: 1
+  io_uring 32/enter     2159 ns/op   io-wq threads: 1
+@submitted: 40000
+@to_io_wq: 40000
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+== io_method = sync, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+pgbench -S run 1: latency average = 0.135 ms tps = 14793.262564 (without initial connection time)  pause Max: 424 us, stalled on I/O 17 ms
+pgbench -S run 2: latency average = 0.135 ms tps = 14843.641751 (without initial connection time)  pause Max: 566 us, stalled on I/O 0 ms
+pgbench -S run 3: latency average = 0.135 ms tps = 14818.091358 (without initial connection time)  pause Max: 1419 us, stalled on I/O 0 ms
+pgbench -S run 4: latency average = 0.134 ms tps = 14935.760723 (without initial connection time)  pause Max: 275 us, stalled on I/O 1 ms
+pgbench -S run 5: latency average = 0.135 ms tps = 14843.478647 (without initial connection time)  pause Max: 316 us, stalled on I/O 0 ms
+sum(abalance) run 1: Time: 650.047 ms pause Max: 338 us
+sum(abalance) run 2: Time: 651.205 ms pause Max: 241 us
+sum(abalance) run 3: Time: 647.009 ms pause Max: 180 us
+sum(abalance) run 4: Time: 639.463 ms pause Max: 148 us
+sum(abalance) run 5: Time: 647.980 ms pause Max: 163 us
+== io_method = worker, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+pgbench -S run 1: latency average = 0.136 ms tps = 14666.784447 (without initial connection time)  pause Max: 272 us, stalled on I/O 0 ms
+pgbench -S run 2: latency average = 0.134 ms tps = 14900.653390 (without initial connection time)  pause Max: 186 us, stalled on I/O 0 ms
+pgbench -S run 3: latency average = 0.135 ms tps = 14806.590737 (without initial connection time)  pause Max: 128 us, stalled on I/O 4 ms
+pgbench -S run 4: latency average = 0.133 ms tps = 15026.245134 (without initial connection time)  pause Max: 211 us, stalled on I/O 0 ms
+pgbench -S run 5: latency average = 0.136 ms tps = 14698.485349 (without initial connection time)  pause Max: 167 us, stalled on I/O 0 ms
+sum(abalance) run 1: Time: 749.830 ms pause Max: 480 us
+sum(abalance) run 2: Time: 749.527 ms pause Max: 345 us
+sum(abalance) run 3: Time: 744.296 ms pause Max: 110 us
+sum(abalance) run 4: Time: 747.914 ms pause Max: 224 us
+sum(abalance) run 5: Time: 744.418 ms pause Max: 132 us
+== io_method = io_uring, shared_buffers = 128MB, db 755 MB, parallel workers per gather 2
+Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+pgbench -S run 1: latency average = 0.134 ms tps = 14913.872337 (without initial connection time)  pause Max: 225 us, stalled on I/O 1 ms
+pgbench -S run 2: latency average = 0.135 ms tps = 14824.756515 (without initial connection time)  pause Max: 1060 us, stalled on I/O 0 ms
+pgbench -S run 3: latency average = 0.134 ms tps = 14928.672995 (without initial connection time)  pause Max: 3688 us, stalled on I/O 0 ms
+pgbench -S run 4: latency average = 0.134 ms tps = 14909.691407 (without initial connection time)  pause Max: 224 us, stalled on I/O 0 ms
+pgbench -S run 5: latency average = 0.137 ms tps = 14645.649882 (without initial connection time)  pause Max: 121 us, stalled on I/O 0 ms
+sum(abalance) run 1: Time: 701.025 ms pause Max: 103 us
+sum(abalance) run 2: Time: 721.400 ms pause Max: 134 us
+sum(abalance) run 3: Time: 709.543 ms pause Max: 159 us
+sum(abalance) run 4: Time: 696.741 ms pause Max: 137 us
+sum(abalance) run 5: Time: 697.468 ms pause Max: 276 us
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+plan for count(*): Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Index Only Scan using pgbench_accounts_pkey on pgbench_accounts 
+plan for sum(abalance): Finalize Aggregate   ->  Gather         Workers Planned: 2         ->  Partial Aggregate               ->  Parallel Seq Scan on pgbench_accounts 
+run 1: tps = 15236.817135, io-wq threads now: 0
+  @submit[READV]: 9
+  @submit[READ]: 19
+  @to_io_wq: 0
+sum(abalance) run 1: Time: 705.836 ms, io-wq threads now: 0
+  @submit[READ]: 1888
+  @submit[READV]: 8291
+  @to_io_wq: 5366
+sum(abalance) under syscall count: Time: 691.122 ms
+  @calls[17]: 3
+  @calls[426]: 9160
+640 MB|107 MB|128MB
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kernel.io_uring_disabled=0
+kvring-uring-basic on 127.0.0.1:6403: io_uring
+sysctl 0: PING -> PONG
+== kernel.io_uring_disabled=2
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Operation not permitted (os error 1): kernel.io_uring_disabled, or a seccomp profile that answers EPERM (Docker)); one thread per client instead
+sysctl 2: PING -> PONG
+== rootless Podman, default seccomp profile
+podman: PING -> PONG
+kvring-uring-basic on 127.0.0.1:6403: io_uring not used (Function not implemented (os error 38): kernel without io_uring, or a seccomp profile that answers ENOSYS (Podman)); one thread per client instead
+RUN-EXIT 143
+
+######## smallio.sh 5 after the reset, before the second full pass
+ 17:21:23 up 17 min,  1 user,  load average: 1.26, 2.37, 1.64
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+filesystems: ext2/ext3 for /var/tmp, tmpfs for /dev/shm
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 2064 ns/op   io-wq threads: 0
+  io_uring QD1          2289 ns/op   io-wq threads: 0
+  io_uring 32/enter     1213 ns/op   io-wq threads: 0
+  pause Max: 280 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 1858 ns/op   io-wq threads: 0
+  io_uring QD1          2304 ns/op   io-wq threads: 0
+  io_uring 32/enter     1202 ns/op   io-wq threads: 0
+  pause Max: 127 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 1996 ns/op   io-wq threads: 0
+  io_uring QD1          2321 ns/op   io-wq threads: 0
+  io_uring 32/enter     1201 ns/op   io-wq threads: 0
+  pause Max: 253 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 1860 ns/op   io-wq threads: 0
+  io_uring QD1          2279 ns/op   io-wq threads: 0
+  io_uring 32/enter     1234 ns/op   io-wq threads: 0
+  pause Max: 247 us
+read 4096 B x 200000 on /var/tmp/ch16-256m.bin
+  plain                 1960 ns/op   io-wq threads: 0
+  io_uring QD1          2332 ns/op   io-wq threads: 0
+  io_uring 32/enter     1186 ns/op   io-wq threads: 0
+  pause Max: 125 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1605 ns/op   io-wq threads: 0
+  io_uring QD1          7475 ns/op   io-wq threads: 1
+  io_uring 32/enter     1611 ns/op   io-wq threads: 1
+  pause Max: 204 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1607 ns/op   io-wq threads: 0
+  io_uring QD1          7561 ns/op   io-wq threads: 1
+  io_uring 32/enter     1643 ns/op   io-wq threads: 1
+  pause Max: 146 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1829 ns/op   io-wq threads: 0
+  io_uring QD1          7572 ns/op   io-wq threads: 1
+  io_uring 32/enter     1642 ns/op   io-wq threads: 1
+  pause Max: 166 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1625 ns/op   io-wq threads: 0
+  io_uring QD1          7773 ns/op   io-wq threads: 1
+  io_uring 32/enter     1675 ns/op   io-wq threads: 1
+  pause Max: 154 us
+write 64 B x 100000 on /var/tmp/ch16-small.out
+  plain                 1612 ns/op   io-wq threads: 0
+  io_uring QD1          7633 ns/op   io-wq threads: 1
+  io_uring 32/enter     1630 ns/op   io-wq threads: 1
+  pause Max: 191 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1487 ns/op   io-wq threads: 0
+  io_uring QD1          7353 ns/op   io-wq threads: 1
+  io_uring 32/enter     1442 ns/op   io-wq threads: 1
+  pause Max: 199 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1440 ns/op   io-wq threads: 0
+  io_uring QD1          7287 ns/op   io-wq threads: 1
+  io_uring 32/enter     1419 ns/op   io-wq threads: 1
+  pause Max: 131 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1425 ns/op   io-wq threads: 0
+  io_uring QD1          7457 ns/op   io-wq threads: 1
+  io_uring 32/enter     1599 ns/op   io-wq threads: 1
+  pause Max: 248 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1468 ns/op   io-wq threads: 0
+  io_uring QD1          7513 ns/op   io-wq threads: 1
+  io_uring 32/enter     1666 ns/op   io-wq threads: 1
+  pause Max: 231 us
+write 64 B x 100000 on /dev/shm/ch16-small.out
+  plain                 1620 ns/op   io-wq threads: 0
+  io_uring QD1          7241 ns/op   io-wq threads: 1
+  io_uring 32/enter     1441 ns/op   io-wq threads: 1
+  pause Max: 169 us

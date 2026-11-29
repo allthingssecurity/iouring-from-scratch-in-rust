@@ -1,0 +1,8 @@
+[package]
+name = "rtdemo"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+uringrt = { path = "../uringrt" }
+io-uring = "=0.7.16"

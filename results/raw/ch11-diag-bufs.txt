@@ -1,0 +1,13 @@
+== kvring-rt 
+"SET","647249.19","87.615","879.615","3000.319"
+"GET","619962.75","83.967","840.703","3000.319"
+client_cpu_busy 50% c0=50% c1=51%
+Counters { enters: 6719, cqes: 441118, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 56006 }
+Counters { enters: 6801, cqes: 434265, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 49373 }
+== kvring-rt --bufs 8192
+"SET","609508.31","102.207","949.247","2107.391"
+"GET","648788.94","102.335","827.903","2073.599"
+client_cpu_busy 50% c0=31% c1=70%
+Counters { enters: 7556, cqes: 384936, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 0 }
+Counters { enters: 7941, cqes: 385068, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 0 }
+

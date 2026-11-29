@@ -1,0 +1,13 @@
+rt               5000 of 5000 connections answered PONG; holding 12 s
+rt               rss 3380 -> 13184 KiB (2.0 KiB per connection), threads 3 -> 3, tcp sockets 7 -> 5008, tcp buffers 0.00 KiB and kernel 2.9 KiB per connection
+epoll            5000 of 5000 connections answered PONG; holding 12 s
+epoll            rss 2328 -> 2976 KiB (0.1 KiB per connection), threads 3 -> 3, tcp sockets 7 -> 5008, tcp buffers 0.00 KiB and kernel 3.1 KiB per connection
+uring            5000 of 5000 connections answered PONG; holding 12 s
+uring            rss 3336 -> 12308 KiB (1.8 KiB per connection), threads 3 -> 3, tcp sockets 7 -> 5008, tcp buffers 0.00 KiB and kernel 3.2 KiB per connection
+dragonfly-epoll  5000 of 5000 connections answered PONG; holding 12 s
+dragonfly-epoll  rss 31448 -> 260792 KiB (45.9 KiB per connection), threads 5 -> 5, tcp sockets 6 -> 5007, tcp buffers 0.00 KiB and kernel 3.1 KiB per connection
+626552 ../target/release/kvring-rt
+603616 ../target/release/rtdemo
+559920 ../target/release/kvring-epoll
+540392 ../target/release/kvring-threads
+569648 ../target/release/kvring-uring

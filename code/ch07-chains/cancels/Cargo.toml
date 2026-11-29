@@ -1,0 +1,9 @@
+[package]
+name = "cancels"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+io-uring = "=0.7.16"
+libc = "=0.2.191"
+cqeshow = { path = "../cqeshow" }

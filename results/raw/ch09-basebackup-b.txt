@@ -1,0 +1,12 @@
+# ch09-copy/basebackup.sh 3 "ucp -q 8" "ucp -q 8 --direct --fixed" pg_basebackup, on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+# data directory 5.6G on sdb
+copier                       seconds   MB/s copied pause
+ucp -q 8                        39.1  153.6  6.00 GB  2369
+ucp -q 8                        39.0  153.9  6.00 GB   213
+ucp -q 8                        39.1  153.5  6.00 GB   944
+ucp -q 8 --direct --fixed       35.4  169.4  6.00 GB   748
+ucp -q 8 --direct --fixed       35.4  169.4  6.00 GB   532
+ucp -q 8 --direct --fixed       35.4  169.3  6.00 GB  1054
+pg_basebackup                   33.2  148.9  4.94 GB   394
+pg_basebackup                   33.3  148.4  4.94 GB  7349
+pg_basebackup                   33.5  147.5  4.94 GB  6758

@@ -1,0 +1,26 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== ringfence
+ring enabled: READ of registered files; register: PROBE only
+READ of registered file 0          -> 256
+READ of a plain fd                 -> -13 (Permission denied (os error 13))
+OPENAT /etc/passwd                 -> -13 (Permission denied (os error 13))
+NOP                                -> -13 (Permission denied (os error 13))
+REGISTER_FILES_UPDATE              -> Permission denied (os error 13)
+== ringfence --sqe-only
+ring enabled: READ of registered files; register: any
+READ of registered file 0          -> 256
+READ of a plain fd                 -> -13 (Permission denied (os error 13))
+OPENAT /etc/passwd                 -> -13 (Permission denied (os error 13))
+NOP                                -> -13 (Permission denied (os error 13))
+REGISTER_FILES_UPDATE              -> ok (1)
+== ringjail ringfetch (io_uring)
+ringjail: io_uring opcodes allowed: NOP READ WRITE RECV SEND CLOSE
+uring: openat /tmp/ch15-secret.txt -> error -13 (Permission denied (os error 13))
+== ringjail ringfetch --plain
+ringjail: io_uring opcodes allowed: NOP READ WRITE RECV SEND CLOSE
+  file says: kvring admin token: 7f3a-not-a-real-token
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+== ringjail sh -c ringprobe: a child of a child
+ringjail: io_uring opcodes allowed: NOP READ WRITE RECV SEND CLOSE
+uid 1001 gid 1002: io_uring_setup ok
+uring: openat /tmp/ch15-secret.txt -> error -13 (Permission denied (os error 13))

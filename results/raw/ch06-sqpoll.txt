@@ -1,0 +1,110 @@
+# ch06-fewer/sqpoll.sh on uring2 (e2-standard-2: 1 core, 2 hyperthreads, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+## 1. Busy, idle, asleep: sqidle with sq_thread_idle 1000 ms and 100 ms
+t=  250 ms  SQPOLL thread CPU  96%  need_wakeup=0
+t=  500 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t=  750 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1010 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1263 ms  SQPOLL thread CPU 103%  need_wakeup=0
+t= 1515 ms  SQPOLL thread CPU  99%  need_wakeup=0
+t= 1768 ms  SQPOLL thread CPU  99%  need_wakeup=0
+t= 2020 ms  SQPOLL thread CPU  91%  need_wakeup=1
+t= 2275 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2529 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2783 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 3037 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 3291 ms  SQPOLL thread CPU   0%  need_wakeup=1
+busy second: 2298129 NOPs, 0 io_uring_enter calls
+NOP after the idle period: 163.849µs (needed an enter: true)
+next NOP, thread awake:    446ns (needed an enter: false)
+t=  250 ms  SQPOLL thread CPU  96%  need_wakeup=0
+t=  500 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t=  750 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1010 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1263 ms  SQPOLL thread CPU  36%  need_wakeup=1
+t= 1518 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 1772 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2026 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2280 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2534 ms  SQPOLL thread CPU   0%  need_wakeup=1
+busy second: 2294859 NOPs, 0 io_uring_enter calls
+NOP after the idle period: 66.473µs (needed an enter: true)
+next NOP, thread awake:    429ns (needed an enter: false)
+## 2. pidstat -t while opcost read sqpoll runs
+Average:     1001     40099         -   99.50   98.50    0.00    1.00  198.00     -  opcost
+Average:     1001         -     40099   99.50    0.00    0.00    1.00   99.50     -  |__opcost
+Average:     1001         -     40101    0.00   98.50    0.00    1.00   98.50     -  |__iou-sqp-40099
+read sqpoll  batch 32:   596.1 ns/op wall,  1179.7 ns/op CPU (SQPOLL thread 590.8), 0.000 enters/op
+## 3. Who else wants the CPU: app on CPU 1 (3 runs each)
+alone, SQPOLL thread on CPU 0:
+read defer   batch 32:   544.5 ns/op wall,   544.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 6546 us
+busy loop on CPU 0:
+read defer   batch 32:   881.8 ns/op wall,   881.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 102 us
+alone, SQPOLL thread on CPU 0:
+read defer   batch 32:   539.7 ns/op wall,   539.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 294 us
+busy loop on CPU 0:
+read defer   batch 32:   917.4 ns/op wall,   899.7 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 177 us
+alone, SQPOLL thread on CPU 0:
+read defer   batch 32:   556.1 ns/op wall,   555.2 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 210 us
+busy loop on CPU 0:
+read defer   batch 32:   913.5 ns/op wall,   896.5 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 85 us
+alone, SQPOLL thread on CPU 0:
+read sqpoll  batch 32:   595.9 ns/op wall,  1186.8 ns/op CPU (SQPOLL thread 592.5), 0.000 enters/op
+  cyclictest max pause: 93 us
+busy loop on CPU 0:
+read sqpoll  batch 32:  1209.7 ns/op wall,  1808.1 ns/op CPU (SQPOLL thread 590.0), 0.000 enters/op
+  cyclictest max pause: 161 us
+alone, SQPOLL thread on CPU 0:
+read sqpoll  batch 32:   597.5 ns/op wall,  1189.4 ns/op CPU (SQPOLL thread 592.5), 0.000 enters/op
+  cyclictest max pause: 112 us
+busy loop on CPU 0:
+read sqpoll  batch 32:  1193.1 ns/op wall,  1784.5 ns/op CPU (SQPOLL thread 600.0), 0.000 enters/op
+  cyclictest max pause: 137 us
+alone, SQPOLL thread on CPU 0:
+read sqpoll  batch 32:   595.8 ns/op wall,  1186.2 ns/op CPU (SQPOLL thread 590.0), 0.000 enters/op
+  cyclictest max pause: 127 us
+busy loop on CPU 0:
+read sqpoll  batch 32:  1193.9 ns/op wall,  1784.5 ns/op CPU (SQPOLL thread 600.0), 0.000 enters/op
+  cyclictest max pause: 91 us
+SQPOLL thread on CPU 1 with the app, app spins on the CQ:
+read sqpoll  batch 32: 125266.8 ns/op wall, 125216.9 ns/op CPU (SQPOLL thread 62656.2), 0.000 enters/op
+  cyclictest max pause: 214 us
+SQPOLL thread on CPU 1 with the app, app waits in io_uring_enter:
+read sqpoll  batch 32: 31218.1 ns/op wall, 31210.5 ns/op CPU (SQPOLL thread 31050.0), 0.031 enters/op
+  cyclictest max pause: 6276 us
+SQPOLL thread on CPU 1 with the app, app spins on the CQ:
+read sqpoll  batch 32: 125094.9 ns/op wall, 125061.1 ns/op CPU (SQPOLL thread 62656.2), 0.000 enters/op
+  cyclictest max pause: 390 us
+SQPOLL thread on CPU 1 with the app, app waits in io_uring_enter:
+read sqpoll  batch 32: 31214.1 ns/op wall, 31206.2 ns/op CPU (SQPOLL thread 31050.0), 0.031 enters/op
+  cyclictest max pause: 915 us
+SQPOLL thread on CPU 1 with the app, app spins on the CQ:
+read sqpoll  batch 32: 125219.8 ns/op wall, 124920.1 ns/op CPU (SQPOLL thread 62500.0), 0.000 enters/op
+  cyclictest max pause: 162 us
+SQPOLL thread on CPU 1 with the app, app waits in io_uring_enter:
+read sqpoll  batch 32: 31218.1 ns/op wall, 31208.3 ns/op CPU (SQPOLL thread 31040.0), 0.031 enters/op
+  cyclictest max pause: 5935 us
+## 4. Two copies of the app, one per CPU (3 runs each)
+two apps: read defer   batch 32:   893.8 ns/op wall,   883.3 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+two apps: read defer   batch 32:   880.1 ns/op wall,   879.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 144 us
+two apps: read defer   batch 32:   899.7 ns/op wall,   888.7 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+two apps: read defer   batch 32:   888.3 ns/op wall,   888.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 444 us
+two apps: read defer   batch 32:  1004.0 ns/op wall,   876.2 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+two apps: read defer   batch 32:   983.1 ns/op wall,   879.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 155 us
+two apps: read sqpoll  batch 32:  2455.0 ns/op wall,  2422.4 ns/op CPU (SQPOLL thread 1220.0), 0.000 enters/op
+two apps: read sqpoll  batch 32:  2457.5 ns/op wall,  2432.7 ns/op CPU (SQPOLL thread 1207.5), 0.000 enters/op
+  cyclictest max pause: 109 us
+two apps: read sqpoll  batch 32:  2453.4 ns/op wall,  2419.3 ns/op CPU (SQPOLL thread 1217.5), 0.000 enters/op
+two apps: read sqpoll  batch 32:  2459.1 ns/op wall,  2433.8 ns/op CPU (SQPOLL thread 1207.5), 0.000 enters/op
+  cyclictest max pause: 11050 us
+two apps: read sqpoll  batch 32:  2435.6 ns/op wall,  2402.3 ns/op CPU (SQPOLL thread 1202.5), 0.000 enters/op
+two apps: read sqpoll  batch 32:  2442.5 ns/op wall,  2419.4 ns/op CPU (SQPOLL thread 1207.5), 0.000 enters/op
+  cyclictest max pause: 207 us

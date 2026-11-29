@@ -1,0 +1,12 @@
+== kvring-rt, 5000 connections, 12000000 requests
+"SET","627976.38","87.167","103.935","3000.319"
+"GET","627976.38","91.199","218.111","3000.319"
+client_cpu_busy 74% c0=75% c1=74%
+Counters { enters: 7358, cqes: 1796612, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 281352 }
+Counters { enters: 7435, cqes: 1824394, dropped: 0, cancels: 0, orphans_done: 0, orphan_bytes: 0, nobufs: 319650 }
+== kvring-uring, 5000 connections, 12000000 requests
+"SET","628305.12","124.159","152.959","170.111"
+"GET","575788.12","134.655","191.231","217.215"
+client_cpu_busy 64% c0=53% c1=74%
+thread 0: Stats { enters: 13256, cqes: 752788, recvs: 373936, sends: 373936, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_
+thread 1: Stats { enters: 13440, cqes: 757212, recvs: 376064, sends: 376064, partial_sends: 0, enobufs: 0, rearms: 0, zc_notifs: 0, zc_copied: 0, max_

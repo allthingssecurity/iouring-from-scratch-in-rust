@@ -1,0 +1,26 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kvring-threads
+   22216 req/s  p50  42.2 us  p99  74.7 us  p99.9  209.6 us
+@calls[13]: 1
+@calls[3]: 2
+@calls[204]: 2
+@calls[334]: 2
+@calls[54]: 2
+@calls[288]: 2
+@calls[28]: 2
+@calls[435]: 2
+@calls[273]: 2
+@calls[60]: 2
+@calls[186]: 4
+@calls[11]: 5
+@calls[9]: 6
+@calls[10]: 6
+@calls[131]: 6
+@calls[14]: 9
+@calls[44]: 44433
+@calls[45]: 44435
+== kvring-uring-basic
+   21064 req/s  p50  44.2 us  p99  87.0 us  p99.9  266.6 us
+@calls[3]: 2
+@calls[54]: 2
+@calls[426]: 84262

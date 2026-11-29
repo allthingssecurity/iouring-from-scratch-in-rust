@@ -1,0 +1,21 @@
+# ch08-languages/sizes.sh and buildtime.sh 3
+# on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+Using private SSH key [/Users/user/.ssh/google_compute_engine] to log in.
+14
+program     lines  crates     built  stripped  shared libraries
+qcp-sync       20       0    456160    346808  libgcc_s.so.1 libc.so.6 
+qcp-uring      70       4    462248    351384  libc.so.6 libgcc_s.so.1 
+qcp-rustix    137       3    458248    348808  libgcc_s.so.1 libc.so.6 
+qcp-c          87       -     16672     14472  liburing.so.2 libc.so.6 
+qcp-tokio      38      13    885944    609144  libgcc_s.so.1 libc.so.6 
+qcp-monoio     41      22    584016    424168  libgcc_s.so.1 libc.so.6 
+qcp-compio     40      63    845656    582040  libgcc_s.so.1 libc.so.6 
+rustc 1.100.1 (20ddd0171 2026-11-25)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+qcp-sync       0.3 s    0.3 s    0.3 s
+qcp-uring      3.5 s    3.4 s    3.5 s
+qcp-rustix    12.8 s   13.0 s   30.0 s
+qcp-c          2.0 s    0.2 s    0.2 s
+qcp-tokio     17.6 s   16.4 s   17.1 s
+qcp-monoio    20.5 s   19.8 s   19.8 s
+qcp-compio    41.6 s   40.4 s   40.3 s

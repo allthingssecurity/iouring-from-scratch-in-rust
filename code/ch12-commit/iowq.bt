@@ -1,0 +1,7 @@
+// Which of kvring-group's SQEs run inline and which go to an io-wq worker?
+tracepoint:io_uring:io_uring_submit_req /comm == "kvring-group"/ {
+  @submitted[args->opcode] = count();
+}
+tracepoint:io_uring:io_uring_queue_async_work /comm == "kvring-group"/ {
+  @to_iowq[args->opcode] = count();
+}

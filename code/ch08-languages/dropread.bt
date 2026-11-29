@@ -1,0 +1,11 @@
+// Every SQE and CQE of the programs named dropread-*, in ms since the first.
+tracepoint:io_uring:io_uring_submit_req /strncmp(comm, "dropread", 8) == 0/ {
+  if (@t0 == 0) { @t0 = nsecs; }
+  printf("%6d ms  submit   %-12s user_data %llx\n", (nsecs - @t0) / 1000000,
+         str(args.op_str), args.user_data);
+}
+tracepoint:io_uring:io_uring_complete /strncmp(comm, "dropread", 8) == 0/ {
+  printf("%6d ms  complete res %-8d user_data %llx\n",
+         (nsecs - @t0) / 1000000, args.res, args.user_data);
+}
+END { clear(@t0); }

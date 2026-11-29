@@ -1,0 +1,24 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+done in 16.48 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 9.96 s, vacuum 0.37 s, primary keys 6.14 s).
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+== io_method = sync, shared_buffers = 128MB, db 755 MB
+pgbench -S run 1: latency average = 0.139 ms tps = 14345.135559 (without initial connection time)  pause Max: 4450 us
+pgbench -S run 2: latency average = 0.137 ms tps = 14641.983390 (without initial connection time)  pause Max: 264 us
+pgbench -S run 3: latency average = 0.137 ms tps = 14617.987593 (without initial connection time)  pause Max: 169 us
+count(*) run 1: Time: 647.325 ms pause Max: 144 us
+count(*) run 2: Time: 602.539 ms pause Max: 128 us
+count(*) run 3: Time: 619.934 ms pause Max: 589 us
+== io_method = worker, shared_buffers = 128MB, db 755 MB
+pgbench -S run 1: latency average = 0.137 ms tps = 14549.282792 (without initial connection time)  pause Max: 5220 us
+pgbench -S run 2: latency average = 0.138 ms tps = 14486.680973 (without initial connection time)  pause Max: 185 us
+pgbench -S run 3: latency average = 0.138 ms tps = 14540.103756 (without initial connection time)  pause Max: 457 us
+count(*) run 1: Time: 645.154 ms pause Max: 4198 us
+count(*) run 2: Time: 604.374 ms pause Max: 248 us
+count(*) run 3: Time: 593.341 ms pause Max: 141 us
+== io_method = io_uring, shared_buffers = 128MB, db 755 MB
+pgbench -S run 1: latency average = 0.138 ms tps = 14445.395097 (without initial connection time)  pause Max: 521 us
+pgbench -S run 2: latency average = 0.144 ms tps = 13922.369737 (without initial connection time)  pause Max: 1792 us
+pgbench -S run 3: latency average = 0.147 ms tps = 13581.324204 (without initial connection time)  pause Max: 7113 us
+count(*) run 1: Time: 1063.527 ms (00:01.064) pause Max: 1463 us
+count(*) run 2: Time: 768.426 ms pause Max: 880 us
+count(*) run 3: Time: 710.410 ms pause Max: 1043 us

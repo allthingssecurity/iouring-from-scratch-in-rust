@@ -1,0 +1,41 @@
+# ch01-why/run.sh on uring1 (e2-micro, 2 shared vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp,
+# meltdown: PTI, spectre_v2/retbleed: IBRS), 2026-11-28
+== syscost run 1
+getppid() system call    829 ns
+NOP, 1 per enter        1019 ns
+NOP, 32 per enter         80 ns
+== syscost run 2
+getppid() system call    832 ns
+NOP, 1 per enter        1031 ns
+NOP, 32 per enter         81 ns
+== syscost run 3
+getppid() system call    827 ns
+NOP, 1 per enter        1021 ns
+NOP, 32 per enter         80 ns
+ucat output identical to the file
+== strace -c cat
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 22.68    0.000322          10        31        12 openat
+ 21.06    0.000299          13        23           mmap
+ 19.72    0.000280          23        12           read
+ 10.00    0.000142           6        21           close
+  9.08    0.000129           6        20           fstat
+  3.73    0.000053          26         2           munmap
+  3.24    0.000046          15         3           mprotect
+  3.03    0.000043           5         8           write
+  1.90    0.000027           9         3           brk
+  1.13    0.000016           8         2           pread64
+== strace -c ucat
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 31.32    0.000352          20        17           io_uring_enter
+ 21.89    0.000246           7        32           write
+  7.38    0.000083          16         5           read
+  7.12    0.000080          16         5           mprotect
+  4.72    0.000053          17         3           munmap
+  4.45    0.000050           3        15           mmap
+  3.91    0.000044           8         5           openat
+  3.74    0.000042           7         6           close
+  3.38    0.000038           7         5           rt_sigaction
+  3.29    0.000037          37         1           io_uring_setup

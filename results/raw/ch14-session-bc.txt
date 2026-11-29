@@ -1,0 +1,177 @@
+# ch14-observe: bt-demo.sh, pg-tl.sh 4, df-tl.sh 400000, on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+== bt/rings.bt while PostgreSQL starts with io_method=io_uring
+143 rings created; the first three:
+postgres         pid 117786  sq 64    cq 128   flags 0x4000
+postgres         pid 117786  sq 64    cq 128   flags 0x4000
+postgres         pid 117786  sq 64    cq 128   flags 0x4000
+== bt/ops.bt and bt/lat.bt during ucp copying 256 MiB, cold
+
+
+
+@submitted[ucp, READ]: 256
+@submitted[ucp, WRITE]: 256
+@to_io_wq[ucp, WRITE]: 256
+
+
+
+
+@us[WRITE]: 
+[2K, 4K)               1 |                                                    |
+[4K, 8K)              18 |@@@@                                                |
+[8K, 16K)              5 |@                                                   |
+[16K, 32K)             1 |                                                    |
+[32K, 64K)           231 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+== bt/ops.bt during 10 s of a cold count(*), io_method=io_uring
+
+
+
+@submitted[postgres, READV]: 1392
+@submitted[postgres, READ]: 6825
+@to_io_wq[postgres, READV]: 1
+@to_io_wq[postgres, READ]: 3
+== backend 118112 pinned to CPU 1, 142 io_uring fds open
+submit ms   took us opcode        user_data  result path        sub tid  cpus  CQE posted by
+    0.000    3726.6 READV        ..ead11930  131072 async        118112  1>1   postgres
+    1.188    4112.8 READ         ..ead118a0  131072 async        118112  1>1   postgres
+    1.405    3909.3 READ         ..ead11780  131072 async        118112  1>1   postgres
+    2.303    4268.4 READ         ..ead119c0  131072 async        118112  1>1   postgres
+    3.881    2811.8 READ         ..ead11810  131072 async        118112  1>1   postgres
+    4.023    3954.0 READ         ..ead11930  131072 async        118112  1>1   postgres
+    5.427    2539.5 READV        ..ead11780  131072 async        118112  1>1   postgres
+    5.555    4028.3 READ         ..ead118a0  131072 async        118112  1>1   postgres
+    6.727    3775.2 READ         ..ead119c0  131072 async        118112  1>1   postgres
+    6.900    3557.0 READ         ..ead11810  131072 async        118112  1>1   postgres
+    8.070    3900.3 READ         ..ead11930  131072 async        118112  1>1   postgres
+    8.177    3814.9 READ         ..ead11780  131072 async        118112  1>1   postgres
+    9.682    3781.0 READV        ..ead118a0  131072 async        118112  1>1   postgres
+   10.613    2836.4 READ         ..ead119c0  131072 async        118112  1>1   postgres
+
+opcode         path            CQEs    p50 us    p99 us    max us
+READ           async           4478    3613.8    4685.2    9865.2
+READ           io-wq              2    2215.3    5412.8    5412.8
+READV          async            864    3602.3    4571.4    4943.9
+CQEs: 5344; submitted on CPU 0/1: 0/5344; completed on CPU 0/1: 0/5344
+-- /proc/118112/fdinfo/104 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	892830
+SqMask:	0x3f
+SqHead:	1
+SqTail:	1
+CachedSqHead:	1
+CqMask:	0x7f
+CqHead:	1
+CqTail:	1
+CachedCqTail:	1
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+-- /proc/118112/fdinfo/4 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	892730
+SqMask:	0x3f
+SqHead:	11824
+SqTail:	11824
+CachedSqHead:	11824
+CqMask:	0x7f
+CqHead:	11819
+CqTail:	11819
+CachedCqTail:	11819
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+== backend 118366 pinned to CPU 0, 142 io_uring fds open
+submit ms   took us opcode        user_data  result path        sub tid  cpus  CQE posted by
+    0.000    2584.9 READ         ..19111930  131072 async        118366  0>0   postgres
+    0.271    3483.2 READ         ..191119c0  131072 async        118366  0>0   postgres
+    1.476    3500.5 READ         ..19111810  131072 async        118366  0>0   postgres
+    1.614    3436.1 READ         ..191118a0  131072 async        118366  0>0   postgres
+    2.701    3429.9 READ         ..19111930  131072 async        118366  0>0   postgres
+    2.831    4658.5 READV        ..19111780  131072 async        118366  0>0   postgres
+    3.828    3675.8 READ         ..191119c0  131072 async        118366  0>0   postgres
+    5.130    3677.4 READ         ..19111810  131072 async        118366  0>0   postgres
+    5.300    3521.9 READ         ..191118a0  131072 async        118366  0>0   postgres
+    6.219    3772.4 READ         ..19111930  131072 async        118366  0>0   postgres
+    7.612    2474.6 READ         ..191119c0  131072 async        118366  0>0   postgres
+    7.745    3580.4 READV        ..19111780  131072 async        118366  0>0   postgres
+    8.930    3651.1 READ         ..191118a0  131072 async        118366  0>0   postgres
+    9.097    3497.7 READ         ..19111810  131072 async        118366  0>0   postgres
+
+opcode         path            CQEs    p50 us    p99 us    max us
+READ           async           4488    3582.1    4649.3    6501.2
+READ           io-wq              2    3822.5    4710.6    4710.6
+READV          async            856    3586.0    4706.0   12198.1
+READV          io-wq              1    3497.4    3497.4    3497.4
+CQEs: 5347; submitted on CPU 0/1: 5347/0; completed on CPU 0/1: 5347/0
+-- /proc/118366/fdinfo/104 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	894135
+SqMask:	0x3f
+SqHead:	1
+SqTail:	1
+CachedSqHead:	1
+CqMask:	0x7f
+CqHead:	1
+CqTail:	1
+CachedCqTail:	1
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+-- /proc/118366/fdinfo/4 (a ring this backend has used)
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	894035
+== dragonfly 118610: threads and rings
+        1 Proactor0
+        1 Proactor1
+        1 dragonfly
+-- /proc/118610/fdinfo/4
+  SqMask: 0x3ff SqHead: 23 SqTail: 23 CqMask: 0x7ff CqHead: 24 CqTail: 24 SqThread: -1 SqThreadCpu: -1 UserFiles: 0 UserBufs: 0 
+-- /proc/118610/fdinfo/6
+  SqMask: 0x3ff SqHead: 21 SqTail: 21 CqMask: 0x7ff CqHead: 18 CqTail: 18 SqThread: -1 SqThreadCpu: -1 UserFiles: 0 UserBufs: 0 
+== redis-benchmark, no tracing (3 runs)
+  SET: 30106.88 requests per second, p50=1.135 msec
+  GET: 30000.75 requests per second, p50=1.127 msec
+  SET: 29826.26 requests per second, p50=1.143 msec
+  GET: 30170.46 requests per second, p50=1.127 msec
+  SET: 30025.52 requests per second, p50=1.135 msec
+  GET: 30216.04 requests per second, p50=1.127 msec
+== redis-benchmark with uringtl.bt attached
+  SET: 24163.34 requests per second, p50=1.327 msec
+  GET: 23454.91 requests per second, p50=1.343 msec
+submit ms   took us opcode        user_data  result path        sub tid  cpus  CQE posted by
+    0.000      15.1 SEND              0x421       5 inline       118623  0>0   Proactor0
+    0.150      12.0 SEND              0x421       5 inline       118623  0>0   Proactor0
+    0.200      11.8 SEND              0x438       5 inline       118624  1>1   Proactor1
+    0.222       6.4 MSG_RING     ..00000000       0 inline       118624  1>1   Proactor1
+    0.242      13.7 SEND              0x421       5 inline       118623  0>0   Proactor0
+    0.284      10.9 SEND              0x438       5 inline       118624  1>1   Proactor1
+    0.345       4.9 MSG_RING     ..00000000       0 inline       118624  1>1   Proactor1
+    0.450      19.9 SEND              0x438       5 inline       118624  1>1   Proactor1
+    0.461      13.9 SEND              0x408       5 inline       118624  1>1   Proactor1
+    0.579      10.8 SEND              0x408       5 inline       118624  1>1   Proactor1
+    0.741      10.9 SEND              0x408       5 inline       118624  1>1   Proactor1
+    0.780       9.1 SEND              0x408       5 inline       118624  1>1   Proactor1
+    0.810       8.8 SEND              0x408       5 inline       118624  1>1   Proactor1
+    0.989      28.2 SEND              0x408       5 inline       118624  1>1   Proactor1
+    1.001      22.4 SEND              0x438       5 inline       118624  1>1   Proactor1
+    1.009      15.6 SEND              0x44b       5 inline       118624  1>1   Proactor1
+
+opcode         path            CQEs    p50 us    p99 us    max us
+MSG_RING       inline         84875       8.5     169.0    2095.2
+POLL_ADD       async            207 16555843.3 17054381.6 17054658.8
+POLL_ADD       inline             7       7.0      31.5      31.5
+POLL_REMOVE    inline           101      32.9      56.2      57.3
+RECV           async            101      73.9     236.6     238.6
+SEND           inline        800001      37.5     222.2    2088.3
+CQEs: 885292; submitted on CPU 0/1: 459144/426148; completed on CPU 0/1: 459144/426148

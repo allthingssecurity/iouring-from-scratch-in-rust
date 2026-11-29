@@ -1,0 +1,18 @@
+// io_uring_enter calls and SQEs submitted, by process, for $1 seconds.
+// (raw_syscalls: 426 is io_uring_enter on x86_64.)
+tracepoint:raw_syscalls:sys_enter /args->id == 426/
+{ @enters[curtask->group_leader->comm] = count(); }
+tracepoint:io_uring:io_uring_submit_req
+{ @sqes[curtask->group_leader->comm] = count(); }
+tracepoint:io_uring:io_uring_submit_req
+/curtask->group_leader->comm == "dragonfly"/
+{ @dragonfly_sqes[str(args->op_str)] = count(); }
+tracepoint:raw_syscalls:sys_enter
+/curtask->group_leader->comm == "dragonfly" ||
+ curtask->group_leader->comm == "postgres"/
+{ @all_syscalls[curtask->group_leader->comm] = count(); }
+// Which syscalls Dragonfly makes, by number (x86_64: 0 read, 1 write,
+// 20 writev, 44 sendto, 45 recvfrom, 46 sendmsg, 47 recvmsg, 202 futex).
+tracepoint:raw_syscalls:sys_enter /curtask->group_leader->comm == "dragonfly"/
+{ @dragonfly_by_nr[args->id] = count(); }
+interval:s:$1 { exit(); }

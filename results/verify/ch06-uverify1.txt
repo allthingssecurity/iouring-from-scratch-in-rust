@@ -1,0 +1,598 @@
+-rwxrwxr-x 2 user user 573920 Nov 28 10:56 ../target/release/opcost
+-rwxrwxr-x 2 user user 515528 Nov 28 10:56 ../target/release/sqidle
+build exit 0
+start 2026-11-28 10:56:31
+nop  syscall batch  1:  1171.4 ns/op wall,  1171.3 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 204 us
+nop  syscall batch  1:  1170.8 ns/op wall,  1170.7 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 116 us
+nop  syscall batch  1:  1172.6 ns/op wall,  1172.5 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 132 us
+nop  ring    batch  1:  1389.3 ns/op wall,  1389.2 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 114 us
+nop  ring    batch  1:  1409.9 ns/op wall,  1409.5 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 127 us
+nop  ring    batch  1:  1383.4 ns/op wall,  1383.2 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 102 us
+nop  regring batch  1:  1368.6 ns/op wall,  1368.5 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 122 us
+nop  regring batch  1:  1358.8 ns/op wall,  1358.6 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 94 us
+nop  regring batch  1:  1353.5 ns/op wall,  1353.3 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 161 us
+nop  coop    batch  1:  1366.9 ns/op wall,  1366.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 144 us
+nop  coop    batch  1:  1379.2 ns/op wall,  1379.1 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 112 us
+nop  coop    batch  1:  1359.4 ns/op wall,  1359.2 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 131 us
+nop  single  batch  1:  1432.5 ns/op wall,  1432.3 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 162 us
+nop  single  batch  1:  1378.1 ns/op wall,  1378.0 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 115 us
+nop  single  batch  1:  1391.1 ns/op wall,  1390.9 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 126 us
+nop  defer   batch  1:  1322.2 ns/op wall,  1322.0 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 111 us
+nop  defer   batch  1:  1306.9 ns/op wall,  1306.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 99 us
+nop  defer   batch  1:  1313.9 ns/op wall,  1313.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 116 us
+nop  sqpoll  batch  1:   437.5 ns/op wall,   871.1 ns/op CPU (SQPOLL thread 430.0), 0.000 enters/op
+  cyclictest max pause: 135 us
+nop  sqpoll  batch  1:   439.4 ns/op wall,   875.1 ns/op CPU (SQPOLL thread 430.0), 0.000 enters/op
+  cyclictest max pause: 149 us
+nop  sqpoll  batch  1:   446.0 ns/op wall,   888.7 ns/op CPU (SQPOLL thread 440.0), 0.000 enters/op
+  cyclictest max pause: 120 us
+nop  ring    batch 32:    91.1 ns/op wall,    91.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 123 us
+nop  ring    batch 32:    90.8 ns/op wall,    90.7 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 102 us
+nop  ring    batch 32:    89.9 ns/op wall,    89.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 158 us
+nop  regring batch 32:    89.6 ns/op wall,    89.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 428 us
+nop  regring batch 32:    89.2 ns/op wall,    89.2 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 182 us
+nop  regring batch 32:    92.1 ns/op wall,    92.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 138 us
+nop  coop    batch 32:    93.5 ns/op wall,    93.5 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 86 us
+nop  coop    batch 32:    92.4 ns/op wall,    92.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 131 us
+nop  coop    batch 32:    90.0 ns/op wall,    90.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 103 us
+nop  single  batch 32:    89.9 ns/op wall,    89.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 96 us
+nop  single  batch 32:    89.7 ns/op wall,    89.7 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 660 us
+nop  single  batch 32:    89.5 ns/op wall,    89.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 121 us
+nop  defer   batch 32:    92.8 ns/op wall,    92.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 121 us
+nop  defer   batch 32:    91.4 ns/op wall,    91.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 117 us
+nop  defer   batch 32:    89.0 ns/op wall,    89.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 109 us
+nop  sqpoll  batch 32:    86.0 ns/op wall,   171.3 ns/op CPU (SQPOLL thread 86.2), 0.000 enters/op
+  cyclictest max pause: 102 us
+nop  sqpoll  batch 32:    86.8 ns/op wall,   172.8 ns/op CPU (SQPOLL thread 86.2), 0.000 enters/op
+  cyclictest max pause: 3368 us
+nop  sqpoll  batch 32:    87.4 ns/op wall,   174.0 ns/op CPU (SQPOLL thread 87.5), 0.000 enters/op
+  cyclictest max pause: 111 us
+read syscall batch  1:  1497.5 ns/op wall,  1497.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 160 us
+read syscall batch  1:  1497.3 ns/op wall,  1497.2 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 162 us
+read syscall batch  1:  1529.2 ns/op wall,  1529.0 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 134 us
+read ring    batch  1:  1917.3 ns/op wall,  1917.1 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 153 us
+read ring    batch  1:  1920.7 ns/op wall,  1920.5 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 147 us
+read ring    batch  1:  1952.3 ns/op wall,  1952.1 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 167 us
+read files   batch  1:  1915.3 ns/op wall,  1915.1 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 156 us
+read files   batch  1:  2106.5 ns/op wall,  2100.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 112 us
+read files   batch  1:  1873.6 ns/op wall,  1873.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 110 us
+read bufs    batch  1:  2036.9 ns/op wall,  2036.7 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 259 us
+read bufs    batch  1:  2037.6 ns/op wall,  2037.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 90 us
+read bufs    batch  1:  2036.8 ns/op wall,  2036.6 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 139 us
+read regring batch  1:  1869.0 ns/op wall,  1868.9 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 156 us
+read regring batch  1:  1869.0 ns/op wall,  1868.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 130 us
+read regring batch  1:  1865.4 ns/op wall,  1865.1 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 88 us
+read coop    batch  1:  1837.0 ns/op wall,  1836.9 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 112 us
+read coop    batch  1:  1890.6 ns/op wall,  1890.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 139 us
+read coop    batch  1:  1875.2 ns/op wall,  1874.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 155 us
+read single  batch  1:  1875.5 ns/op wall,  1868.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 142 us
+read single  batch  1:  1898.7 ns/op wall,  1898.5 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 99 us
+read single  batch  1:  1867.8 ns/op wall,  1867.6 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 125 us
+read defer   batch  1:  1857.5 ns/op wall,  1851.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 173 us
+read defer   batch  1:  1859.5 ns/op wall,  1859.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 178 us
+read defer   batch  1:  1842.0 ns/op wall,  1841.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 3276 us
+read sqpoll  batch  1:   980.2 ns/op wall,  1951.1 ns/op CPU (SQPOLL thread 970.0), 0.000 enters/op
+  cyclictest max pause: 88 us
+read sqpoll  batch  1:   991.6 ns/op wall,  1974.0 ns/op CPU (SQPOLL thread 980.0), 0.000 enters/op
+  cyclictest max pause: 91 us
+read sqpoll  batch  1:   981.7 ns/op wall,  1954.5 ns/op CPU (SQPOLL thread 980.0), 0.000 enters/op
+  cyclictest max pause: 122 us
+read ring    batch 32:   682.9 ns/op wall,   682.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 154 us
+read ring    batch 32:   690.1 ns/op wall,   690.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 170 us
+read ring    batch 32:   677.9 ns/op wall,   677.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 152 us
+read files   batch 32:   647.1 ns/op wall,   647.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 157 us
+read files   batch 32:   666.9 ns/op wall,   666.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 165 us
+read files   batch 32:   650.1 ns/op wall,   650.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 143 us
+read bufs    batch 32:   754.2 ns/op wall,   754.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 126 us
+read bufs    batch 32:   836.7 ns/op wall,   835.5 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 156 us
+read bufs    batch 32:   751.6 ns/op wall,   751.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 141 us
+read regring batch 32:   646.6 ns/op wall,   646.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 143 us
+read regring batch 32:   646.1 ns/op wall,   646.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 135 us
+read regring batch 32:   646.3 ns/op wall,   646.3 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 139 us
+read coop    batch 32:   646.2 ns/op wall,   646.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 162 us
+read coop    batch 32:   646.0 ns/op wall,   646.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 176 us
+read coop    batch 32:   662.1 ns/op wall,   662.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 90 us
+read single  batch 32:   645.2 ns/op wall,   645.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 140 us
+read single  batch 32:   641.8 ns/op wall,   641.7 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 2492 us
+read single  batch 32:   653.6 ns/op wall,   653.5 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 141 us
+read defer   batch 32:   685.6 ns/op wall,   683.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 162 us
+read defer   batch 32:   650.7 ns/op wall,   650.7 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 137 us
+read defer   batch 32:   648.5 ns/op wall,   648.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 129 us
+read sqpoll  batch 32:   796.8 ns/op wall,  1586.0 ns/op CPU (SQPOLL thread 790.0), 0.000 enters/op
+  cyclictest max pause: 139 us
+read sqpoll  batch 32:   802.8 ns/op wall,  1596.5 ns/op CPU (SQPOLL thread 795.0), 0.000 enters/op
+  cyclictest max pause: 85 us
+read sqpoll  batch 32:   806.6 ns/op wall,  1605.6 ns/op CPU (SQPOLL thread 800.0), 0.000 enters/op
+  cyclictest max pause: 142 us
+echo syscall batch  1:  3084.0 ns/op wall,  3083.6 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 133 us
+echo syscall batch  1:  3116.8 ns/op wall,  3116.5 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 105 us
+echo syscall batch  1:  3084.8 ns/op wall,  3084.6 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 638 us
+echo ring    batch  1:  3585.0 ns/op wall,  3584.5 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 155 us
+echo ring    batch  1:  3627.4 ns/op wall,  3627.0 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 135 us
+echo ring    batch  1:  3550.8 ns/op wall,  3550.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 114 us
+echo files   batch  1:  3611.9 ns/op wall,  3611.5 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 103 us
+echo files   batch  1:  3553.2 ns/op wall,  3552.7 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 145 us
+echo files   batch  1:  3571.3 ns/op wall,  3570.9 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 164 us
+echo regring batch  1:  4218.7 ns/op wall,  4209.7 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 119 us
+echo regring batch  1:  3531.8 ns/op wall,  3531.3 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 160 us
+echo regring batch  1:  3609.9 ns/op wall,  3609.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 148 us
+echo coop    batch  1:  3584.3 ns/op wall,  3583.9 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 151 us
+echo coop    batch  1:  3523.3 ns/op wall,  3522.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 129 us
+echo coop    batch  1:  3598.2 ns/op wall,  3597.7 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 177 us
+echo single  batch  1:  3599.9 ns/op wall,  3599.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 127 us
+echo single  batch  1:  3523.8 ns/op wall,  3523.3 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 124 us
+echo single  batch  1:  3582.1 ns/op wall,  3581.6 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 105 us
+echo defer   batch  1:  3555.2 ns/op wall,  3554.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 6276 us
+echo defer   batch  1:  3490.4 ns/op wall,  3489.9 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 134 us
+echo defer   batch  1:  3511.0 ns/op wall,  3510.7 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 125 us
+echo sqpoll  batch  1:  3092.1 ns/op wall,  6153.1 ns/op CPU (SQPOLL thread 3050.0), 0.000 enters/op
+  cyclictest max pause: 117 us
+echo sqpoll  batch  1:  3095.3 ns/op wall,  6159.6 ns/op CPU (SQPOLL thread 3050.0), 0.000 enters/op
+  cyclictest max pause: 119 us
+echo sqpoll  batch  1:  3088.9 ns/op wall,  6145.1 ns/op CPU (SQPOLL thread 3050.0), 0.000 enters/op
+  cyclictest max pause: 119 us
+echo ring    batch 32:  2029.7 ns/op wall,  2029.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 103 us
+echo ring    batch 32:  2097.0 ns/op wall,  2096.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 124 us
+echo ring    batch 32:  2096.8 ns/op wall,  2096.7 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 163 us
+echo files   batch 32:  2017.7 ns/op wall,  2017.5 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 202 us
+echo files   batch 32:  2023.5 ns/op wall,  2023.3 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 113 us
+echo files   batch 32:  2084.2 ns/op wall,  2084.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 146 us
+echo regring batch 32:  2044.8 ns/op wall,  2044.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 131 us
+echo regring batch 32:  1998.4 ns/op wall,  1998.2 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 133 us
+echo regring batch 32:  1997.3 ns/op wall,  1997.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 204 us
+echo coop    batch 32:  1997.6 ns/op wall,  1997.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 92 us
+echo coop    batch 32:  2047.4 ns/op wall,  2047.2 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 150 us
+echo coop    batch 32:  2000.2 ns/op wall,  2000.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 112 us
+echo single  batch 32:  2005.8 ns/op wall,  2005.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 124 us
+echo single  batch 32:  1988.3 ns/op wall,  1988.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 119 us
+echo single  batch 32:  2060.1 ns/op wall,  2059.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 171 us
+echo defer   batch 32:  2010.0 ns/op wall,  2009.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 151 us
+echo defer   batch 32:  2016.2 ns/op wall,  2016.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 163 us
+echo defer   batch 32:  2079.1 ns/op wall,  2077.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 100 us
+echo sqpoll  batch 32:  2623.4 ns/op wall,  5217.1 ns/op CPU (SQPOLL thread 2600.2), 0.000 enters/op
+  cyclictest max pause: 138 us
+echo sqpoll  batch 32:  2622.3 ns/op wall,  5216.5 ns/op CPU (SQPOLL thread 2600.2), 0.000 enters/op
+  cyclictest max pause: 1702 us
+echo sqpoll  batch 32:  2626.4 ns/op wall,  5225.2 ns/op CPU (SQPOLL thread 2600.2), 0.000 enters/op
+  cyclictest max pause: 108 us
+armed ring    batch  1:  3995.1 ns/op wall,  3994.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 121 us
+armed ring    batch  1:  3937.6 ns/op wall,  3937.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 188 us
+armed ring    batch  1:  3933.2 ns/op wall,  3932.9 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 114 us
+armed files   batch  1:  3906.7 ns/op wall,  3906.3 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 131 us
+armed files   batch  1:  3918.0 ns/op wall,  3917.6 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 109 us
+armed files   batch  1:  3902.9 ns/op wall,  3902.5 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 111 us
+armed regring batch  1:  3888.8 ns/op wall,  3888.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 111 us
+armed regring batch  1:  3887.8 ns/op wall,  3887.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 180 us
+armed regring batch  1:  3870.7 ns/op wall,  3870.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 148 us
+armed coop    batch  1:  3874.1 ns/op wall,  3873.8 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 129 us
+armed coop    batch  1:  3903.6 ns/op wall,  3903.2 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 127 us
+armed coop    batch  1:  3989.8 ns/op wall,  3975.1 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 104 us
+armed single  batch  1:  3901.7 ns/op wall,  3901.2 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 178 us
+armed single  batch  1:  3889.9 ns/op wall,  3889.4 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 176 us
+armed single  batch  1:  3861.8 ns/op wall,  3861.3 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 129 us
+armed defer   batch  1:  3773.5 ns/op wall,  3773.0 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 121 us
+armed defer   batch  1:  3866.6 ns/op wall,  3866.2 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 116 us
+armed defer   batch  1:  3784.6 ns/op wall,  3784.1 ns/op CPU (SQPOLL thread 0.0), 1.000 enters/op
+  cyclictest max pause: 148 us
+armed sqpoll  batch  1:  3099.3 ns/op wall,  6167.4 ns/op CPU (SQPOLL thread 3050.0), 0.000 enters/op
+  cyclictest max pause: 149 us
+armed sqpoll  batch  1:  3087.9 ns/op wall,  6144.8 ns/op CPU (SQPOLL thread 3050.0), 0.000 enters/op
+  cyclictest max pause: 103 us
+armed sqpoll  batch  1:  3088.5 ns/op wall,  6146.1 ns/op CPU (SQPOLL thread 3050.0), 0.000 enters/op
+  cyclictest max pause: 156 us
+armed ring    batch 32:  2301.7 ns/op wall,  2301.5 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 144 us
+armed ring    batch 32:  2259.3 ns/op wall,  2259.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 114 us
+armed ring    batch 32:  2262.1 ns/op wall,  2261.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 162 us
+armed files   batch 32:  2293.1 ns/op wall,  2292.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 165 us
+armed files   batch 32:  2279.2 ns/op wall,  2278.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 2743 us
+armed files   batch 32:  2238.7 ns/op wall,  2238.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 119 us
+armed regring batch 32:  2544.0 ns/op wall,  2542.0 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 144 us
+armed regring batch 32:  2221.7 ns/op wall,  2221.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 176 us
+armed regring batch 32:  2216.6 ns/op wall,  2216.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 139 us
+armed coop    batch 32:  2228.3 ns/op wall,  2228.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 132 us
+armed coop    batch 32:  2226.5 ns/op wall,  2226.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 171 us
+armed coop    batch 32:  2227.8 ns/op wall,  2227.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 115 us
+armed single  batch 32:  2230.1 ns/op wall,  2229.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 261 us
+armed single  batch 32:  2227.0 ns/op wall,  2226.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 173 us
+armed single  batch 32:  2270.5 ns/op wall,  2270.2 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 179 us
+armed defer   batch 32:  2241.8 ns/op wall,  2241.7 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 155 us
+armed defer   batch 32:  2202.6 ns/op wall,  2202.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 192 us
+armed defer   batch 32:  2287.3 ns/op wall,  2287.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 167 us
+armed sqpoll  batch 32:  2951.6 ns/op wall,  5848.9 ns/op CPU (SQPOLL thread 2920.2), 0.000 enters/op
+  cyclictest max pause: 81 us
+armed sqpoll  batch 32:  3072.9 ns/op wall,  5958.0 ns/op CPU (SQPOLL thread 2970.2), 0.000 enters/op
+  cyclictest max pause: 173 us
+armed sqpoll  batch 32:  2920.9 ns/op wall,  5809.6 ns/op CPU (SQPOLL thread 2890.2), 0.000 enters/op
+  cyclictest max pause: 92 us
+
+== regring.sh
+== register_ring_fd, the right way: opcost nop regring 1
+io_uring_register(3, IORING_REGISTER_RING_FDS, [{offset=-1, data=3}], 1) = 1
+io_uring_enter(0, 1, 1, IORING_ENTER_GETEVENTS|IORING_ENTER_REGISTERED_RING, NULL, 128) = 1
+io_uring_enter(0, 1, 1, IORING_ENTER_GETEVENTS|IORING_ENTER_REGISTERED_RING, NULL, 128) = 1
+== register_ring_fd, the lost way: opcost nop regring 1
+io_uring_register(3, IORING_REGISTER_RING_FDS, [{offset=-1, data=3}], 1) = 1
+io_uring_enter(3, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+io_uring_enter(3, 1, 1, IORING_ENTER_GETEVENTS, NULL, 128) = 1
+
+== perfbufs.sh
+== opcost read files 32
+read files   batch 32:   646.7 ns/op wall,   646.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+    30.61%  [k] rep_movs_alternative
+     7.06%  [k] filemap_read
+     4.23%  [k] _copy_to_iter
+     3.76%  [k] io_issue_sqe
+     3.32%  [k] filemap_get_read_batch
+     3.31%  [k] __fsnotify_parent
+     3.30%  [k] do_syscall_64
+     2.81%  [k] filemap_get_pages
+     2.71%  [k] apparmor_file_permission
+     2.46%  [.] syscall
+     2.16%  [k] __io_read
+     2.12%  [k] io_req_io_notify
+== opcost read bufs 32
+read bufs    batch 32:   783.6 ns/op wall,   783.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+    42.03%  [k] memcpy_orig
+     5.76%  [k] filemap_read
+     3.06%  [k] io_issue_sqe
+     3.01%  [k] filemap_get_read_batch
+     3.00%  [k] do_syscall_64
+     2.77%  [k] _copy_to_iter
+     2.36%  [k] __fsnotify_parent
+     2.29%  [.] syscall
+     2.20%  [k] apparmor_file_permission
+     2.18%  [k] filemap_get_pages
+     2.09%  [k] __io_read
+     1.86%  [k] io_req_io_notify
+
+== sqpoll.sh
+## 1. Busy, idle, asleep: sqidle with sq_thread_idle 1000 ms and 100 ms
+t=  250 ms  SQPOLL thread CPU  96%  need_wakeup=0
+t=  500 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t=  750 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1010 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1262 ms  SQPOLL thread CPU 103%  need_wakeup=0
+t= 1514 ms  SQPOLL thread CPU  99%  need_wakeup=0
+t= 1767 ms  SQPOLL thread CPU  99%  need_wakeup=0
+t= 2019 ms  SQPOLL thread CPU  91%  need_wakeup=1
+t= 2273 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2527 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2780 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 3034 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 3288 ms  SQPOLL thread CPU   0%  need_wakeup=1
+busy second: 1548220 NOPs, 0 io_uring_enter calls
+NOP after the idle period: 83.576µs (needed an enter: true)
+next NOP, thread awake:    625ns (needed an enter: false)
+t=  250 ms  SQPOLL thread CPU  96%  need_wakeup=0
+t=  500 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t=  750 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1010 ms  SQPOLL thread CPU 100%  need_wakeup=0
+t= 1263 ms  SQPOLL thread CPU  36%  need_wakeup=1
+t= 1517 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 1770 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2024 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2277 ms  SQPOLL thread CPU   0%  need_wakeup=1
+t= 2531 ms  SQPOLL thread CPU   0%  need_wakeup=1
+busy second: 1541277 NOPs, 0 io_uring_enter calls
+NOP after the idle period: 70.444µs (needed an enter: true)
+next NOP, thread awake:    415ns (needed an enter: false)
+## 2. pidstat -t while opcost read sqpoll runs
+Average:     1001     35213         -  100.00  100.00    0.00    0.00  200.00     -  opcost
+Average:     1001         -     35213  100.00    0.00    0.00    0.00  100.00     -  |__opcost
+Average:     1001         -     35215    0.00  100.00    0.00    0.00  100.00     -  |__iou-sqp-35213
+read sqpoll  batch 32:   848.8 ns/op wall,  1634.6 ns/op CPU (SQPOLL thread 816.7), 0.000 enters/op
+## 3. Who else wants the CPU: app on CPU 1 (3 runs each)
+alone, SQPOLL thread on CPU 0:
+read defer   batch 32:   647.0 ns/op wall,   646.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 173 us
+busy loop on CPU 0:
+read defer   batch 32:  1153.5 ns/op wall,  1153.2 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 103 us
+alone, SQPOLL thread on CPU 0:
+read defer   batch 32:   649.0 ns/op wall,   648.9 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 636 us
+busy loop on CPU 0:
+read defer   batch 32:  1139.9 ns/op wall,  1139.3 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 130 us
+alone, SQPOLL thread on CPU 0:
+read defer   batch 32:   649.9 ns/op wall,   649.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 146 us
+busy loop on CPU 0:
+read defer   batch 32:  1145.7 ns/op wall,  1145.6 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 100 us
+alone, SQPOLL thread on CPU 0:
+read sqpoll  batch 32:   798.0 ns/op wall,  1588.7 ns/op CPU (SQPOLL thread 790.0), 0.000 enters/op
+  cyclictest max pause: 124 us
+busy loop on CPU 0:
+read sqpoll  batch 32:  1601.5 ns/op wall,  2393.8 ns/op CPU (SQPOLL thread 800.0), 0.000 enters/op
+  cyclictest max pause: 91 us
+alone, SQPOLL thread on CPU 0:
+read sqpoll  batch 32:   800.5 ns/op wall,  1593.8 ns/op CPU (SQPOLL thread 792.5), 0.000 enters/op
+  cyclictest max pause: 104 us
+busy loop on CPU 0:
+read sqpoll  batch 32:  1601.5 ns/op wall,  2394.0 ns/op CPU (SQPOLL thread 800.0), 0.000 enters/op
+  cyclictest max pause: 100 us
+alone, SQPOLL thread on CPU 0:
+read sqpoll  batch 32:   806.9 ns/op wall,  1601.1 ns/op CPU (SQPOLL thread 795.0), 0.000 enters/op
+  cyclictest max pause: 116 us
+busy loop on CPU 0:
+read sqpoll  batch 32:  1732.8 ns/op wall,  2474.9 ns/op CPU (SQPOLL thread 850.0), 0.000 enters/op
+  cyclictest max pause: 112 us
+SQPOLL thread on CPU 1 with the app, app spins on the CQ:
+read sqpoll  batch 32: 125079.3 ns/op wall, 125069.9 ns/op CPU (SQPOLL thread 62656.2), 0.000 enters/op
+  cyclictest max pause: 6783 us
+SQPOLL thread on CPU 1 with the app, app waits in io_uring_enter:
+read sqpoll  batch 32: 31216.1 ns/op wall, 31213.2 ns/op CPU (SQPOLL thread 31070.0), 0.031 enters/op
+  cyclictest max pause: 211 us
+SQPOLL thread on CPU 1 with the app, app spins on the CQ:
+read sqpoll  batch 32: 125063.8 ns/op wall, 125054.1 ns/op CPU (SQPOLL thread 62500.0), 0.000 enters/op
+  cyclictest max pause: 362 us
+SQPOLL thread on CPU 1 with the app, app waits in io_uring_enter:
+read sqpoll  batch 32: 31220.3 ns/op wall, 31214.6 ns/op CPU (SQPOLL thread 31030.0), 0.031 enters/op
+  cyclictest max pause: 6418 us
+SQPOLL thread on CPU 1 with the app, app spins on the CQ:
+read sqpoll  batch 32: 125048.0 ns/op wall, 125036.7 ns/op CPU (SQPOLL thread 62656.2), 0.000 enters/op
+  cyclictest max pause: 187 us
+SQPOLL thread on CPU 1 with the app, app waits in io_uring_enter:
+read sqpoll  batch 32: 31218.1 ns/op wall, 31212.1 ns/op CPU (SQPOLL thread 31070.0), 0.031 enters/op
+  cyclictest max pause: 5822 us
+## 4. Two copies of the app, one per CPU (3 runs each)
+two apps: read defer   batch 32:  1097.2 ns/op wall,  1082.5 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+two apps: read defer   batch 32:  1080.5 ns/op wall,  1079.8 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 151 us
+two apps: read defer   batch 32:  1095.8 ns/op wall,  1082.1 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+two apps: read defer   batch 32:  1081.1 ns/op wall,  1080.7 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 174 us
+two apps: read defer   batch 32:  1123.4 ns/op wall,  1085.4 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+two apps: read defer   batch 32:  1103.9 ns/op wall,  1081.5 ns/op CPU (SQPOLL thread 0.0), 0.031 enters/op
+  cyclictest max pause: 173 us
+two apps: read sqpoll  batch 32:  3146.7 ns/op wall,  3129.4 ns/op CPU (SQPOLL thread 1572.5), 0.000 enters/op
+two apps: read sqpoll  batch 32:  3149.5 ns/op wall,  3137.3 ns/op CPU (SQPOLL thread 1560.0), 0.000 enters/op
+  cyclictest max pause: 373 us
+two apps: read sqpoll  batch 32:  3168.8 ns/op wall,  3147.1 ns/op CPU (SQPOLL thread 1582.5), 0.000 enters/op
+two apps: read sqpoll  batch 32:  3170.1 ns/op wall,  3155.9 ns/op CPU (SQPOLL thread 1570.0), 0.000 enters/op
+  cyclictest max pause: 145 us
+two apps: read sqpoll  batch 32:  3190.3 ns/op wall,  3144.1 ns/op CPU (SQPOLL thread 1582.5), 0.000 enters/op
+two apps: read sqpoll  batch 32:  3191.9 ns/op wall,  3148.4 ns/op CPU (SQPOLL thread 1565.0), 0.000 enters/op
+  cyclictest max pause: 159 us
+
+== flags.sh
+Cluster is not running.
+== rings created and registrations (comm, flags, sq, cq)
+@created[dragonfly, 65536, 1024, 2048]: 1
+@created[dragonfly, 78720, 1024, 2048]: 2
+@created[postgres, 16384, 64, 128]: 143
+@registered[dragonfly, 8, 0]: 2
+@registered[dragonfly, 20, 1]: 2
+== ring fds and fdinfo
+postmaster 35917: 142 rings
+dragonfly 35936: 2 rings
+SqThread:	-1
+SqThreadCpu:	-1
+UserFiles:	0
+UserBufs:	0
+== per request: PostgreSQL pgbench -S (4 clients, 10 s)
+number of transactions actually processed: 114677
+tps = 11484.216600 (without initial connection time)
+@all_syscalls[dragonfly]: 4364
+@all_syscalls[postgres]: 641580
+@dragonfly_by_nr[3]: 150
+@dragonfly_by_nr[257]: 150
+@dragonfly_by_nr[0]: 750
+@dragonfly_by_nr[426]: 3318
+@enters[postgres]: 24
+@enters[dragonfly]: 3296
+@sqes[postgres]: 24
+== per request: PostgreSQL sequential scans (10 s)
+scans: 23
+@all_syscalls[dragonfly]: 4432
+@all_syscalls[postgres]: 167865
+@dragonfly_by_nr[11]: 1
+@dragonfly_by_nr[1]: 1
+@dragonfly_by_nr[186]: 1
+@dragonfly_by_nr[318]: 1
+@dragonfly_by_nr[9]: 1
+@dragonfly_by_nr[4]: 1
+@dragonfly_by_nr[262]: 1
+@dragonfly_by_nr[51]: 2
+@dragonfly_by_nr[44]: 2
+@dragonfly_by_nr[42]: 3
+@dragonfly_by_nr[41]: 4
+@dragonfly_by_nr[45]: 4
+@dragonfly_by_nr[8]: 6
+@dragonfly_by_nr[5]: 6
+@dragonfly_by_nr[39]: 9
+@dragonfly_by_nr[72]: 9
+@dragonfly_by_nr[257]: 156
+@dragonfly_by_nr[3]: 158
+@dragonfly_by_nr[0]: 758
+@dragonfly_by_nr[426]: 3313
+@dragonfly_sqes[POLL_REMOVE]: 1
+@dragonfly_sqes[CONNECT]: 1
+@dragonfly_sqes[POLL_ADD]: 1
+@dragonfly_sqes[RECV]: 2
+@dragonfly_sqes[SEND]: 3
+@enters[dragonfly]: 3291
+@enters[postgres]: 153998
+@sqes[dragonfly]: 8
+@sqes[postgres]: 157466
+== per request: Dragonfly, redis-benchmark GET+SET (50 clients)
+SET: 26113.07 requests per second, p50=1.063 msec
+GET: 26549.85 requests per second, p50=1.047 msec
+@all_syscalls[postgres]: 1042
+@all_syscalls[dragonfly]: 1166756
+@dragonfly_by_nr[28]: 15
+@dragonfly_by_nr[48]: 101
+@dragonfly_by_nr[54]: 101
+@dragonfly_by_nr[52]: 104
+@dragonfly_by_nr[288]: 121
+@dragonfly_by_nr[55]: 202
+@dragonfly_by_nr[257]: 249
+@dragonfly_by_nr[3]: 350
+@dragonfly_by_nr[0]: 1245
+@dragonfly_by_nr[426]: 364271
+@dragonfly_by_nr[45]: 800002
+@dragonfly_sqes[POLL_REMOVE]: 101
+@dragonfly_sqes[RECV]: 101
+@dragonfly_sqes[POLL_ADD]: 222
+@dragonfly_sqes[MSG_RING]: 31602
+@dragonfly_sqes[SEND]: 400001
+@enters[postgres]: 115
+@enters[dragonfly]: 364250
+@sqes[postgres]: 84
+@sqes[dragonfly]: 432027
+Cluster is not running.
+run exit 0
+end 2026-11-28 11:08:54

@@ -1,0 +1,6 @@
+// Rings as they are made: who, how big, which setup flags.
+tracepoint:io_uring:io_uring_create
+{
+  printf("%-16s pid %-7d sq %-5d cq %-5d flags 0x%x\n", comm, pid,
+         args.sq_entries, args.cq_entries, args.flags);
+}

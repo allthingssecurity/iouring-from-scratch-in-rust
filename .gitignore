@@ -1,0 +1,14 @@
+/*
+!/.gitignore
+!/.github/
+!/code/
+!/results/
+target/
+__pycache__/
+*.pyc
+.DS_Store
+/results/raw/warstories-*.md
+!/results/raw/warstories-ch04.md
+!/results/raw/warstories-ch13.md
+!/results/raw/warstories-ch16.md
+!/results/raw/warstories-ch17.md

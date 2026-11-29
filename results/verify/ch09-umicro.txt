@@ -1,0 +1,405 @@
+# Chapter 9 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+# No /mnt/fast disk here: the reader's free VM has only the 30 GB
+# pd-standard boot disk, so the PostgreSQL scripts ran with W=$HOME/ch09w.
+#
+# Summary
+#   build.sh (ucp; io-uring and libc already built): 2.2 s wall, max RSS
+#     164,676 KB, no OOM.
+#   ucp-check.sh: all 10 modes "ok", exit 0; enters and fallback counts as
+#     in uverify1 except where timing-dependent (47 vs 48, 663 vs 690,
+#     46 vs 36 for --direct, 85 vs 89, 36 vs 31 for --splice).
+#   copy-bench.sh, 256 MiB, 1 run each, cold, boot disk: all tools copy
+#     correctly (no "COPY DIFFERS"); 43.2-58.1 MB/s durable. Not a
+#     measurement (1 run).
+#   pg-setup.sh 500000 5 + pg-scan.sh 1 (four io_methods): run; 261 MB
+#     table scanned at 95.7-107.6 MB/s. Cosmetic: pg-scan.sh prints "0 GB
+#     RAM" on the e2-micro (free -g rounds 953 MB down); left as is because
+#     the chapter quotes the header line from the e2-standard-2.
+#   pg-look.sh on the 261 MB table: the scan ends before the script's 8 s
+#     wait, so pg_aios and iostat show nothing. With pg-setup.sh 3000000 1
+#     (1,563 MB table, 2.6 GB data directory) pg-look.sh works: sync shows
+#     1 read in flight with f_sync t; io_uring shows 5 in flight with f_sync
+#     f, 1 iou-wrk thread, @iowq 1, 12,525 SQEs, as the chapter describes.
+#     On sda (pd-standard) the block requests are 256 KiB (rareq-sz 256),
+#     about 470-500 reads/s, 116-124 MB/s.
+#   Whole chapter: system peak 393 MiB, no OOM.
+#   TEXT EDIT ch09-copy.md 9.2 (after the side note on the extra disk):
+#     how to run the PostgreSQL scripts without /mnt/fast (W=...), with the
+#     tested 3,000,000-row example.
+#   Not run: disk-fio, disk-long, copy-diag (hard-codes sdb), basebackup,
+#     polite, pgbench-max (benchmarks; most need /mnt/fast).
+# Verdict: PASS
+#
+################ ch09-build (~/umv/ch09-build.log on umicro)
+start 2026-11-28T15:09:50Z
+oom lines in kernel log before: 0
+-rwxrwxr-x 2 user user 555152 Nov 28 15:09 ../target/release/ucp
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch09-copy && ./build.sh"
+	User time (seconds): 1.07
+	System time (seconds): 0.15
+	Percent of CPU this job got: 55%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.22
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 164676
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 99
+	Minor (reclaiming a frame) page faults: 23550
+	Voluntary context switches: 383
+	Involuntary context switches: 62
+	Swaps: 0
+	File system inputs: 40904
+	File system outputs: 1472
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T15:09:53Z
+system peak: 354 MiB used (MemTotal-MemAvailable), 82 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch09-demo (~/umv/ch09-demo.log on umicro)
+start 2026-11-28T15:10:18Z
+oom lines in kernel log before: 0
+#### ucp-check.sh
+ok   [] ucp: 9 files (0 vanished), 45.1 MB in 0.07 s = 679.4 MB/s, 47 enters, 0 fallback chunks
+ok   [-q 1] ucp: 9 files (0 vanished), 45.1 MB in 0.04 s = 1133.1 MB/s, 49 enters, 0 fallback chunks
+ok   [-q 32 -b 64] ucp: 9 files (0 vanished), 45.1 MB in 0.05 s = 889.4 MB/s, 663 enters, 0 fallback chunks
+ok   [--direct] ucp: 9 files (0 vanished), 45.1 MB in 0.86 s = 52.3 MB/s, 46 enters, 0 fallback chunks
+ok   [--direct --fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.73 s = 62.2 MB/s, 46 enters, 0 fallback chunks
+ok   [--fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.03 s = 1586.7 MB/s, 48 enters, 0 fallback chunks
+ok   [--nolink] ucp: 9 files (0 vanished), 45.1 MB in 0.03 s = 1651.1 MB/s, 82 enters, 0 fallback chunks
+ok   [--nolink --direct --fixed] ucp: 9 files (0 vanished), 45.1 MB in 0.58 s = 77.4 MB/s, 85 enters, 0 fallback chunks
+ok   [--splice] ucp: 9 files (0 vanished), 45.1 MB in 0.02 s = 1924.4 MB/s, 36 enters, 0 fallback chunks
+ok   [--rate 20] ucp: 9 files (0 vanished), 45.1 MB in 2.20 s = 20.5 MB/s, 48 enters, 0 fallback chunks
+exit 0
+#### copy-bench.sh, 256 MiB on pd-standard, 1 run each
+# /home/user/ch09data/src256.dat, 256 MiB, to /home/user/ch09data/out (ext4)
+tool                        returned durable    MB/s  user   sys pause
+cp                              3.99    4.62    58.1  0.00  0.39  1143
+ucp -q 1                        4.72    5.30    50.7  0.00  0.40  1182
+ucp -q 8                        4.50    5.66    47.4  0.00  0.51   158
+ucp -q 8 --direct --fixed       4.93    5.00    53.7  0.00  0.08   155
+ucp -q 8 --splice               5.02    6.21    43.2  0.00  0.41   139
+#### pg-setup.sh 500000 5 (W=/home/user/ch09w)
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+done in 2.77 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 2.00 s, vacuum 0.15 s, primary keys 0.61 s).
+  big   | bench | io_method 
+--------+-------+-----------
+ 261 MB | 82 MB | worker
+(1 row)
+
+713M	/home/user/ch09w/pg
+#### pg-scan.sh 1
+# 2 vCPUs, 0 GB RAM, big = 261 MB
+io_method=sync                           run 1: 500000 rows   2.54 s  107.6 MB/s, max pause 176 us
+io_method=worker                         run 1: 500000 rows   2.85 s   95.7 MB/s, max pause 178 us
+io_method=io_uring                       run 1: 500000 rows   2.78 s   98.1 MB/s, max pause 157 us
+io_method=io_uring,debug_io_direct=data  run 1: 500000 rows   2.79 s   97.9 MB/s, max pause 157 us
+#### pg-look.sh io_method=io_uring
+== io_method=io_uring
+ pid | io_id | state | operation | off | length | target_desc | f_sync | f_buffered 
+-----+-------+-------+-----------+-----+--------+-------------+--------+------------
+(0 rows)
+
+backend 48002: 0 iou-wrk threads; postgres processes: 6
+ pid | io_id | state | operation | off | length | target_desc | f_sync | f_buffered 
+-----+-------+-------+-----------+-----+--------+-------------+--------+------------
+(0 rows)
+
+backend 48002: 0 iou-wrk threads; postgres processes: 6
+ pid | io_id | state | operation | off | length | target_desc | f_sync | f_buffered 
+-----+-------+-------+-----------+-----+--------+-------------+--------+------------
+(0 rows)
+
+backend 48002: 0 iou-wrk threads; postgres processes: 6
+scanning backend: pid 48002
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+    0.00        0     0.00     0.00     0.00
+    0.00        0     0.00     0.00     0.00
+    0.00        0     0.00     0.00     0.00
+-- bpftrace
+
+
+@iowq: 0
+@kib: 
+[4, 8)                38 |@                                                   |
+[8, 16)               35 |@                                                   |
+[16, 32)              63 |@@@                                                 |
+[32, 64)              35 |@                                                   |
+[64, 128)             19 |                                                    |
+[128, 256)            20 |                                                    |
+[256, 512)          1053 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@reqs[48019, run-parts]: 1
+@reqs[48040, 97-overlayroot]: 1
+@reqs[48025, run-parts]: 1
+@reqs[48042, run-parts]: 1
+@reqs[48000, pg-look.sh]: 1
+@reqs[27, kworker/1:0H]: 1
+@reqs[48012, find]: 1
+@reqs[48013, cat]: 1
+@reqs[48011, run-parts]: 1
+@reqs[48041, 97-overlayroot]: 1
+@reqs[48053, sshd]: 1
+@reqs[48014, run-parts]: 1
+@reqs[48017, 50-motd-news]: 1
+@reqs[48042, 98-fsck-at-rebo]: 1
+@reqs[48032, release-upgrade]: 1
+@reqs[48034, cat]: 1
+@reqs[48041, sort]: 1
+@reqs[48031, release-upgrade]: 1
+@reqs[48022, cat]: 1
+@reqs[47999, pg-look.sh]: 1
+@reqs[48004, sh]: 1
+@reqs[48016, head]: 1
+@reqs[48049, 98-reboot-requi]: 1
+@reqs[48009, run-parts]: 1
+@reqs[48017, tr]: 1
+@reqs[48031, date]: 1
+@reqs[47998, iostat]: 1
+@reqs[48036, run-parts]: 1
+@reqs[48049, run-parts]: 1
+@reqs[48026, 91-release-upgr]: 1
+@reqs[48030, 91-release-upgr]: 1
+@reqs[48071, pg-look.sh]: 1
+@reqs[48012, 50-landscape-sy]: 1
+@reqs[48030, id]: 1
+@reqs[48006, 00-header]: 1
+@reqs[48038, run-parts]: 1
+@reqs[124, systemd-journal]: 1
+@reqs[47999, rm]: 1
+@reqs[48033, release-upgrade]: 1
+@reqs[48073, pg-look.sh]: 1
+@reqs[48006, uname]: 1
+@reqs[48016, 50-motd-news]: 1
+@reqs[48014, 50-motd-news]: 1
+@reqs[48005, run-parts]: 1
+@reqs[48035, run-parts]: 1
+@reqs[48019, 90-updates-avai]: 1
+@reqs[48073, pgrep]: 1
+@reqs[48024, 90-updates-avai]: 1
+@reqs[48026, run-parts]: 1
+@reqs[48018, 50-motd-news]: 1
+@reqs[48024, grep]: 1
+@reqs[48032, stat]: 1
+@reqs[48018, cut]: 1
+@reqs[48035, 92-unattended-u]: 1
+@reqs[48004, env]: 2
+@reqs[47998, pg-look.sh]: 3
+@reqs[48004, run-parts]: 3
+@reqs[48071, ps]: 3
+@reqs[48033, expr]: 4
+@reqs[48053, bash]: 9
+@reqs[48000, psql]: 10
+@reqs[47985, sshd]: 19
+@reqs[48069, postgres]: 23
+@reqs[48002, postgres]: 1133
+@sqes[48002, postgres]: 2109
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 48104 | client backend
+(1 row)
+
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/c09demo.sh"
+	User time (seconds): 2.43
+	System time (seconds): 8.15
+	Percent of CPU this job got: 10%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:39.89
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 112776
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1005
+	Minor (reclaiming a frame) page faults: 139687
+	Voluntary context switches: 42867
+	Involuntary context switches: 1000
+	Swaps: 0
+	File system inputs: 5672904
+	File system outputs: 4195792
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T15:11:58Z
+system peak: 393 MiB used (MemTotal-MemAvailable), 82 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch09-look (~/umv/ch09-look.log on umicro)
+start 2026-11-28T15:13:23Z
+oom lines in kernel log before: 0
+#### pg-setup.sh 3000000 1 (W=/home/user/ch09w)
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+done in 0.47 s (drop tables 0.00 s, create tables 0.01 s, client-side generate 0.33 s, vacuum 0.06 s, primary keys 0.07 s).
+   big   | bench | io_method 
+---------+-------+-----------
+ 1563 MB | 23 MB | worker
+(1 row)
+
+2.6G	/home/user/ch09w/pg
+#### pg-look.sh io_method=sync
+== io_method=sync
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 48755 |     0 | SUBMITTED | readv     | 969400320 | 131072 | blocks 118335..118350 in file "base/5/16384" | t      | t
+(1 row)
+
+backend 48755: 0 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |   off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+----------+--------+----------------------------------------------+--------+------------
+ 48755 |     0 | SUBMITTED | readv     | 32505856 | 131072 | blocks 135040..135055 in file "base/5/16384" | t      | t
+(1 row)
+
+backend 48755: 0 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 48755 |     0 | SUBMITTED | readv     | 163053568 | 131072 | blocks 150976..150991 in file "base/5/16384" | t      | t
+(1 row)
+
+backend 48755: 0 iou-wrk threads; postgres processes: 7
+scanning backend: pid 48755
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+  497.00   124.25   256.00     4.99     2.48
+  474.00    118.5   256.00     5.14     2.44
+  464.00      116   256.00     5.68     2.64
+-- bpftrace
+
+
+@iowq: 0
+@kib: 
+[4, 8)                81 |                                                    |
+[8, 16)               62 |                                                    |
+[16, 32)              67 |                                                    |
+[32, 64)              57 |                                                    |
+[64, 128)             39 |                                                    |
+[128, 256)            40 |                                                    |
+[256, 512)          6517 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@reqs[48751, iostat]: 1
+@reqs[48777, psql]: 1
+@reqs[48810, pkill]: 1
+@reqs[27, kworker/1:0H]: 1
+@reqs[10, kworker/0:0H]: 1
+@reqs[668, google_osconfig]: 6
+@reqs[48753, psql]: 10
+@reqs[48811, sudo]: 22
+@reqs[898, google_guest_ag]: 24
+@reqs[48778, postgres]: 39
+@reqs[48755, postgres]: 6742
+
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 48820 | client backend
+(1 row)
+
+#### pg-look.sh io_method=io_uring
+== io_method=io_uring
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 48893 |     0 | SUBMITTED | readv     | 969400320 | 131072 | blocks 118335..118350 in file "base/5/16384" | f      | t
+ 48893 |     1 | SUBMITTED | readv     | 972152832 | 131072 | blocks 118671..118686 in file "base/5/16384" | f      | t
+ 48893 |     2 | SUBMITTED | readv     | 972414976 | 131072 | blocks 118703..118718 in file "base/5/16384" | f      | t
+ 48893 |     3 | SUBMITTED | readv     | 972283904 | 131072 | blocks 118687..118702 in file "base/5/16384" | f      | t
+ 48893 |     4 | SUBMITTED | readv     | 972021760 | 131072 | blocks 118655..118670 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 48893: 0 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |   off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+----------+--------+----------------------------------------------+--------+------------
+ 48893 |     0 | SUBMITTED | readv     | 33554432 | 131072 | blocks 135168..135183 in file "base/5/16384" | f      | t
+ 48893 |     1 | SUBMITTED | readv     | 33423360 | 131072 | blocks 135152..135167 in file "base/5/16384" | f      | t
+ 48893 |     3 | SUBMITTED | readv     | 33030144 | 131072 | blocks 135104..135119 in file "base/5/16384" | f      | t
+ 48893 |     4 | SUBMITTED | readv     | 33161216 | 131072 | blocks 135120..135135 in file "base/5/16384" | f      | t
+ 48893 |     5 | SUBMITTED | readv     | 33292288 | 131072 | blocks 135136..135151 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 48893: 1 iou-wrk threads; postgres processes: 7
+  pid  | io_id |   state   | operation |    off    | length |                 target_desc                  | f_sync | f_buffered 
+-------+-------+-----------+-----------+-----------+--------+----------------------------------------------+--------+------------
+ 48893 |     0 | SUBMITTED | readv     | 166592512 | 131072 | blocks 151408..151423 in file "base/5/16384" | f      | t
+ 48893 |     1 | SUBMITTED | readv     | 166461440 | 131072 | blocks 151392..151407 in file "base/5/16384" | f      | t
+ 48893 |     3 | SUBMITTED | readv     | 166199296 | 131072 | blocks 151360..151375 in file "base/5/16384" | f      | t
+ 48893 |     4 | SUBMITTED | readv     | 166330368 | 131072 | blocks 151376..151391 in file "base/5/16384" | f      | t
+ 48893 |     5 | SUBMITTED | readv     | 166723584 | 131072 | blocks 151424..151439 in file "base/5/16384" | f      | t
+(5 rows)
+
+backend 48893: 1 iou-wrk threads; postgres processes: 7
+scanning backend: pid 48893
+-- iostat during the scan (middle three seconds)
+     r/s    rMB/s rareq-sz  r_await   aqu-sz
+  494.00    123.5   256.00     4.70     2.33
+  475.00   118.75   256.00     4.14     1.97
+  468.00      117   256.00     4.97     2.32
+-- bpftrace
+
+
+@iowq: 1
+@kib: 
+[4, 8)                65 |                                                    |
+[8, 16)               58 |                                                    |
+[16, 32)              60 |                                                    |
+[32, 64)              54 |                                                    |
+[64, 128)             36 |                                                    |
+[128, 256)            39 |                                                    |
+[256, 512)          6517 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+
+@reqs[48914, psql]: 1
+@reqs[48948, pkill]: 1
+@reqs[48893, iou-wrk-48893]: 1
+@reqs[48889, iostat]: 1
+@reqs[27, kworker/1:0H]: 2
+@reqs[48891, psql]: 13
+@reqs[48949, sudo]: 22
+@reqs[48915, postgres]: 40
+@reqs[48893, postgres]: 6733
+@sqes[48893, postgres]: 12525
+-- who is who
+  pid  |  backend_type  
+-------+----------------
+ 48957 | client backend
+(1 row)
+
+	Command being timed: "sh -c . $HOME/.cargo/env; sh ~/umv/c09look.sh"
+	User time (seconds): 1.48
+	System time (seconds): 1.78
+	Percent of CPU this job got: 2%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:23.21
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 112800
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 929
+	Minor (reclaiming a frame) page faults: 87050
+	Voluntary context switches: 3894
+	Involuntary context switches: 188
+	Swaps: 0
+	File system inputs: 474952
+	File system outputs: 80504
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T15:15:46Z
+system peak: 379 MiB used (MemTotal-MemAvailable), 82 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

@@ -1,0 +1,11 @@
+# first ucat (io::stdout().lock()), uring1 e2-standard-2, 2026-11-28
+$ head -c 1000000 /dev/urandom > /tmp/ch01.bin
+$ strace -e trace=write -o /tmp/w ../target/release/ucat /tmp/ch01.bin >/dev/null
+$ sed -e 's/".*"/"..."/' /tmp/w | head -6; wc -l < /tmp/w
+write(1, "..."..., 64966) = 64966
+write(1, "..."..., 570) = 570
+write(1, "..."..., 65164) = 65164
+write(1, "..."..., 372) = 372
+write(1, "..."..., 65392) = 65392
+write(1, "..."..., 144) = 144
+33

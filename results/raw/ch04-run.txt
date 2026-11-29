@@ -1,0 +1,121 @@
+# uring2.us-central1-a.c.my-project.internal, kernel 7.0.0-1018-gcp, 2026-11-28
+== ooorder run 1
+round A: submitted in the order 1 2 3 4
+        60 us  user_data 2  res 4096  buffered read, page cache
+        68 us  user_data 3  res 0     NOP
+        72 us  user_data 4  res 4096  buffered read, page cache
+     40601 us  user_data 1  res 4096  O_DIRECT read, disk
+  completion order: 2 3 4 1
+round B: eight O_DIRECT reads, submitted 1 to 8
+     14375 us  user_data 6  res 4096  block 16149
+     15129 us  user_data 1  res 4096  block 11844
+     15145 us  user_data 3  res 4096  block 11876
+     18144 us  user_data 4  res 4096  block 8248
+     23776 us  user_data 7  res 4096  block 11435
+     33905 us  user_data 2  res 4096  block 15896
+     35937 us  user_data 5  res 4096  block 14072
+     51141 us  user_data 8  res 4096  block 12594
+  completion order: 6 1 3 4 7 2 5 8
+== ooorder run 2
+round A: submitted in the order 1 2 3 4
+        64 us  user_data 2  res 4096  buffered read, page cache
+        77 us  user_data 3  res 0     NOP
+        80 us  user_data 4  res 4096  buffered read, page cache
+     43583 us  user_data 1  res 4096  O_DIRECT read, disk
+  completion order: 2 3 4 1
+round B: eight O_DIRECT reads, submitted 1 to 8
+       929 us  user_data 2  res 4096  block 7484
+       950 us  user_data 8  res 4096  block 9730
+      1227 us  user_data 4  res 4096  block 15112
+     11875 us  user_data 6  res 4096  block 9669
+     12994 us  user_data 5  res 4096  block 7678
+     25430 us  user_data 3  res 4096  block 1798
+     40322 us  user_data 7  res 4096  block 9806
+     48485 us  user_data 1  res 4096  block 4382
+  completion order: 2 8 4 6 5 3 7 1
+== ooorder run 3
+round A: submitted in the order 1 2 3 4
+        62 us  user_data 2  res 4096  buffered read, page cache
+        75 us  user_data 3  res 0     NOP
+        79 us  user_data 4  res 4096  buffered read, page cache
+     21572 us  user_data 1  res 4096  O_DIRECT read, disk
+  completion order: 2 3 4 1
+round B: eight O_DIRECT reads, submitted 1 to 8
+       906 us  user_data 3  res 4096  block 14698
+       925 us  user_data 4  res 4096  block 6168
+     12004 us  user_data 8  res 4096  block 420
+     25125 us  user_data 6  res 4096  block 2222
+     27351 us  user_data 7  res 4096  block 11711
+     28306 us  user_data 5  res 4096  block 808
+     30567 us  user_data 2  res 4096  block 10814
+     74643 us  user_data 1  res 4096  block 1078
+  completion order: 3 4 8 6 7 5 2 1
+== cqflood
+sq_entries 4 cq_entries 8 NODROP true
+enter #1: submitted 4; CQEs in ring  4, sq_flags CQ_OVERFLOW 0, overflow counter 0
+enter #2: submitted 4; CQEs in ring  8, sq_flags CQ_OVERFLOW 0, overflow counter 0
+enter #3: submitted 4; CQEs in ring  8, sq_flags CQ_OVERFLOW 1, overflow counter 0
+enter #4: submitted 4; CQEs in ring  8, sq_flags CQ_OVERFLOW 1, overflow counter 0
+enter(0, 0, GETEVENTS) = Ok(0); CQEs in ring  8, sq_flags CQ_OVERFLOW 1, overflow counter 0
+enter #5 with a full CQ: Ok(4); CQEs in ring  8, sq_flags CQ_OVERFLOW 1, overflow counter 0
+reaped [1, 2, 3, 4, 5, 6, 7, 8]; CQEs in ring  0, sq_flags CQ_OVERFLOW 1, overflow counter 0
+enter(0, 0, GETEVENTS) = 0; CQEs in ring  8, sq_flags CQ_OVERFLOW 1, overflow counter 0
+reaped [9, 10, 11, 12, 13, 14, 15, 16]; CQEs in ring  0, sq_flags CQ_OVERFLOW 1, overflow counter 0
+enter(0, 0, GETEVENTS) = 0; CQEs in ring  4, sq_flags CQ_OVERFLOW 0, overflow counter 0
+reaped [17, 18, 19, 20]; CQEs in ring  0, sq_flags CQ_OVERFLOW 0, overflow counter 0
+enter(0, 0, GETEVENTS) = 0; CQEs in ring  0, sq_flags CQ_OVERFLOW 0, overflow counter 0
+reaped []; CQEs in ring  0, sq_flags CQ_OVERFLOW 0, overflow counter 0
+== cqflood mass 1000000
+1000192 NOPs submitted in 161.61ms, none reaped; CQEs in ring 512, sq_flags CQ_OVERFLOW 1, overflow counter 0
+unreclaimable slab: our cgroup 258 -> 39349 KiB (+39091), system 80736 -> 119468 KiB (+38732)
+about 40 bytes of kernel memory per overflowed CQE
+reaped 1000192 in 70.96ms, in submission order: true; cgroup slab now 297 KiB
+== shortread (read_ahead_kb 512)
+file, 1 MiB at size - 100                        res 100
+file, 1 MiB at size (end of file)                res 0
+file not cached, 1 MiB                           res 1048576
+after fsync + POSIX_FADV_DONTNEED: 0 KiB cached
+file not cached, 1 MiB, RWF_NOWAIT               res -11 (-EAGAIN)
+500 ms after the -EAGAIN: 512 KiB cached
+the same read again, RWF_NOWAIT                  res 524288
+pipe holding 10 bytes                            res 10
+empty pipe, RWF_NOWAIT                           res -11 (-EAGAIN)
+empty pipe, O_NONBLOCK: after 200 ms, CQEs ready: 0
+  ...after the writer sends 4 bytes              res 4
+== uafdemo
+read in flight into 0x5d083616add0
+session key at  0x5d083616add0: "key=7f3a9c1e5b2d8f4a6c0e2b4d6f8a1c3e"
+read completed: res 34
+session key now: "GET /cart HTTP/1.1\r\nHost: shop\r\n\r\n3e"
+== uafdemo crash
+read in flight into 0x5b85e8f70e10
+spare 64-byte block at 0x5b85e8f70dc0
+read completed: res 34
+the freed block was overwritten; allocating again
+first malloc(64): 0x5b85e8f70e10
+malloc(): unaligned tcache chunk detected
+Aborted (core dumped)
+exit status 134
+== ownread
+2000 reads in flight on 2000 connections
+first completions came from connections 0, 997, 1994, 991, 1988, 985 ...
+2000 of 2000 buffers came back holding their own connection's request
+3 reads in flight, tickets dropped; in_flight 3
+close(): 3 cancelled and returned; in_flight 0
+== ownfail (must not compile)
+error[E0382]: borrow of moved value: `buf`
+  --> src/main.rs:11:32
+   |
+ 9 |     let buf = vec![0u8; 4096];
+   |         --- move occurs because `buf` has type `Vec<u8>`, which does not implement the `Copy` trait
+10 |     let _ticket = ring.read(f.as_fd(), buf, 0);
+   |                                        --- value moved here
+11 |     println!("first byte: {}", buf[0]); // the kernel may be writing it
+   |                                ^^^ value borrowed here after move
+   |
+help: consider cloning the value if the performance cost is acceptable
+   |
+10 |     let _ticket = ring.read(f.as_fd(), buf.clone(), 0);
+   |                                           ++++++++
+
+error: could not compile `ownfail` (bin "ownfail") due to 1 previous error

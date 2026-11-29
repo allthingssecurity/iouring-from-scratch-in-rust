@@ -1,0 +1,31 @@
+# ch03-rings/bench.sh on uring2 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28; ringcost pinned to CPU 1, cyclictest on CPU 0
+== run 1
+mode                   min  median     max  (ns/op, 7 rounds)
+pread 4 KiB           1109    1115    1183
+rawring NOP x1        1007    1011    1061
+io-uring NOP x1       1008    1014    1017
+rawring NOP x32         82      83      89
+io-uring NOP x32        80      82     125
+rawring read x1       1437    1438    1457
+io-uring read x1      1428    1435    1458
+cyclictest worst pause: Max:     277 us
+== run 2
+mode                   min  median     max  (ns/op, 7 rounds)
+pread 4 KiB           1140    1144    1351
+rawring NOP x1        1021    1028    1217
+io-uring NOP x1       1025    1027    1131
+rawring NOP x32         82      84      86
+io-uring NOP x32        81      84      85
+rawring read x1       1458    1462    1655
+io-uring read x1      1462    1470    1627
+cyclictest worst pause: Max:     162 us
+== run 3
+mode                   min  median     max  (ns/op, 7 rounds)
+pread 4 KiB           1112    1120    1128
+rawring NOP x1         994    1003    1012
+io-uring NOP x1       1009    1011    1015
+rawring NOP x32         81      82      83
+io-uring NOP x32        80      81      82
+rawring read x1       1428    1433    1451
+io-uring read x1      1427    1429    1439
+cyclictest worst pause: Max:    3519 us

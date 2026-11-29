@@ -1,0 +1,330 @@
+-rwxrwxr-x 2 user user 471224 Nov 28 16:17 ringfence
+-rwxrwxr-x 2 user user 486856 Nov 28 16:17 ringfetch
+-rwxrwxr-x 2 user user 463256 Nov 28 16:17 ringjail
+-rwxrwxr-x 2 user user 463432 Nov 28 16:17 ringprobe
+######## sysctl-demo.sh
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== kernel.io_uring_disabled = 0, io_uring_group = -1
+ringuser: uid 1002 gid 1003: io_uring_setup ok
+root:     uid 0 gid 0: io_uring_setup ok
+== kernel.io_uring_disabled = 1, io_uring_group = -1
+ringuser: uid 1002 gid 1003: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+root:     uid 0 gid 0: io_uring_setup ok
+== kernel.io_uring_disabled = 2, io_uring_group = -1
+ringuser: uid 1002 gid 1003: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+root:     uid 0 gid 0: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+== kernel.io_uring_disabled = 1, io_uring_group = 1004 (iouring)
+ringuser, not a member: uid 1002 gid 1003: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+groups of ringuser: ringuser iouring
+ringuser, member:       uid 1002 gid 1003: io_uring_setup ok
+== kernel.io_uring_disabled = 2, io_uring_group = 1004
+groups of ringuser: ringuser iouring
+ringuser, member:       uid 1002 gid 1003: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+== a ring made at 0 survives a switch to 2
+uid 1002 gid 1003: io_uring_setup ok
+(sysctl set to 2)
+new ring: uid 1002 gid 1003: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+after 3 s: NOP on the old ring, result 0
+kernel.io_uring_disabled = 0
+kernel.io_uring_group = -1
+######## container-demo.sh
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+podman version 4.9.3
+== docker run (default seccomp profile)
+uid 0 gid 0: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+== docker run --security-opt seccomp=unconfined
+uid 0 gid 0: io_uring_setup ok
+== podman run, rootless (default seccomp profile)
+uid 0 gid 0: io_uring_setup failed: ENOSYS (Function not implemented (os error 38))
+== podman run --security-opt seccomp=unconfined
+uid 0 gid 0: io_uring_setup ok
+== PostgreSQL 18 in Docker, -c io_method=io_uring, default profile
+waiting for server to start....2026-11-28 16:18:43.007 UTC [52] FATAL:  could not setup io_uring queue: Operation not permitted
+2026-11-28 16:18:43.007 UTC [52] HINT:  Check if io_uring is disabled via /proc/sys/kernel/io_uring_disabled.
+state: exited exit=1
+== the same with seccomp=unconfined
+2026-11-28 16:18:51.595 UTC [52] LOG:  database system is ready to accept connections
+2026-11-28 16:18:51.858 UTC [1] LOG:  database system is ready to accept connections
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)
+io_uring
+== MariaDB 10.11 in Docker, default profile
+2026-11-28 16:19:10 0 [Warning] mariadbd: io_uring_queue_init() failed with EPERM: sysctl kernel.io_uring_disabled has the value 2, or 1 and the user of the process is no
+create_uring failed: falling back to libaio
+2026-11-28 16:19:12 0 [Warning] mariadbd: io_uring_queue_init() failed with EPERM: sysctl kernel.io_uring_disabled has the value 2, or 1 and the user of the process is no
+create_uring failed: falling back to libaio
+2026-11-28 16:19:12 0 [Note] InnoDB: Using Linux native AIO
+2026-11-28 16:19:12 0 [Note] mariadbd: ready for connections.
+2026-11-28 16:19:15+00:00 [Note] [Entrypoint]: Securing system users (equivalent to running mysql_secure_installation)
+2026-11-28 16:19:15+00:00 [Note] [Entrypoint]: MariaDB init process done. Ready for start up.
+innodb_linux_aio	auto
+innodb_use_native_aio	ON
+version	10.11.20-MariaDB-ubu2204
+######## db-demo.sh
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+== PostgreSQL 18, io_method=io_uring, kernel.io_uring_disabled=1
+pg_ctl start: exit 1
+FATAL:  could not setup io_uring queue: Operation not permitted
+HINT:  Check if io_uring is disabled via /proc/sys/kernel/io_uring_disabled.
+LOG:  database system is shut down
+== PostgreSQL 18, io_method=io_uring, kernel.io_uring_disabled=2
+pg_ctl start: exit 1
+FATAL:  could not setup io_uring queue: Operation not permitted
+HINT:  Check if io_uring is disabled via /proc/sys/kernel/io_uring_disabled.
+LOG:  database system is shut down
+== PostgreSQL 18, io_method=io_uring, kernel.io_uring_disabled=0
+pg_ctl start: exit 0
+LOG:  starting PostgreSQL 18.7 (Ubuntu 18.7-1.pgdg24.04+5) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+LOG:  listening on IPv4 address "127.0.0.1", port 5440
+LOG:  listening on Unix socket "/tmp/.s.PGSQL.5440"
+LOG:  database system was shut down at 2026-11-28 16:19:26 UTC
+LOG:  database system is ready to accept connections
+io_uring
+io_uring rings in the postmaster: 142
+liburing.so.2 
+== MariaDB, kernel.io_uring_disabled=2
+2026-11-28 16:19:28 0 [Warning] mariadbd: io_uring_queue_init() failed with EPERM: sysctl kernel.io_uring_disabled has the value 2, or 1 and the user of the process is no
+create_uring failed: falling back to libaio
+2026-11-28 16:19:28 0 [Note] InnoDB: native AIO failed: falling back to innodb_use_native_aio=OFF
+innodb_linux_aio	auto
+innodb_use_native_aio	OFF
+version	10.11.14-MariaDB-0ubuntu0.24.04.1
+ls: cannot access '/proc/9268/fd/45': No such file or directory
+io_uring rings in mariadbd: 0
+== MariaDB, kernel.io_uring_disabled=0
+2026-11-28 16:19:29 0 [Note] InnoDB: Using io_uring
+innodb_linux_aio	auto
+innodb_use_native_aio	ON
+version	10.11.14-MariaDB-0ubuntu0.24.04.1
+io_uring rings in mariadbd: 1
+######## monitor-demo.sh
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== 1. strace -f -e trace=openat,read,connect, plain system calls
+openat(AT_FDCWD, "/proc/self/maps", O_RDONLY|O_CLOEXEC) = 3
+read(3, "5c79cf823000-5c79cf839000 r--p 0"..., 1024) = 1024
+read(3, "08:01 6358                      "..., 1024) = 1024
+read(3, "so]\n7438cda01000-7438cda02000 r-"..., 1024) = 769
+openat(AT_FDCWD, "/tmp/ch15-secret.txt", O_RDONLY|O_CLOEXEC) = 3
+read(3, "kvring admin token: 7f3a-not-a-r"..., 42) = 42
+read(3, "", 32)                         = 0
+  file says: kvring admin token: 7f3a-not-a-real-token
+connect(3, {sa_family=AF_INET, sin_port=htons(22), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
++++ exited with 0 +++
+== 2. the same, through io_uring
+openat(AT_FDCWD, "/proc/self/maps", O_RDONLY|O_CLOEXEC) = 3
+read(3, "6300fb797000-6300fb7ad000 r--p 0"..., 1024) = 1024
+read(3, "08:01 6358                      "..., 1024) = 1024
+read(3, "so]\n70640ab01000-70640ab02000 r-"..., 1024) = 769
+uring: openat /tmp/ch15-secret.txt -> 4
+uring: read -> 42
+  file says: kvring admin token: 7f3a-not-a-real-token
+uring: close -> 0
+uring: socket -> 4
+uring: connect 127.0.0.1:22 -> 0
+uring: recv -> 43
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
++++ exited with 0 +++
+== 3. strace -c of the io_uring run: every syscall it made
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 32.30    0.000281          46         6           io_uring_enter
+  8.16    0.000071          14         5           read
+  8.05    0.000070           8         8           write
+  7.82    0.000068          22         3           munmap
+  7.13    0.000062           4        15           mmap
+  5.86    0.000051          10         5           mprotect
+  5.06    0.000044          44         1           io_uring_setup
+  4.94    0.000043           8         5           rt_sigaction
+  4.14    0.000036           7         5           close
+  4.02    0.000035           8         4           openat
+  2.76    0.000024           8         3           brk
+  2.07    0.000018           9         2           sigaltstack
+== 4. seccomp filter that denies open and openat
+seccomp filter installed: open and openat return EPERM
+plain: open /tmp/ch15-secret.txt -> Operation not permitted (os error 1)
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+seccomp filter installed: open and openat return EPERM
+uring: openat /tmp/ch15-secret.txt -> 4
+uring: read -> 42
+  file says: kvring admin token: 7f3a-not-a-real-token
+uring: close -> 0
+uring: socket -> 4
+uring: connect 127.0.0.1:22 -> 0
+uring: recv -> 43
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+== 5. io_uring tracepoint and LSM hooks (bpftrace)
+file_open    bpftrace         ringfetch
+file_open    bpftrace         ld-linux-x86-64.so.2
+file_open    ringfetch        maps
+uring: openat /tmp/ch15-secret.txt -> 4
+submit_req   ringfetch        OPENAT
+uring: read -> 42
+  file says: kvring admin token: 7f3a-not-a-real-token
+uring: close -> 0
+file_open    ringfetch        ch15-secret.txt
+uring: socket -> 4
+submit_req   ringfetch        READ
+submit_req   ringfetch        CLOSE
+submit_req   ringfetch        SOCKET
+submit_req   ringfetch        CONNECT
+socket_connect ringfetch      port 22
+socket_connect ringfetch      port 22
+uring: connect 127.0.0.1:22 -> 0
+submit_req   ringfetch        RECV
+uring: recv -> 43
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+
+
+######## audit-demo.sh
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+auditctl version 3.1.2
+-w /tmp/ch15-secret.txt -p r -k ch15-watch
+-a always,exit -F arch=b64 -S connect -F a2=0x10 -F key=ch15-conn
+== plain system calls
+key ch15-watch: 1 events
+  At 16:19:38 11/28/26 user successfully opened-file /tmp/ch15-secret.txt using ringfetch
+key ch15-conn: 1 events
+  At 16:19:38 11/28/26 user successfully connected-to 127.0.0.1 using ringfetch
+== through io_uring
+key ch15-watch2: 0 events
+key ch15-conn2: 0 events
+== audit's io_uring list: -a always,io_uring -S openat -S connect
+-a always,io_uring -S connect,openat -F key=ch15-uring
+type=PATH msg=audit(11/28/26 16:19:43.062:264) : item=0 name=/tmp/ch15-secret.txt inode=32873 dev=08:01 mode=file,664 ouid=user ogid=user rdev=00:00 nametype=NORMAL cap_fp=none cap_fi=none cap_fe=0 cap_fver=0 cap_f
+type=URINGOP msg=audit(11/28/26 16:19:43.062:264) : uring_op=openat success=yes exit=0 items=1 ppid=9521 pid=9936 uid=user gid=user euid=user suid=user fsuid=user egid=user sgid=user fsgid=user su
+type=SOCKADDR msg=audit(11/28/26 16:19:43.062:265) : saddr={ saddr_fam=inet laddr=127.0.0.1 lport=22 } 
+type=URINGOP msg=audit(11/28/26 16:19:43.062:265) : uring_op=connect success=yes exit=0 items=0 ppid=9521 pid=9936 uid=user gid=user euid=user suid=user fsuid=user egid=user sgid=user fsgid=user s
+type=URINGOP msg=audit(11/28/26 16:19:43.062:265) : uring_op=connect success=no exit=EAGAIN(Resource temporarily unavailable) items=0 ppid=9521 pid=9936 uid=user gid=user euid=user suid=user fsuid=user egi
+######## apparmor-demo.sh
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+abi <abi/4.0>,
+include <tunables/global>
+
+profile ch15-ringfetch /tmp/ch15/ringfetch {
+  include <abstractions/base>
+  /tmp/ch15/ringfetch mr,
+  /tmp/ch15-public.txt r,
+  audit deny /tmp/ch15-secret.txt r,
+  audit deny network inet stream,
+}
+== public file, through io_uring
+uring: openat /tmp/ch15-public.txt -> 4
+uring: read -> 20
+  file says: nothing secret here
+uring: close -> 0
+uring: socket -> error -13 (Permission denied (os error 13))
+== secret file, through io_uring
+uring: openat /tmp/ch15-secret.txt -> error -13 (Permission denied (os error 13))
+== secret file, plain system calls
+plain: open /tmp/ch15-secret.txt -> Permission denied (os error 13)
+plain: connect 127.0.0.1:22 -> Permission denied (os error 13)
+== kernel log
+audit: type=1400 audit(1795882786.039:286): apparmor="DENIED" operation="open" class="file" profile="ch15-ringfetch" name="/tmp/ch15-secret.txt" pid=10158 comm="ringfetch" requested_mask="r" denied_ma
+audit: type=1400 audit(1795882786.041:287): apparmor="DENIED" operation="open" class="file" profile="ch15-ringfetch" name="/tmp/ch15-secret.txt" pid=10159 comm="ringfetch" requested_mask="r" denied_ma
+audit: type=1400 audit(1795882786.041:288): apparmor="DENIED" operation="create" class="net" info="failed af match" error=-13 profile="ch15-ringfetch" pid=10159 comm="ringfetch" family="inet" sock_typ
+######## fence-demo.sh
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+== ringfence
+ring enabled: READ of registered files; register: PROBE only
+READ of registered file 0          -> 256
+READ of a plain fd                 -> -13 (Permission denied (os error 13))
+OPENAT /etc/passwd                 -> -13 (Permission denied (os error 13))
+NOP                                -> -13 (Permission denied (os error 13))
+REGISTER_FILES_UPDATE              -> Permission denied (os error 13)
+== ringfence --sqe-only
+ring enabled: READ of registered files; register: any
+READ of registered file 0          -> 256
+READ of a plain fd                 -> -13 (Permission denied (os error 13))
+OPENAT /etc/passwd                 -> -13 (Permission denied (os error 13))
+NOP                                -> -13 (Permission denied (os error 13))
+REGISTER_FILES_UPDATE              -> ok (1)
+== ringjail ringfetch (io_uring)
+ringjail: io_uring opcodes allowed: NOP READ WRITE RECV SEND CLOSE
+uring: openat /tmp/ch15-secret.txt -> error -13 (Permission denied (os error 13))
+== ringjail ringfetch --plain
+ringjail: io_uring opcodes allowed: NOP READ WRITE RECV SEND CLOSE
+  file says: kvring admin token: 7f3a-not-a-real-token
+  peer says: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+== ringjail sh -c ringprobe: a child of a child
+ringjail: io_uring opcodes allowed: NOP READ WRITE RECV SEND CLOSE
+uid 1001 gid 1002: io_uring_setup ok
+uring: openat /tmp/ch15-secret.txt -> error -13 (Permission denied (os error 13))
+RUN-EXIT 1
+
+######## after ch15: why later benchmarks got slower (tested on uverify3)
+== syscost getppid on CPU 1 after a reboot, then after sudo auditctl -e 1; sudo auditctl -e 0
+getppid() system call    940 ns
+getppid() system call    945 ns
+getppid() system call    896 ns
+enabled 0
+failure 1
+pid 0
+rate_limit 0
+backlog_limit 64
+lost 0
+backlog 0
+backlog_wait_time 60000
+backlog_wait_time_actual 0
+getppid() system call    993 ns
+getppid() system call    988 ns
+getppid() system call    974 ns
+== kvring-uring CPU per request (chapter 17 perfcpu.sh)
+-- with Docker's rules and audit left over (3 runs):
+uring run 1: server_cpu_us_per_req=22.06 cpu1_busy_us_per_req=22.05 cyclictest_max_us=246
+uring run 2: server_cpu_us_per_req=22.38 cpu1_busy_us_per_req=22.34 cyclictest_max_us=7565
+uring run 3: server_cpu_us_per_req=22.66 cpu1_busy_us_per_req=24.11 cyclictest_max_us=904
+-- after sudo nft flush ruleset, no reboot (1 run):
+uring run 1: server_cpu_us_per_req=19.49 cpu1_busy_us_per_req=19.68 cyclictest_max_us=168
+-- after a reset (3 runs):
+uring run 1: server_cpu_us_per_req=18.39 cpu1_busy_us_per_req=18.15 cyclictest_max_us=825
+uring run 2: server_cpu_us_per_req=18.19 cpu1_busy_us_per_req=17.93 cyclictest_max_us=336
+uring run 3: server_cpu_us_per_req=18.43 cpu1_busy_us_per_req=18.26 cyclictest_max_us=171
+(full runs in results/verify/ch17-uverify3.txt)
+
+######## container-demo.sh rerun after the micro pass's ready() change and pinning postgres:18.7 and mariadb:10.11.19
+# uverify3, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+podman version 4.9.3
+== docker run (default seccomp profile)
+uid 0 gid 0: io_uring_setup failed: EPERM (Operation not permitted (os error 1))
+== docker run --security-opt seccomp=unconfined
+uid 0 gid 0: io_uring_setup ok
+== podman run, rootless (default seccomp profile)
+uid 0 gid 0: io_uring_setup failed: ENOSYS (Function not implemented (os error 38))
+== podman run --security-opt seccomp=unconfined
+uid 0 gid 0: io_uring_setup ok
+== PostgreSQL 18 in Docker, -c io_method=io_uring, default profile
+waiting for server to start....2026-11-28 17:40:20.963 UTC [52] FATAL:  could not setup io_uring queue: Operation not permitted
+2026-11-28 17:40:20.963 UTC [52] HINT:  Check if io_uring is disabled via /proc/sys/kernel/io_uring_disabled.
+state: exited exit=1
+== the same with seccomp=unconfined
+2026-11-28 17:40:23.206 UTC [52] LOG:  database system is ready to accept connections
+2026-11-28 17:40:23.638 UTC [1] LOG:  database system is ready to accept connections
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)
+io_uring
+== MariaDB 10.11 in Docker, default profile
+2026-11-28 17:40:35 0 [Warning] mariadbd: io_uring_queue_init() failed with EPERM: sysctl kernel.io_uring_disabled has the value 2, or 1 and the user of the process is no
+create_uring failed: falling back to libaio
+2026-11-28 17:40:37 0 [Warning] mariadbd: io_uring_queue_init() failed with EPERM: sysctl kernel.io_uring_disabled has the value 2, or 1 and the user of the process is no
+create_uring failed: falling back to libaio
+2026-11-28 17:40:37 0 [Note] InnoDB: Using Linux native AIO
+2026-11-28 17:40:37 0 [Note] mariadbd: ready for connections.
+2026-11-28 17:40:40+00:00 [Note] [Entrypoint]: Securing system users (equivalent to running mysql_secure_installation)
+2026-11-28 17:40:41+00:00 [Note] [Entrypoint]: MariaDB init process done. Ready for start up.
+innodb_linux_aio	auto
+innodb_use_native_aio	ON
+version	10.11.19-MariaDB-ubu2204
+EXIT 0

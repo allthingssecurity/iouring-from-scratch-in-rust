@@ -1,0 +1,30 @@
+# ch05-workers/maria.sh O_DIRECT, maria.sh fsync on uring2 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp, 30 GB pd-standard ext4), 2026-11-28; MariaDB 10.11.14, innodb_buffer_pool_size 64M, 1M-row table, mariadb-slap 8 clients
+2026-11-28  5:29:05 0 [Note] InnoDB: Using io_uring
+10.11.14-MariaDB-0ubuntu0.24.04.1	O_DIRECT	1
+238 MiB
+threads of mariadbd: 27; most iou-wrk: 4
+    PID     TID COMMAND
+  32146   32340 iou-wrk-32196
+  32146   32341 iou-wrk-32197
+  32146   32349 iou-wrk-32198
+Innodb_data_reads	18676
+Innodb_data_writes	754
+Questions	6026
+@cqe_written_by[mariadbd, its own thread]: 623
+@ext4_dio_write_eagain[mariadbd, its own thread]: 498
+@submitted[mariadbd, WRITEV]: 623
+@to_iowq[mariadbd, WRITEV, bounded]: 498
+2026-11-28  5:29:33 0 [Note] InnoDB: Using io_uring
+10.11.14-MariaDB-0ubuntu0.24.04.1	fsync	1
+238 MiB
+threads of mariadbd: 30; most iou-wrk: 7
+    PID     TID COMMAND
+  32536   32612 iou-wrk-32542
+  32536   32665 iou-wrk-32548
+  32536   32666 iou-wrk-32545
+Innodb_data_reads	26684
+Innodb_data_writes	8767
+Questions	22900
+@cqe_written_by[mariadbd, io-wq worker]: 8636
+@submitted[mariadbd, WRITEV]: 8636
+@to_iowq[mariadbd, WRITEV, bounded]: 8636

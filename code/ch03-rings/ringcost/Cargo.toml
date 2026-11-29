@@ -1,0 +1,9 @@
+[package]
+name = "ringcost"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rawring = { path = "../rawring" }
+io-uring = "=0.7.16"
+libc = "=0.2.191"

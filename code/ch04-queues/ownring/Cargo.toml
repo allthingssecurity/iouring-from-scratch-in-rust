@@ -1,0 +1,7 @@
+[package]
+name = "ownring"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rawring = { path = "../../ch03-rings/rawring" }

@@ -1,0 +1,108 @@
+# code/ch02-lab/fdinfo.sh on uring1 (e2-standard-2), 2026-11-28
+== the quick look
+$ sudo ls -l /proc/*/fd | grep -c io_uring
+855
+== io_uring instances per process
+10357  /usr/sbin/mariadbd            1 rings
+10370  /usr/lib/postgresql/18/bin  142 rings
+10371  postgres: 18/main: checkpo  142 rings
+10372  postgres: 18/main: backgro  142 rings
+10374  postgres: 18/main: walwrit  142 rings
+10375  postgres: 18/main: autovac  142 rings
+10376  postgres: 18/main: logical  142 rings
+10449  dragonfly --port 6381 --di    2 rings
+== PostgreSQL postmaster (first of its rings): /proc/10370/fdinfo/4
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	46734
+SqMask:	0x3f
+SqHead:	21
+SqTail:	21
+CachedSqHead:	21
+CqMask:	0x7f
+CqHead:	21
+CqTail:	21
+CachedCqTail:	21
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+backend 11118: rings whose SqTail moved (fd old new):
+7 0 208
+== that ring, /proc/10370/fdinfo/7
+SqMask:	0x3f
+SqHead:	208
+SqTail:	208
+CqMask:	0x7f
+CqHead:	208
+CqTail:	208
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+CqOverflowList:
+== MariaDB: /proc/10357/fdinfo/9
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	46709
+SqMask:	0x7ff
+SqHead:	15
+SqTail:	15
+CachedSqHead:	15
+CqMask:	0xfff
+CqHead:	15
+CqTail:	15
+CachedCqTail:	15
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+CqOverflowList:
+NAPI:	disabled
+MariaDB says: InnoDB: Using io_uring
+== Dragonfly: /proc/10449/fdinfo/6
+pos:	0
+flags:	02000002
+mnt_id:	19
+ino:	45831
+SqMask:	0x3ff
+SqHead:	18
+SqTail:	18
+CachedSqHead:	18
+CqMask:	0x7ff
+CqHead:	16
+CqTail:	16
+CachedCqTail:	16
+SQEs:	0
+CQEs:	0
+SqThread:	-1
+SqThreadCpu:	-1
+SqTotalTime:	0
+SqWorkTime:	0
+UserFiles:	0
+UserBufs:	0
+PollList:
+  op=6, task_works=0
+  op=6, task_works=0
+CqOverflowList:
+NAPI:	disabled
+Dragonfly threads: 3
+Running 2 io threads

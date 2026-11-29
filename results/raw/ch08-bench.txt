@@ -1,0 +1,46 @@
+# ch08-languages/bench.sh 256 5   (first full run; the script then still labelled the third workload
+# "to a file on ext4"; restored verbatim after a later run overwrote this file, see ch08-bench-run2.txt)
+# on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+# 256 MB file in the page cache, QD 8, 5 runs, taskset -c 1
+== start, copy 4 KiB to /dev/null, exit: median of 21 runs, us
+cp            3442
+qcp-sync      2779
+qcp-uring     3028
+qcp-rustix    3049
+qcp-c         2741
+qcp-tokio     3213
+qcp-monoio    3133
+qcp-compio    3348
+qcp-uring@1   2982
+/bin/true     2431   (for scale)
+(the times below have each program's start time taken off)
+== to /dev/null, 4 KiB blocks: ns per block
+qcp-sync       3508   3613   3506   3506   3495
+qcp-uring      1826   1895   1842   1826   1846
+qcp-rustix     1810   1864   1811   1798   1820
+qcp-c          1818   1826   1813   1791   1821
+qcp-tokio      3006   3021   3011   2980   3002
+qcp-monoio     2448   2444   2457   2423   2447
+qcp-compio     2849   2786   2802   2793   2839
+cyclictest worst pause on CPU 0: 1031 us
+== to /dev/null, 128 KiB blocks: MB/s
+cp             5067   5150   5147   5168   5013
+qcp-sync       4673   4775   4813   4716   4620
+qcp-uring      4442   4558   4570   4477   4456
+qcp-rustix     4486   4564   4557   4453   4481
+qcp-c          4556   4612   4547   4482   4493
+qcp-tokio      4332   4304   4340   4229   4268
+qcp-monoio     4431   4326   4431   4392   4270
+qcp-compio     4359   4357   4338   4322   4213
+qcp-uring@1    4666   4650   4641   4457   4563
+cyclictest worst pause on CPU 0: 121 us
+== to a file on ext4, 128 KiB blocks: MB/s
+cp             2136   2100   2119   2123   2157
+qcp-sync       1907   1897   1857   1869   1922
+qcp-uring      1681   1726   1724   1694   1747
+qcp-rustix     1675   1705   1699   1721   1753
+qcp-c          1723   1717   1697   1724   1735
+qcp-tokio      1672   1630   1667   1676   1665
+qcp-monoio     1700   1652   1692   1689   1704
+qcp-compio     1690   1669   1654   1672   1648
+cyclictest worst pause on CPU 0: 3117 us

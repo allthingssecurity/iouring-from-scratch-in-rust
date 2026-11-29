@@ -1,0 +1,6 @@
+$ ./fixed-send.sh   (uring4, e2-standard-2)
+Error: Server closed the connection
+7.0.0-1018-gcp
+kvring-uring listening on 127.0.0.1:6397, 1 threads
+send: Invalid argument (os error 22)
+thread 0: Stats { enters: 4, cqes: 4, recvs: 1, sends: 1, partial_sends: 0, enobufs: 0, rearms: 0, max_conns: 1 }

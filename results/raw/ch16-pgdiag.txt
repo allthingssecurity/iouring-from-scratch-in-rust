@@ -1,0 +1,23 @@
+# uring1, 2 vCPUs, kernel 7.0.0-1018-gcp, 2026-11-28
+run 1: tps = 12608.542085, io-wq threads now: 0
+  @submit[READV]: 10
+  @submit[READ]: 18
+  @to_io_wq: 0
+run 2: tps = 14765.747843, io-wq threads now: 0
+  @submit[READV]: 5
+  @submit[READ]: 12
+  @to_io_wq: 0
+run 3: tps = 15075.715214, io-wq threads now: 0
+  @submit[READV]: 1
+  @submit[READ]: 16
+  @to_io_wq: 0
+count(*) run 1: Time: 712.865 ms, io-wq threads now: 0
+  @submit[READV]: 1
+  @submit[READ]: 3
+  @to_io_wq: 0
+count(*) run 2: Time: 614.166 ms, io-wq threads now: 0
+  @submit[READ]: 1
+  @submit[READV]: 2
+  @to_io_wq: 0
+count(*) run 3: Time: 608.496 ms, io-wq threads now: 0
+  @to_io_wq: 0

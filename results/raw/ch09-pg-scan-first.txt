@@ -1,0 +1,9 @@
+# ch09-copy/pg-scan.sh 3 io_method=sync io_method=worker io_method=io_uring, first session, uring4 (e2-standard-2), PGDATA on /mnt/fast (100 GB pd-balanced), 2026-11-28. cyclictest summary not captured (bug in cyc_stop, fixed later); the SSH connection dropped during io_uring run 3, so that line is missing.
+io_method=sync                           run 1: 7500000 rows  24.35 s  168.2 MB/s, max pause  us
+io_method=sync                           run 2: 7500000 rows  24.26 s  168.8 MB/s, max pause  us
+io_method=sync                           run 3: 7500000 rows  24.42 s  167.7 MB/s, max pause  us
+io_method=worker                         run 1: 7500000 rows  24.46 s  167.4 MB/s, max pause  us
+io_method=worker                         run 2: 7500000 rows  24.49 s  167.3 MB/s, max pause  us
+io_method=worker                         run 3: 7500000 rows  24.38 s  168.0 MB/s, max pause  us
+io_method=io_uring                       run 1: 7500000 rows  24.25 s  168.9 MB/s, max pause  us
+io_method=io_uring                       run 2: 7500000 rows  24.49 s  167.3 MB/s, max pause  us

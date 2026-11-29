@@ -1,0 +1,279 @@
+# Chapter 7 on umicro (fresh e2-micro, 1 GB, us-central1-a, 2026-11-28).
+# Helper as in ch01-umicro.txt (flock, /usr/bin/time -v, meminfo sampler).
+#
+# Summary
+#   build.sh (chains, deadlines, cancels, kvring-aof + kvcore): 11.7 s wall,
+#     max RSS 153,348 KB, system peak 345 MiB, no OOM.
+#   demos.sh (chains, deadlines, cancels) and ltimeout.sh: every result code
+#     and line identical to results/verify/ch07-uverify1.txt once times are
+#     masked (-EBADF / -ECANCELED chain, hardlink, short read, IO_DRAIN,
+#     timeouts, cancels, linked-timeout trace).
+#   crash.sh: 889 keys before kill -9, 889 after restart, greeting = hello,
+#     889 after the torn record (the torn SET ignored), as the chapter says
+#     (count differs from uverify1's 854: random keys).
+#   who-syncs.sh: Redis always: 2004 fdatasync by the main thread (book
+#     2003); everysec: 71 fdatasync by bio_aof_fsync, one a second over a
+#     69 s run (1,449 SET/s under strace; book 20 in a faster run).
+#     kvring-aof: 4000 io_uring_enter, 4001 sendto, 4052 recvfrom, exactly
+#     as in uverify1.
+#   connect-wait.sh: tcp_syn_retries 6, gave up after 135.9 s (book 135.7).
+#   aof-bench.sh (benchmark; also needs /mnt/fast) not run.
+#   Whole run: system peak 426 MiB, no OOM.
+# Verdict: PASS
+#
+################ ch07-build (~/umv/ch07-build.log on umicro)
+start 2026-11-28T14:28:15Z
+oom lines in kernel log before: 0
+-rwxrwxr-x 2 user user 502000 Nov 28 14:28 cancels
+-rwxrwxr-x 2 user user 500416 Nov 28 14:28 chains
+-rwxrwxr-x 2 user user 539272 Nov 28 14:28 deadlines
+-rwxrwxr-x 2 user user 561160 Nov 28 14:28 kvring-aof
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch07-chains && ./build.sh"
+	User time (seconds): 2.02
+	System time (seconds): 0.81
+	Percent of CPU this job got: 24%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:11.68
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 153348
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1066
+	Minor (reclaiming a frame) page faults: 81664
+	Voluntary context switches: 2141
+	Involuntary context switches: 145
+	Swaps: 0
+	File system inputs: 625816
+	File system outputs: 5152
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:28:27Z
+system peak: 345 MiB used (MemTotal-MemAvailable), 69 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch07-run (~/umv/ch07-run.log on umicro)
+start 2026-11-28T14:29:17Z
+oom lines in kernel log before: 0
+#### demos.sh
+== IO_LINK: a failure cancels the rest
+       0.2 ms  write hello            6
+       0.2 ms  read fd -1             -EBADF
+       0.2 ms  fsync                  -ECANCELED
+       0.2 ms  write world            -ECANCELED
+== IO_HARDLINK: the chain goes on
+       0.0 ms  write hello            6
+       0.0 ms  read fd -1             -EBADF
+       4.1 ms  fsync                  0
+       4.1 ms  write world            6
+== short read in a chain
+       0.0 ms  read 4096 of 100 B     100
+       0.0 ms  write the copy         -ECANCELED
+== IO_DRAIN behind a 200 ms timeout
+       0.0 ms  nop A                  0
+     200.1 ms  timeout 200 ms         -ETIME
+     200.3 ms  nop B (drain)          0
+     200.4 ms  nop C                  0
+the file holds 12 bytes
+== timeout 1 s, count 2, then 2 NOPs
+       0.0 ms  nop                    0
+       0.0 ms  nop                    0
+       0.1 ms  timeout                0
+== timeout 1 s, count 3, then 2 NOPs
+       0.0 ms  nop                    0
+       0.0 ms  nop                    0
+    1000.1 ms  timeout                -ETIME
+== read, nobody writes
+     100.2 ms  link timeout 100 ms    -ETIME
+     100.2 ms  read pipe              -ECANCELED
+== read, a writer answers at 20 ms
+      20.5 ms  read pipe              4
+      20.5 ms  link timeout 100 ms    -ECANCELED
+== connect to 192.0.2.1:80 (no answer)
+     250.3 ms  link timeout 250 ms    -ETIME
+     250.3 ms  connect                -ECANCELED
+== connect to 127.0.0.1:1 (refused)
+       0.1 ms  connect                -ECONNREFUSED
+       0.1 ms  link timeout 250 ms    -ECANCELED
+== fsync of 64 MiB, 5 ms deadline
+     737.0 ms  fsync                  0
+     737.1 ms  link timeout 5 ms      -ECANCELED
+== cold read of 32 MiB, 5 ms deadline
+       5.3 ms  link timeout 5 ms      -ENOENT
+     108.4 ms  read                   33554432
+== the same with IOSQE_ASYNC
+     272.7 ms  read                   33554432
+     272.8 ms  link timeout 5 ms      -ECANCELED
+== cancel by user_data
+       0.0 ms  cancel                 0
+       0.0 ms  read pipe A (0)        -ECANCELED
+== cancel it again: it is gone
+       0.0 ms  cancel                 -ENOENT
+== cancel by fd, all of them
+       0.0 ms  cancel                 3
+       0.0 ms  read pipe A (1)        -ECANCELED
+       0.0 ms  read pipe A (0)        -ECANCELED
+       0.0 ms  read pipe A (2)        -ECANCELED
+== cancel any request that is left
+       0.0 ms  cancel                 1
+       0.0 ms  read pipe B (3)        -ECANCELED
+== cancel a read that is already running
+       5.3 ms  cancel                 -EALREADY
+     140.5 ms  read file (5)          33554432
+  bytes of our buffer the kernel filled: 33554432
+== cancel an fsync that is already running
+       5.2 ms  cancel                 -EALREADY
+     607.8 ms  fsync (6)              0
+#### ltimeout.sh
+Attaching 5 probes...
+ 1699169 us  complete ud 1 res 0 (deadlines)
+ 1699184 us  complete ud 2 res 0 (deadlines)
+ 1699188 us  complete ud 0 res 0 (deadlines)
+ 1699214 us  complete ud 1 res 0 (deadlines)
+ 1699215 us  complete ud 2 res 0 (deadlines)
+ 2699339 us  complete ud 0 res -62 (deadlines)
+ 2699462 us  arm link timeout (deadlines)
+ 2799540 us  link timeout fires
+ 2799627 us  complete ud 1 res -62 (deadlines)
+ 2799636 us  complete ud 0 res -125 (deadlines)
+ 2799959 us  arm link timeout (deadlines)
+ 2820381 us  complete ud 0 res 4 (deadlines)
+ 2820407 us  complete ud 1 res -125 (deadlines)
+ 2820638 us  arm link timeout (deadlines)
+ 3070737 us  link timeout fires
+ 3070826 us  complete ud 1 res -62 (deadlines)
+ 3070837 us  complete ud 0 res -125 (deadlines)
+ 3071094 us  arm link timeout (deadlines)
+ 3071111 us  complete ud 0 res -111 (deadlines)
+ 3071114 us  complete ud 1 res -125 (deadlines)
+ 3182254 us  queue to io-wq   opcode 3
+ 3983644 us  arm link timeout (iou-wrk-33705)
+ 3983660 us  complete ud 0 res 0 (iou-wrk-33705)
+ 3983680 us  complete ud 1 res -125 (deadlines)
+ 3988281 us  arm link timeout (deadlines)
+ 3993308 us  link timeout fires
+ 3993756 us  complete ud 1 res -2 (deadlines)
+ 4088885 us  complete ud 0 res 33554432 (deadlines)
+ 4089305 us  queue to io-wq   opcode 22
+ 4360557 us  arm link timeout (iou-wrk-33705)
+ 4360577 us  complete ud 0 res 33554432 (iou-wrk-33705)
+ 4360613 us  complete ud 1 res -125 (deadlines)
+
+
+@t0: 3882166517908
+#### crash.sh
+AOF: replayed 0 commands
+kvring-aof listening on 127.0.0.1:6391, log /home/user/ch07-crash/kvring.aof
+SET: 528.82 requests per second, p50=18.799 msec
+OK
+keys before the crash: 889
+log: 90038 bytes; the last record:
+0000000   *   3  \r  \n   $   3  \r  \n   s   e   t  \r  \n   $   8  \r
+0000020  \n   g   r   e   e   t   i   n   g  \r  \n   $   5  \r  \n   h
+0000040   e   l   l   o  \r  \n
+AOF: replayed 2001 commands
+kvring-aof listening on 127.0.0.1:6391, log /home/user/ch07-crash/kvring.aof
+keys after restart: 889, greeting = hello
+AOF: cutting 20 bytes of a torn record
+AOF: replayed 2001 commands
+kvring-aof listening on 127.0.0.1:6391, log /home/user/ch07-crash/kvring.aof
+keys after the torn record: 889
+#### who-syncs.sh
+== Redis appendfsync always: threads
+  33834 redis-server
+  33837 bio_close_file
+  33838 bio_aof_fsync
+  33839 bio_lazy_free
+  33840 jemalloc_bg_thd
+SET: 4610.42 requests per second, p50=10.783 msec
+  sync calls per thread (100000 SETs):
+  2004 x fdatasync by 33834 redis-server
+== Redis appendfsync everysec: threads
+  33939 redis-server
+  33941 bio_close_file
+  33942 bio_aof_fsync
+  33943 bio_lazy_free
+  33944 jemalloc_bg_thd
+SET: 1448.58 requests per second, p50=7.967 msec
+  sync calls per thread (100000 SETs):
+  71 x fdatasync by 33942 bio_aof_fsync
+== kvring-aof, 4000 SETs from 50 clients: system calls
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ------------------
+ 96.41  397.774593       49290      8070        12 futex
+  1.70    7.010664        1752      4000           io_uring_enter
+  0.91    3.741172         935      4001           sendto
+  0.90    3.709291         915      4052           recvfrom
+  0.06    0.233037        2589        90           munmap
+  0.01    0.041078         789        52           close
+  0.01    0.023374         458        51           madvise
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch07-chains; echo \#\#\#\# demos.sh; ./demos.sh; echo \#\#\#\# ltimeout.sh; ./ltimeout.sh; echo \#\#\#\# crash.sh; ./crash.sh; echo \#\#\#\# who-syncs.sh; ./who-syncs.sh"
+	User time (seconds): 23.29
+	System time (seconds): 76.08
+	Percent of CPU this job got: 66%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:28.56
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 130588
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 325
+	Minor (reclaiming a frame) page faults: 167754
+	Voluntary context switches: 1970884
+	Involuntary context switches: 15193
+	Swaps: 0
+	File system inputs: 500896
+	File system outputs: 541872
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:31:46Z
+system peak: 426 MiB used (MemTotal-MemAvailable), 69 MiB swap used
+oom lines in kernel log after: 0
+DONE
+
+################ ch07-connect (~/umv/ch07-connect.log on umicro)
+start 2026-11-28T14:32:42Z
+oom lines in kernel log before: 0
+6
+bash: connect: Connection timed out
+bash: line 1: /dev/tcp/192.0.2.1/80: Connection timed out
+blocking connect to 192.0.2.1:80 gave up after 135.896298321 s
+	Command being timed: "sh -c . $HOME/.cargo/env; cd ~/code/ch07-chains; ./connect-wait.sh"
+	User time (seconds): 0.00
+	System time (seconds): 0.01
+	Percent of CPU this job got: 0%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:15.90
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3668
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 902
+	Voluntary context switches: 34
+	Involuntary context switches: 5
+	Swaps: 0
+	File system inputs: 384
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
+end 2026-11-28T14:34:58Z
+system peak: 334 MiB used (MemTotal-MemAvailable), 69 MiB swap used
+oom lines in kernel log after: 0
+DONE
+

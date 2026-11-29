@@ -1,0 +1,15 @@
+# ch09-copy/polite.sh, first version (the copied column used du of the backup and is wrong for ucp, which preallocates), on uring4 (e2-standard-2, 2 vCPUs, kernel 7.0.0-1018-gcp), 2026-11-28
+# pgbench -R 500 -c 4 -j 2 for 30 s; data directory 4.9G
+copier                     p50 ms  p99 ms p99.9 ms  max ms  tps  copied MB/s pause
+none                          3.1    35.2    117.1   132.8  508     0.0   295
+none                          2.3    11.3     39.8    47.7  496     0.0  1764
+none                          2.4     5.5      8.4    22.0  502     0.0   282
+cp                          173.3 20306.7  20355.1 20366.6  177   155.8+  2706
+cp                            4.1 18866.6  21402.0 21677.9  141   174.2   377
+cp                          298.6 15356.5  19222.7 19650.1  181   174.2   241
+cp-idle                     125.4  1400.4   1552.0  1579.0  487   113.7+  1069
+cp-idle                     118.3  1216.9   1369.1  1384.8  487   113.3+   318
+cp-idle                     124.1  1210.7   1371.8  1397.0  495   114.5+   543
+ucp -q 8 --direct          3261.0 22360.5  22449.9 22476.5  141   168.1+   220
+ucp -q 8 --direct          3316.5 22339.7  22420.8 22431.6  140   167.5+   227
+ucp -q 8 --direct          3355.5 22348.4  22440.6 22456.1  139   168.1+   446

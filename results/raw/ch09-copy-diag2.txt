@@ -1,0 +1,81 @@
+# ch09-copy/copy-diag.sh (second version, with read requests) on uring4 (e2-standard-2, kernel 7.0.0-1018-gcp), 2026-11-28
+== cp
+@read_by[kworker/u8:35]: 1
+@read_by[kworker/u8:3]: 3
+@read_by[kworker/1:1H]: 12
+@read_by[kworker/0:1H]: 17
+@read_by[cp]: 8198
+@read_kib: 
+[4, 8)                37 |                                                    |
+[8, 16)                0 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             2 |                                                    |
+[256, 512)          8191 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@reads: 8231
+@write_kib: 
+[4, 8)                15 |                                                    |
+[8, 16)                2 |                                                    |
+[16, 32)               4 |                                                    |
+[32, 64)               2 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@writes: 8216
+copy plus sync: 16.51 s
+== ucp -q 1
+@read_by[kworker/1:1H]: 1
+@read_by[kworker/u8:0]: 1
+@read_by[kworker/u8:2]: 2
+@read_by[ucp]: 8212
+@read_kib: 
+[4, 8)                21 |                                                    |
+[8, 16)                1 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             1 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@reads: 8216
+@sqes[WRITE]: 2048
+@sqes[READ]: 2048
+@to_io_wq[WRITE]: 2048
+@write_kib: 
+[4, 8)                10 |                                                    |
+[8, 16)                4 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               1 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@writes: 8208
+copy plus sync: 16.59 s
+== ucp -q 8
+@read_by[kworker/1:1H]: 3
+@read_by[ucp]: 8214
+@read_kib: 
+[4, 8)                22 |                                                    |
+[8, 16)                1 |                                                    |
+[16, 32)               0 |                                                    |
+[32, 64)               0 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             1 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@reads: 8217
+@sqes[WRITE]: 2048
+@sqes[READ]: 2048
+@to_io_wq[WRITE]: 2048
+@write_kib: 
+[4, 8)                 9 |                                                    |
+[8, 16)                4 |                                                    |
+[16, 32)               1 |                                                    |
+[32, 64)               1 |                                                    |
+[64, 128)              1 |                                                    |
+[128, 256)             0 |                                                    |
+[256, 512)          8192 |@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@|
+@writes: 8208
+copy plus sync: 18.93 s
+# Conclusion: read and write requests are identical in count (8,192 each) and size (256 KiB)
+# for cp, ucp -q 1 and ucp -q 8; all buffered ucp writes go to io-wq at either depth. The extra
+# ~2.4 s of ucp -q 8 is NOT explained by this trace; cause not found (offsets/timing not traced).

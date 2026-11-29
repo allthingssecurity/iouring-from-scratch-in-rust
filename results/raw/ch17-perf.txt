@@ -1,0 +1,230 @@
+== uring4.us-central1-a.c.my-project.internal, 7.0.0-1018-gcp, 2026-11-28T09:46:05Z
+uring run 1: SET rps=41810.39 p50=0.615 p99=0.831
+uring run 1: GET rps=42803.64 p50=0.599 p99=0.815
+uring run 1: server_cpu_us_per_req=13.74 cpu1_busy_us_per_req=14.97 cyclictest_max_us=162
+uring run 1 perf:
+  busy 59.4%, idle 40.5% of CPU 1's samples
+  user: server code                   12.5% of busy
+  user: malloc/free                    1.9% of busy
+  system call crossing                15.8% of busy
+  kernel: io_uring                     6.7% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                33.4% of busy
+  kernel: copy to/from user            3.0% of busy
+  kernel: memory alloc                 2.1% of busy
+  kernel: file lookup                  1.4% of busy
+  kernel: LSM (AppArmor)               2.4% of busy
+  kernel: Spectre thunks               0.8% of busy
+  kernel: scheduler, locks, timers    11.6% of busy
+  kernel: other                        8.4% of busy
+  largest kernel functions in "other":
+     0.36%  __do_sys_io_uring_enter
+     0.30%  __alloc_skb
+     0.30%  _find_next_bit
+epoll run 1: SET rps=37230.08 p50=0.687 p99=0.807
+epoll run 1: GET rps=39615.73 p50=0.655 p99=0.791
+epoll run 1: server_cpu_us_per_req=16.14 cpu1_busy_us_per_req=16.32 cyclictest_max_us=120
+epoll run 1 perf:
+  busy 65.7%, idle 34.1% of CPU 1's samples
+  user: server code                   10.7% of busy
+  user: malloc/free                    1.9% of busy
+  system call crossing                24.9% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.1% of busy
+  kernel: TCP/IP stack                28.3% of busy
+  kernel: copy to/from user            1.8% of busy
+  kernel: memory alloc                 1.4% of busy
+  kernel: file lookup                  1.3% of busy
+  kernel: LSM (AppArmor)               2.5% of busy
+  kernel: Spectre thunks               0.7% of busy
+  kernel: scheduler, locks, timers    19.1% of busy
+  kernel: other                        6.2% of busy
+  largest kernel functions in "other":
+rt run 1: SET rps=41050.90 p50=0.631 p99=0.815
+rt run 1: GET rps=41854.14 p50=0.623 p99=0.807
+rt run 1: server_cpu_us_per_req=15.04 cpu1_busy_us_per_req=16.68 cyclictest_max_us=115
+rt run 1 perf:
+  busy 65.6%, idle 34.5% of CPU 1's samples
+  user: server code                   16.3% of busy
+  user: malloc/free                    2.3% of busy
+  system call crossing                10.6% of busy
+  kernel: io_uring                     8.5% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                31.9% of busy
+  kernel: copy to/from user            3.0% of busy
+  kernel: memory alloc                 1.9% of busy
+  kernel: file lookup                  1.6% of busy
+  kernel: LSM (AppArmor)               2.7% of busy
+  kernel: Spectre thunks               0.9% of busy
+  kernel: scheduler, locks, timers    11.0% of busy
+  kernel: other                        9.4% of busy
+  largest kernel functions in "other":
+     0.77%  __raw_callee_save___pv_queued_spin_unlock
+     0.31%  import_ubuf
+redis run 1: SET rps=35925.99 p50=0.711 p99=0.815
+redis run 1: GET rps=35774.98 p50=0.711 p99=0.799
+redis run 1: server_cpu_us_per_req=20.74 cpu1_busy_us_per_req=20.95 cyclictest_max_us=221
+redis run 1 perf:
+  busy 79.2%, idle 20.1% of CPU 1's samples
+  user: server code                   18.8% of busy
+  user: malloc/free                    2.0% of busy
+  system call crossing                21.6% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.4% of busy
+  kernel: TCP/IP stack                25.2% of busy
+  kernel: copy to/from user            2.0% of busy
+  kernel: memory alloc                 1.3% of busy
+  kernel: file lookup                  1.4% of busy
+  kernel: LSM (AppArmor)               2.6% of busy
+  kernel: Spectre thunks               0.6% of busy
+  kernel: scheduler, locks, timers    16.1% of busy
+  kernel: other                        6.9% of busy
+  largest kernel functions in "other":
+     0.46%  vfs_read
+     0.46%  vfs_write
+     0.32%  flush_smp_call_function_queue
+     0.31%  __alloc_skb
+uring run 2: SET rps=41797.29 p50=0.623 p99=0.823
+uring run 2: GET rps=39123.63 p50=0.647 p99=1.239
+uring run 2: server_cpu_us_per_req=14.31 cpu1_busy_us_per_req=15.72 cyclictest_max_us=442
+uring run 2 perf:
+  busy 61.5%, idle 38.5% of CPU 1's samples
+  user: server code                   12.5% of busy
+  user: malloc/free                    1.9% of busy
+  system call crossing                15.9% of busy
+  kernel: io_uring                     6.9% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                33.1% of busy
+  kernel: copy to/from user            3.3% of busy
+  kernel: memory alloc                 2.0% of busy
+  kernel: file lookup                  1.2% of busy
+  kernel: LSM (AppArmor)               2.7% of busy
+  kernel: Spectre thunks               0.9% of busy
+  kernel: scheduler, locks, timers    10.8% of busy
+  kernel: other                        8.8% of busy
+epoll run 2: SET rps=36208.93 p50=0.711 p99=0.815
+epoll run 2: GET rps=37365.72 p50=0.679 p99=1.031
+epoll run 2: server_cpu_us_per_req=16.85 cpu1_busy_us_per_req=16.64 cyclictest_max_us=129
+epoll run 2 perf:
+  busy 67.0%, idle 32.8% of CPU 1's samples
+  user: server code                   10.9% of busy
+  user: malloc/free                    1.7% of busy
+  system call crossing                24.3% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.3% of busy
+  kernel: TCP/IP stack                27.4% of busy
+  kernel: copy to/from user            1.7% of busy
+  kernel: memory alloc                 1.5% of busy
+  kernel: file lookup                  1.4% of busy
+  kernel: LSM (AppArmor)               2.2% of busy
+  kernel: Spectre thunks               0.6% of busy
+  kernel: scheduler, locks, timers    21.0% of busy
+  kernel: other                        6.0% of busy
+rt run 2: SET rps=41627.64 p50=0.623 p99=0.815
+rt run 2: GET rps=41946.31 p50=0.615 p99=0.815
+rt run 2: server_cpu_us_per_req=14.96 cpu1_busy_us_per_req=16.30 cyclictest_max_us=750
+rt run 2 perf:
+  busy 65.6%, idle 34.4% of CPU 1's samples
+  user: server code                   16.9% of busy
+  user: malloc/free                    2.3% of busy
+  system call crossing                10.0% of busy
+  kernel: io_uring                     8.6% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                31.9% of busy
+  kernel: copy to/from user            2.9% of busy
+  kernel: memory alloc                 1.9% of busy
+  kernel: file lookup                  1.5% of busy
+  kernel: LSM (AppArmor)               2.9% of busy
+  kernel: Spectre thunks               0.9% of busy
+  kernel: scheduler, locks, timers    11.3% of busy
+  kernel: other                        9.1% of busy
+redis run 2: SET rps=35571.37 p50=0.719 p99=0.831
+redis run 2: GET rps=35577.69 p50=0.719 p99=0.823
+redis run 2: server_cpu_us_per_req=20.66 cpu1_busy_us_per_req=7.78 cyclictest_max_us=5396
+redis run 2 perf:
+  busy 78.7%, idle 20.6% of CPU 1's samples
+  user: server code                   19.2% of busy
+  user: malloc/free                    1.8% of busy
+  system call crossing                21.2% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.3% of busy
+  kernel: TCP/IP stack                25.0% of busy
+  kernel: copy to/from user            2.0% of busy
+  kernel: memory alloc                 1.4% of busy
+  kernel: file lookup                  1.3% of busy
+  kernel: LSM (AppArmor)               2.8% of busy
+  kernel: Spectre thunks               0.6% of busy
+  kernel: scheduler, locks, timers    16.4% of busy
+  kernel: other                        7.0% of busy
+uring run 3: SET rps=41610.32 p50=0.615 p99=0.879
+uring run 3: GET rps=43006.13 p50=0.599 p99=0.807
+uring run 3: server_cpu_us_per_req=13.81 cpu1_busy_us_per_req=15.38 cyclictest_max_us=314
+uring run 3 perf:
+  busy 59.4%, idle 39.9% of CPU 1's samples
+  user: server code                   13.2% of busy
+  user: malloc/free                    1.8% of busy
+  system call crossing                15.1% of busy
+  kernel: io_uring                     6.4% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                33.4% of busy
+  kernel: copy to/from user            3.6% of busy
+  kernel: memory alloc                 2.0% of busy
+  kernel: file lookup                  1.4% of busy
+  kernel: LSM (AppArmor)               2.6% of busy
+  kernel: Spectre thunks               0.8% of busy
+  kernel: scheduler, locks, timers    10.8% of busy
+  kernel: other                        8.9% of busy
+epoll run 3: SET rps=36310.82 p50=0.703 p99=0.807
+epoll run 3: GET rps=36805.30 p50=0.695 p99=0.823
+epoll run 3: server_cpu_us_per_req=16.98 cpu1_busy_us_per_req=16.62 cyclictest_max_us=243
+epoll run 3 perf:
+  busy 66.3%, idle 33.3% of CPU 1's samples
+  user: server code                   10.8% of busy
+  user: malloc/free                    2.0% of busy
+  system call crossing                24.5% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.3% of busy
+  kernel: TCP/IP stack                28.0% of busy
+  kernel: copy to/from user            1.8% of busy
+  kernel: memory alloc                 1.5% of busy
+  kernel: file lookup                  1.5% of busy
+  kernel: LSM (AppArmor)               2.3% of busy
+  kernel: Spectre thunks               0.7% of busy
+  kernel: scheduler, locks, timers    19.6% of busy
+  kernel: other                        6.1% of busy
+rt run 3: SET rps=41386.45 p50=0.631 p99=0.815
+rt run 3: GET rps=41241.36 p50=0.631 p99=0.815
+rt run 3: server_cpu_us_per_req=15.09 cpu1_busy_us_per_req=16.36 cyclictest_max_us=177
+rt run 3 perf:
+  busy 64.6%, idle 35.1% of CPU 1's samples
+  user: server code                   16.9% of busy
+  user: malloc/free                    2.2% of busy
+  system call crossing                10.3% of busy
+  kernel: io_uring                     8.3% of busy
+  kernel: epoll                        0.0% of busy
+  kernel: TCP/IP stack                30.8% of busy
+  kernel: copy to/from user            2.8% of busy
+  kernel: memory alloc                 2.0% of busy
+  kernel: file lookup                  1.5% of busy
+  kernel: LSM (AppArmor)               2.9% of busy
+  kernel: Spectre thunks               0.9% of busy
+  kernel: scheduler, locks, timers    12.1% of busy
+  kernel: other                        9.4% of busy
+redis run 3: SET rps=35669.70 p50=0.711 p99=1.039
+redis run 3: GET rps=35733.43 p50=0.711 p99=0.815
+redis run 3: server_cpu_us_per_req=20.80 cpu1_busy_us_per_req=20.84 cyclictest_max_us=156
+redis run 3 perf:
+  busy 78.7%, idle 20.3% of CPU 1's samples
+  user: server code                   19.4% of busy
+  user: malloc/free                    1.8% of busy
+  system call crossing                21.1% of busy
+  kernel: io_uring                     0.0% of busy
+  kernel: epoll                        1.3% of busy
+  kernel: TCP/IP stack                25.7% of busy
+  kernel: copy to/from user            1.9% of busy
+  kernel: memory alloc                 1.3% of busy
+  kernel: file lookup                  1.4% of busy
+  kernel: LSM (AppArmor)               2.6% of busy
+  kernel: Spectre thunks               0.6% of busy
+  kernel: scheduler, locks, timers    15.8% of busy
+  kernel: other                        7.0% of busy

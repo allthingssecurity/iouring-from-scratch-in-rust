@@ -1,0 +1,42 @@
+# ch09-copy/disk-fio.sh (first version) on uring4 (e2-standard-2), 30 GB pd-standard boot disk, ext4, 2026-11-28
+# psync lines at depth 8 failed to parse (fio prints a note before its JSON; fixed later): jq errors kept
+# disk: [none] mq-deadline  scheduler, max request 256 KiB, device queue depth 256
+== run 1
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+jq: parse error: Invalid numeric literal at line 1, column 5
+rand   psync     1x1       0.2       50    17170    81265
+jq: parse error: Invalid numeric literal at line 1, column 5
+seq    libaio    8x1     125.0      119    64225   128451
+rand   libaio    1x1       0.2       60    15270    69730
+rand   libaio    32x1      0.6      149   208667   320864
+seq    io_uring  8x1     125.5      119    63177   130548
+rand   io_uring  1x1       0.2       57    15794    67633
+rand   io_uring  32x1      0.6      150   208667   295698
+rand   psync     1x32      0.6      151   206569   270533
+cyclictest max pause: Max:    1094 us
+== run 2
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+jq: parse error: Invalid numeric literal at line 1, column 5
+rand   psync     1x1       0.2       51    17170    74973
+jq: parse error: Invalid numeric literal at line 1, column 5
+seq    libaio    8x1     125.6      119    63177   128451
+rand   libaio    1x1       0.2       57    15532    69730
+rand   libaio    32x1      0.6      149   208667   312476
+seq    io_uring  8x1     125.3      119    64225   127402
+rand   io_uring  1x1       0.2       56    15794    74973
+rand   io_uring  32x1      0.6      148   210764   299893
+rand   psync     1x32      0.6      149   210764   270533
+cyclictest max pause: Max:     521 us
+== run 3
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+jq: parse error: Invalid numeric literal at line 1, column 5
+rand   psync     1x1       0.2       45    18481    94896
+jq: parse error: Invalid numeric literal at line 1, column 5
+seq    libaio    8x1     125.0      119    64225   130548
+rand   libaio    1x1       0.2       48    18219    86508
+rand   libaio    32x1      0.6      150   206569   316670
+seq    io_uring  8x1     125.9      120    64225   135266
+rand   io_uring  1x1       0.2       48    17433    80216
+rand   io_uring  32x1      0.6      150   208667   291504
+rand   psync     1x32      0.6      150   206569   278921
+cyclictest max pause: Max:    1114 us

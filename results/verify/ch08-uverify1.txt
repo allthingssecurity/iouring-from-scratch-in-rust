@@ -1,0 +1,167 @@
+build exit 0
+start 2026-11-28 11:21:25
+smoke test done
+program     lines  crates     built  stripped  shared libraries
+qcp-sync       20       0    456160    346808  libgcc_s.so.1 libc.so.6 
+qcp-uring      70       4    462248    351384  libc.so.6 libgcc_s.so.1 
+qcp-rustix    138       3    458248    348808  libgcc_s.so.1 libc.so.6 
+qcp-c          87       -     16672     14472  liburing.so.2 libc.so.6 
+qcp-tokio      38      13    885944    609144  libgcc_s.so.1 libc.so.6 
+qcp-monoio     41      22    584016    424168  libgcc_s.so.1 libc.so.6 
+qcp-compio     40      63    845656    582040  libgcc_s.so.1 libc.so.6 
+qcp-sync       0.4 s    0.3 s    0.3 s
+qcp-uring      3.6 s    3.5 s    3.5 s
+qcp-rustix    12.7 s   13.5 s   12.9 s
+qcp-c          0.2 s    0.2 s    0.2 s
+qcp-tokio     16.9 s   16.9 s   16.8 s
+qcp-monoio    21.0 s   20.1 s   20.2 s
+qcp-compio    41.2 s   41.4 s   41.5 s
+# 256 MB file in /home/user (page cache), QD 8, 5 runs, taskset -c 1
+== start, copy 4 KiB to /dev/null, exit: median of 21 runs, us
+cp            4523
+qcp-sync      3859
+qcp-uring     3971
+qcp-rustix    3828
+qcp-c         3318
+qcp-tokio     3095
+qcp-monoio    2944
+qcp-compio    3179
+qcp-uring@1   2776
+/bin/true     2456   (for scale)
+(the times below have each program's start time taken off)
+== to /dev/null, 4 KiB blocks: ns per block
+qcp-sync       3365   3360   3367   3395   3366
+qcp-uring      1709   1710   1726   1711   1735
+qcp-rustix     1692   1691   1704   1702   1700
+qcp-c          1718   1709   1728   1716   1706
+qcp-tokio      2884   2873   2880   2842   2828
+qcp-monoio     2345   2324   2329   2311   2298
+qcp-compio     2667   2674   2740   2670   2665
+cyclictest worst pause on CPU 0: 199 us
+== to /dev/null, 128 KiB blocks: MB/s
+cp             5292   5338   5264   5345   5261
+qcp-sync       4973   5016   5035   5076   5017
+qcp-uring      4773   4809   4774   4784   4708
+qcp-rustix     4815   4815   4800   4630   4733
+qcp-c          4809   4743   4814   4683   4752
+qcp-tokio      4451   4423   4476   4361   4376
+qcp-monoio     4540   4523   4585   4504   4472
+qcp-compio     4468   4463   4475   4391   4424
+qcp-uring@1    4755   4738   4765   4705   4745
+cyclictest worst pause on CPU 0: 113 us
+== to a file in /home/user, 128 KiB blocks: MB/s
+cp             2229   2188   2189   2213   2195
+qcp-sync       1956   1969   1970   1973   1961
+qcp-uring      1763   1773   1671   1781   1820
+qcp-rustix     1777   1779   1809   1783   1821
+qcp-c          1769   1772   1821   1782   1814
+qcp-tokio      1686   1724   1728   1698   1695
+qcp-monoio     1766   1769   1755   1724   1750
+qcp-compio     1744   1736   1705   1715   1740
+cyclictest worst pause on CPU 0: 136 us
+== qcp-uring, 128 KiB blocks, /dev/shm/qcp-src to /dev/shm/qcp-dst
+@submitted[READ]: 512
+@submitted[WRITE]: 512
+@to_io_wq[WRITE]: 512
+@to_io_wq[READ]: 512
+== qcp-uring, 128 KiB blocks, /home/user/qcp-src to /home/user/qcp-dst
+@submitted[READ]: 512
+@submitted[WRITE]: 512
+@to_io_wq[WRITE]: 512
+== qcp-uring, 128 KiB blocks, /home/user/qcp-src to /dev/null
+@submitted[WRITE]: 512
+@submitted[READ]: 512
+== qcp-sync
+    66.37%  [k] rep_movs_alternative
+     9.29%  [k] filemap_get_read_batch
+     4.42%  [k] _copy_to_iter
+     4.42%  [k] filemap_read
+     3.54%  [.] __libc_pread
+     2.65%  [k] do_syscall_64
+     2.21%  [k] folio_mark_accessed
+     1.33%  [.] __libc_pwrite
+     0.88%  [k] copy_page_to_iter
+     0.88%  [k] do_user_addr_fault
+     0.88%  [.] 0x0000000000018c5a
+     0.44%  [k] freader_fetch
+== qcp-uring
+    75.62%  [k] rep_movs_alternative
+     6.20%  [k] filemap_get_read_batch
+     3.31%  [k] folio_mark_accessed
+     2.48%  [k] _copy_to_iter
+     2.48%  [k] filemap_read
+     1.24%  [k] copy_page_to_iter
+     1.24%  [k] do_syscall_64
+     0.83%  [k] page_copy_sane
+     0.83%  [.] 0x0000000000018e20
+     0.41%  [.] __ctype_init
+     0.41%  [k] alloc_inode
+     0.41%  [k] atime_needs_update
+== dropread-tokio
+     0 ms  submit   CONNECT      user_data 0
+     0 ms  complete res 0        user_data 0
+     0 ms  submit   ACCEPT       user_data 0
+     0 ms  complete res 9        user_data 0
+     0 ms  submit   READ         user_data 0
+timeout: the read future is dropped
+leaving the runtime
+   202 ms  complete res 0        user_data 0
+   202 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   202 ms  complete res -2       user_data ffffffffffffffff
+
+
+
+== dropread-monoio
+     0 ms  submit   CONNECT      user_data 0
+     0 ms  complete res 0        user_data 0
+     0 ms  submit   ACCEPT       user_data 0
+     0 ms  complete res 6        user_data 0
+     0 ms  submit   RECV         user_data 0
+timeout: the read future is dropped
+   101 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   101 ms  complete res 0        user_data ffffffffffffffff
+   101 ms  complete res -125     user_data 0
+leaving the runtime
+   202 ms  submit   CLOSE        user_data 0
+   202 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   202 ms  submit   CLOSE        user_data 1
+   202 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   202 ms  submit   CLOSE        user_data 2
+   202 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   202 ms  complete res 0        user_data 0
+   202 ms  complete res -2       user_data ffffffffffffffff
+   202 ms  complete res 0        user_data 1
+   202 ms  complete res -2       user_data ffffffffffffffff
+   202 ms  complete res 0        user_data 2
+   202 ms  complete res -2       user_data ffffffffffffffff
+
+
+
+== dropread-compio
+     0 ms  submit   SOCKET       user_data 5d314357dd30
+     0 ms  submit   POLL_ADD     user_data fffffffffffffffe
+     0 ms  complete res 5        user_data 5d314357dd30
+     0 ms  submit   BIND         user_data 5d314357de10
+     0 ms  complete res 0        user_data 5d314357de10
+     0 ms  submit   LISTEN       user_data 5d314357dd30
+     0 ms  complete res 0        user_data 5d314357dd30
+     0 ms  submit   SOCKET       user_data 5d314357dd30
+     0 ms  complete res 6        user_data 5d314357dd30
+     0 ms  submit   CONNECT      user_data 5d314357de10
+     0 ms  complete res 0        user_data 5d314357de10
+     0 ms  submit   ACCEPT       user_data 5d314357de10
+     0 ms  complete res 7        user_data 5d314357de10
+     0 ms  submit   RECV         user_data 5d314357ef80
+timeout: the read future is dropped
+   100 ms  complete res 1        user_data fffffffffffffffe
+   100 ms  submit   ASYNC_CANCEL user_data ffffffffffffffff
+   100 ms  complete res 0        user_data ffffffffffffffff
+   100 ms  complete res -125     user_data 5d314357ef80
+leaving the runtime
+   200 ms  complete res 1        user_data fffffffffffffffe
+   200 ms  complete res -125     user_data fffffffffffffffe
+
+
+
+run exit 0
+end 2026-11-28 11:26:48

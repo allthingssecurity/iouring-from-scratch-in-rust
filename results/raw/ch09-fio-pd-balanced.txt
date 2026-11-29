@@ -1,0 +1,41 @@
+# ch09-copy/disk-fio.sh /mnt/fast/ch09 3 15 on uring4 (e2-standard-2), 100 GB pd-balanced, ext4, 2026-11-28
+# (the device lookup in this first version of the script failed; the disk is sdb: see ch09-disks.txt)
+== run 1
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+seq    psync     8x1     176.1      168     5931     7766
+rand   psync     1x1       5.5     1341      725     1122
+rand   psync     32x1      5.3     1305      741     1139
+seq    libaio    8x1     176.2      168    47448    48497
+rand   libaio    1x1       5.4     1327      709     1106
+rand   libaio    32x1     14.7     3598     8847     9634
+seq    io_uring  8x1     176.2      168    47448    48497
+rand   io_uring  1x1       5.3     1286      733     1122
+rand   io_uring  32x1     14.7     3598     8847     9634
+rand   psync     1x32     14.7     3597     8847     9634
+cyclictest max pause: Max:     739 us
+== run 2
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+seq    psync     8x1     176.1      168     5931     6521
+rand   psync     1x1       5.6     1355      717     1090
+rand   psync     32x1      5.4     1324      733     1106
+seq    libaio    8x1     176.1      168    47448    48497
+rand   libaio    1x1       5.5     1336      709     1090
+rand   libaio    32x1     14.7     3598     8847     9634
+seq    io_uring  8x1     176.2      168    47448    47972
+rand   io_uring  1x1       5.6     1369      692     1057
+rand   io_uring  32x1     14.7     3598     8847     9634
+rand   psync     1x32     14.7     3598     8847     9634
+cyclictest max pause: Max:   11269 us
+== run 3
+test   engine    QDxN     MB/s     IOPS   p50 us   p99 us
+seq    psync     8x1     176.2      168     5931     6521
+rand   psync     1x1       5.5     1347      725     1090
+rand   psync     32x1      5.4     1327      733     1073
+seq    libaio    8x1     176.2      168    47448    48497
+rand   libaio    1x1       5.4     1309      725     1090
+rand   libaio    32x1     14.7     3598     8847     9634
+seq    io_uring  8x1     176.2      168    47448    47972
+rand   io_uring  1x1       5.6     1358      692     1057
+rand   io_uring  32x1     14.7     3598     8847     9634
+rand   psync     1x32     14.7     3598     8847     9634
+cyclictest max pause: Max:     745 us

@@ -1,0 +1,37 @@
+# ch07-chains/ltimeout.sh # on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 30 GB pd-standard, ext4, 2026-11-28
+Attaching 5 probes...
+ 2438826 us  complete ud 1 res 0 (deadlines)
+ 2438840 us  complete ud 2 res 0 (deadlines)
+ 2438843 us  complete ud 0 res 0 (deadlines)
+ 2438873 us  complete ud 1 res 0 (deadlines)
+ 2438874 us  complete ud 2 res 0 (deadlines)
+ 3438983 us  complete ud 0 res -62 (deadlines)
+ 3439077 us  arm link timeout (deadlines)
+ 3539135 us  link timeout fires
+ 3539206 us  complete ud 1 res -62 (deadlines)
+ 3539210 us  complete ud 0 res -125 (deadlines)
+ 3539441 us  arm link timeout (deadlines)
+ 3559799 us  complete ud 0 res 4 (deadlines)
+ 3559816 us  complete ud 1 res -125 (deadlines)
+ 3559976 us  arm link timeout (deadlines)
+ 3809987 us  link timeout fires
+ 3810044 us  complete ud 1 res -62 (deadlines)
+ 3810048 us  complete ud 0 res -125 (deadlines)
+ 3810189 us  arm link timeout (deadlines)
+ 3810204 us  complete ud 0 res -111 (deadlines)
+ 3810206 us  complete ud 1 res -125 (deadlines)
+ 3901040 us  queue to io-wq   opcode 3
+ 4276102 us  arm link timeout (iou-wrk-16626)
+ 4276118 us  complete ud 0 res 0 (iou-wrk-16626)
+ 4276134 us  complete ud 1 res -125 (deadlines)
+ 4279161 us  arm link timeout (deadlines)
+ 4284216 us  link timeout fires
+ 4284272 us  complete ud 1 res -2 (deadlines)
+ 4541705 us  complete ud 0 res 33554432 (deadlines)
+ 4542103 us  queue to io-wq   opcode 22
+ 4814778 us  arm link timeout (iou-wrk-16626)
+ 4814800 us  complete ud 0 res 33554432 (iou-wrk-16626)
+ 4814851 us  complete ud 1 res -125 (deadlines)
+
+
+@t0: 1515075098343

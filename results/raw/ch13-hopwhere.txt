@@ -1,0 +1,193 @@
+# ch13-beyond: hopwhere.sh, defer-hang.sh
+# on uring3 (e2-standard-2, 2 vCPUs, Intel Xeon @ 2.20GHz, kernel 7.0.0-1018-gcp), 2026-11-28
+cpuidle driver: none
+== shardhop msgring 20000
+msgring          plain 20000 round trips,  26807 ns each (1000 keys, sum 180490500)
+@submitted[MSG_RING]: 40001
+@syscalls[231]: 1
+@syscalls[158]: 1
+@syscalls[28]: 1
+@syscalls[7]: 1
+@syscalls[60]: 1
+@syscalls[21]: 1
+@syscalls[435]: 1
+@syscalls[218]: 1
+@syscalls[1]: 1
+@syscalls[425]: 2
+@syscalls[290]: 2
+@syscalls[302]: 2
+@syscalls[273]: 2
+@syscalls[204]: 2
+@syscalls[203]: 2
+@syscalls[318]: 2
+@syscalls[17]: 2
+@syscalls[334]: 2
+@syscalls[202]: 3
+@syscalls[12]: 3
+@syscalls[186]: 3
+@syscalls[257]: 4
+@syscalls[5]: 4
+@syscalls[0]: 5
+@syscalls[14]: 5
+@syscalls[131]: 5
+@syscalls[13]: 6
+@syscalls[3]: 6
+@syscalls[11]: 8
+@syscalls[10]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+== shardhop futex 20000
+futex            plain 20000 round trips,  27698 ns each (1000 keys, sum 180490500)
+@submitted[FUTEX_WAIT]: 40001
+@submitted[FUTEX_WAKE]: 40001
+@syscalls[231]: 1
+@syscalls[435]: 1
+@syscalls[21]: 1
+@syscalls[7]: 1
+@syscalls[1]: 1
+@syscalls[28]: 1
+@syscalls[158]: 1
+@syscalls[60]: 1
+@syscalls[218]: 1
+@syscalls[203]: 2
+@syscalls[273]: 2
+@syscalls[204]: 2
+@syscalls[425]: 2
+@syscalls[290]: 2
+@syscalls[318]: 2
+@syscalls[334]: 2
+@syscalls[302]: 2
+@syscalls[17]: 2
+@syscalls[186]: 3
+@syscalls[12]: 3
+@syscalls[202]: 3
+@syscalls[257]: 4
+@syscalls[5]: 4
+@syscalls[131]: 5
+@syscalls[0]: 5
+@syscalls[14]: 5
+@syscalls[13]: 6
+@syscalls[3]: 6
+@syscalls[11]: 8
+@syscalls[10]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+== shardhop eventfd 20000
+eventfd          plain 20000 round trips,  29353 ns each (1000 keys, sum 180490500)
+@poll_armed[READ]: 39983
+@submitted[WRITE]: 40001
+@submitted[READ]: 40001
+@syscalls[158]: 1
+@syscalls[231]: 1
+@syscalls[1]: 1
+@syscalls[218]: 1
+@syscalls[21]: 1
+@syscalls[435]: 1
+@syscalls[7]: 1
+@syscalls[28]: 1
+@syscalls[60]: 1
+@syscalls[203]: 2
+@syscalls[302]: 2
+@syscalls[334]: 2
+@syscalls[204]: 2
+@syscalls[290]: 2
+@syscalls[425]: 2
+@syscalls[17]: 2
+@syscalls[318]: 2
+@syscalls[273]: 2
+@syscalls[12]: 3
+@syscalls[202]: 3
+@syscalls[186]: 3
+@syscalls[257]: 4
+@syscalls[5]: 4
+@syscalls[131]: 5
+@syscalls[0]: 5
+@syscalls[14]: 5
+@syscalls[13]: 6
+@syscalls[3]: 6
+@syscalls[11]: 8
+@syscalls[10]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+== shardhop eventfd-blocking 20000
+eventfd-blocking plain 20000 round trips, 200957 ns each (1000 keys, sum 180490500)
+@poll_armed[READ]: 40001
+@submitted[WRITE]: 40001
+@submitted[READ]: 40001
+@syscalls[21]: 1
+@syscalls[1]: 1
+@syscalls[28]: 1
+@syscalls[218]: 1
+@syscalls[435]: 1
+@syscalls[60]: 1
+@syscalls[158]: 1
+@syscalls[7]: 1
+@syscalls[231]: 1
+@syscalls[273]: 2
+@syscalls[318]: 2
+@syscalls[203]: 2
+@syscalls[204]: 2
+@syscalls[290]: 2
+@syscalls[425]: 2
+@syscalls[334]: 2
+@syscalls[302]: 2
+@syscalls[17]: 2
+@syscalls[186]: 3
+@syscalls[12]: 3
+@syscalls[202]: 4
+@syscalls[257]: 4
+@syscalls[5]: 4
+@syscalls[14]: 5
+@syscalls[131]: 5
+@syscalls[0]: 5
+@syscalls[13]: 6
+@syscalls[3]: 6
+@syscalls[10]: 8
+@syscalls[11]: 8
+@syscalls[9]: 20
+@syscalls[426]: 40002
+@to_io_wq[WRITE]: 40001
+shardhop       30662 submit      READ
+shardhop       30661 submit      WRITE
+shardhop       30662 poll armed  READ
+shardhop       30661 submit      READ
+shardhop       30661 poll armed  READ
+shardhop       30661 to io-wq    WRITE
+iou-wrk-30661  30663 task_work   READ
+shardhop       30662 complete    res 8
+shardhop       30662 submit      WRITE
+shardhop       30662 submit      READ
+shardhop       30662 poll armed  READ
+shardhop       30662 to io-wq    WRITE
+iou-wrk-30662  30664 task_work   READ
+shardhop       30661 complete    res 8
+shardhop       30661 submit      WRITE
+shardhop       30661 submit      READ
+shardhop       30661 poll armed  READ
+shardhop       30661 to io-wq    WRITE
+iou-wrk-30661  30663 task_work   READ
+shardhop       30662 complete    res 8
+shardhop       30662 submit      WRITE
+shardhop       30662 submit      READ
+shardhop       30662 poll armed  READ
+shardhop       30662 to io-wq    WRITE
+iou-wrk-30662  30664 task_work   READ
+shardhop       30661 complete    res 8
+shardhop       30661 submit      WRITE
+shardhop       30661 submit      READ
+shardhop       30661 poll armed  READ
+shardhop       30661 to io-wq    WRITE
+iou-wrk-30661  30663 task_work   READ
+shardhop       30662 complete    res 8
+shardhop       30662 submit      WRITE
+shardhop       30662 submit      READ
+shardhop       30662 poll armed  READ
+shardhop       30662 to io-wq    WRITE
+iou-wrk-30662  30664 task_work   READ
+shardhop       30661 complete    res 8
+shardhop       30661 submit      WRITE
+kworker/u8:0   29315 task_work   READ
+kworker/0:0    21953 complete    res -125
+kworker/0:0    21953 complete    res -14
+
+
