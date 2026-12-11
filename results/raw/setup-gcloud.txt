@@ -1,0 +1,131 @@
+$ gcloud --version
+Google Cloud SDK 594.0.1
+bq 2.1.42
+bundled-python3-unix 3.14.9
+core 2026.11.21
+gcloud-crc32c 1.0.0
+gsutil 5.38
+
+# a fresh gcloud with no login (CLOUDSDK_CONFIG pointed at an empty folder)
+$ gcloud config get-value project
+(unset)
+$ gcloud compute instances list
+ERROR: (gcloud.compute.instances.list) You do not currently have an active account selected.
+Please run:
+
+  $ gcloud auth login
+
+to obtain new credentials.
+
+If you have already logged in with a different account, run:
+
+  $ gcloud config set account ACCOUNT
+
+to select an already authenticated account to use.
+
+# no gcloud on the PATH
+$ gcloud --version
+/bin/sh: gcloud: command not found
+zsh:1: command not found: gcloud
+
+# logged in, but no project: what the lab scripts pass as --project="$PROJECT" when PROJECT is empty
+$ gcloud compute instances list --project=""
+ERROR: (gcloud.compute.instances.list) The project property is set to the empty string, which is invalid.
+To set your project, run:
+
+  $ gcloud config set project PROJECT_ID
+
+or to unset it, run:
+
+  $ gcloud config unset project
+
+# a project with no VMs left (read-only list, after all lab VMs were deleted)
+$ gcloud compute instances list
+Listed 0 items.
+
+# gcloud on macOS was installed with Homebrew; the cask is called gcloud-cli
+$ brew info --cask gcloud-cli | head -2
+==> gcloud-cli (Google Cloud CLI): 595.0.0 (auto updates)
+Set of tools to manage resources and applications hosted on Google Cloud
+
+$ git --version
+git version 2.54.0 (Apple Git-157)
+
+# synopses checked with gcloud HELP (gcloud 594.0.1); nothing was created
+### gcloud projects create --help (SYNOPSIS)
+    gcloud projects create [PROJECT_ID] [--no-enable-cloud-apis]
+        [--folder=FOLDER_ID] [--labels=[KEY=VALUE,...]] [--name=NAME]
+        [--organization=ORGANIZATION_ID] [--set-as-default]
+        [--tags=[KEY=VALUE,...]] [GCLOUD_WIDE_FLAG ...]
+### gcloud projects delete --help (SYNOPSIS)
+    gcloud projects delete PROJECT_ID_OR_NUMBER [GCLOUD_WIDE_FLAG ...]
+### gcloud services enable --help (SYNOPSIS)
+    gcloud services enable SERVICE [SERVICE ...] [--async]
+        [GCLOUD_WIDE_FLAG ...]
+### gcloud billing projects link --help (SYNOPSIS)
+    gcloud billing projects link PROJECT_ID --billing-account=ACCOUNT_ID
+        [GCLOUD_WIDE_FLAG ...]
+### gcloud billing accounts list --help (SYNOPSIS)
+    gcloud billing accounts list [--filter=EXPRESSION] [--limit=LIMIT]
+        [--page-size=PAGE_SIZE] [--sort-by=[FIELD,...]] [--uri]
+        [GCLOUD_WIDE_FLAG ...]
+### gcloud billing budgets create --help (SYNOPSIS)
+    gcloud billing budgets create --billing-account=BILLING_ACCOUNT
+        --display-name=DISPLAY_NAME
+        (--budget-amount=BUDGET_AMOUNT | --last-period-amount)
+        [--credit-types-treatment=CREDIT_TYPES_TREATMENT]
+        [--disable-default-iam-recipients]
+        [--filter-credit-types=[FILTER_CREDIT_TYPES,...]]
+### gcloud auth login --help (SYNOPSIS)
+    gcloud auth login [ACCOUNT_NAME] [--no-activate] [--brief] [--no-browser]
+        [--cred-file=CRED_FILE] [--enable-gdrive-access] [--force]
+        [--no-launch-browser] [--login-config=LOGIN_CONFIG] [--update-adc]
+        [GCLOUD_WIDE_FLAG ...]
+### gcloud config set --help (SYNOPSIS)
+    gcloud config set SECTION/PROPERTY VALUE [--installation]
+        [GCLOUD_WIDE_FLAG ...]
+### gcloud compute instances list --help (SYNOPSIS)
+    gcloud compute instances list [NAME ...] [--regexp=REGEXP, -r REGEXP]
+        [--zones=ZONE,[ZONE,...]] [--filter=EXPRESSION] [--limit=LIMIT]
+        [--page-size=PAGE_SIZE] [--sort-by=[FIELD,...]] [--uri]
+        [GCLOUD_WIDE_FLAG ...]
+### gcloud compute instances stop --help (SYNOPSIS)
+    gcloud compute instances stop INSTANCE_NAMES [INSTANCE_NAMES ...] [--async]
+        [--discard-local-ssd[=DISCARD_LOCAL_SSD]] [--no-graceful-shutdown]
+        [--zone=ZONE] [GCLOUD_WIDE_FLAG ...]
+### gcloud compute disks list --help (SYNOPSIS)
+    gcloud compute disks list [NAME ...] [--regexp=REGEXP, -r REGEXP]
+        [--regions=[REGION,...] | --zones=[ZONE,...]] [--filter=EXPRESSION]
+        [--limit=LIMIT] [--page-size=PAGE_SIZE] [--sort-by=[FIELD,...]] [--uri]
+        [GCLOUD_WIDE_FLAG ...]
+DESCRIPTION
+    Deletes the project with the given project ID.
+
+    This command can fail for the following reasons:
+      ▪ The project specified does not exist.
+      ▪ The active account does not have IAM role role/owner or another IAM
+        role with the resourcemanager.projects.delete permission for the given
+        project.
+
+    See Access control for projects using IAM
+    (https://cloud.google.com/resource-manager/docs/access-control-proj) for
+    more information.
+
+
+# a project whose Compute Engine API is off (here the placeholder id my-project, which is not ours);
+# stdin was not a terminal, so the y/N question defaulted to N and nothing was enabled
+$ gcloud compute instances list --project=my-project </dev/null
+API [compute.googleapis.com] not enabled on project [my-project]. Would you like
+ to enable and retry (this will take a few minutes)? (y/N)?  
+ERROR: (gcloud.compute.instances.list) PERMISSION_DENIED: Compute Engine API has not been used in project my-project before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/compute.googleapis.com/overview?project=my-project then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry. This command is authenticated as <account> which is the active account specified by the [core/account] property.
+...
+
+# a scratch gcloud configuration (CLOUDSDK_CONFIG pointed at an empty folder), no login: config only, no cloud calls
+$ gcloud config set project my-uring-lab
+Updated property [core/project].
+$ gcloud config get-value project
+my-uring-lab
+$ gcloud config set project my-kmod-lab
+Updated property [core/project].
+$ gcloud config get-value project
+my-kmod-lab

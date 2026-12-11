@@ -36,6 +36,19 @@ Every program here ran on real Google Cloud VMs. `results/raw/` holds the output
 | `results/raw/` | all | the real outputs quoted in the book |
 | `results/verify/` | all | reruns on fresh VMs and on the free e2-micro |
 
+## Before you start
+
+- **Your laptop (macOS or Linux):** a terminal, git, and Google's `gcloud` CLI (`brew install --cask gcloud-cli` on
+  macOS, Google's apt repository on Ubuntu/Debian, or Cloud Shell, which has both). No Rust and no compiler: nothing
+  is built on the laptop.
+- **Google Cloud:** an account with billing, a project of your own (`gcloud config set project ...`), and the
+  Compute Engine API switched on (`gcloud services enable compute.googleapis.com`). Set a budget alert.
+- **The lab VM:** Rust (rustup), liburing, fio, strace, perf, bpftrace and cyclictest are installed on the VM by
+  `code/lab/setup-vm.sh`; the databases by `code/db/install.sh`.
+
+The book's "Before you start" section covers each step, and what to delete when you stop (including the extra
+`pd-balanced` disk of chapters 9 and 12, which deleting the VM leaves behind). Chapter 2 builds the lab.
+
 ## Running the lab
 
 You need a Google Cloud account and `gcloud` (Cloud Shell works). Set `PROJECT` to your project ID, or leave it
